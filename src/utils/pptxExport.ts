@@ -285,6 +285,7 @@ function cleanText(raw: string): string {
   if (!raw) return '';
   return formatMathFormula(
     raw
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1 ($2)')
       .replace(/\*\*(.*?)\*\*/g, '$1')
       .replace(/\*(.*?)\*/g, '$1')
   );
@@ -399,12 +400,25 @@ export async function exportChapterToPptx(
     slide.background = { color: isDark ? C_DARK_BG : C_LIGHT_BG };
 
     // Native PowerPoint Speaker Notes
-    if (includeNotes && s.speakerNotes) {
-      let notesText = cleanText(s.speakerNotes);
-      if (s.takeaway) {
-        notesText += `\n\n[CORE TAKEAWAY]: ${cleanText(s.takeaway)}`;
+    if (includeNotes && (s.speakerNotes || s.takeaway || s.youtubeVideo)) {
+      const parts: string[] = [];
+      if (s.speakerNotes) {
+        parts.push(cleanText(s.speakerNotes));
       }
-      slide.addNotes(notesText);
+      if (s.takeaway) {
+        parts.push(`[CORE TAKEAWAY]: ${cleanText(s.takeaway)}`);
+      }
+      if (s.youtubeVideo) {
+        const watchUrl = `https://www.youtube.com/watch?v=${s.youtubeVideo.videoId}${
+          s.youtubeVideo.startSeconds ? `&t=${s.youtubeVideo.startSeconds}s` : ''
+        }`;
+        parts.push(
+          `[RELATED YOUTUBE VIDEO]: ${s.youtubeVideo.title}${
+            s.youtubeVideo.channel ? ` (${s.youtubeVideo.channel})` : ''
+          } — ${watchUrl}`
+        );
+      }
+      slide.addNotes(parts.join('\n\n'));
     }
 
     // Common Footer (Every slide except Title)
@@ -857,7 +871,8 @@ export async function exportChapterToPptx(
           border: { type: 'solid', pt: 0.5, color: 'CBD5E1' }
         });
 
-        formulaNextTop += 1.25;
+        const tableAdvance = s.bullets && s.bullets.length > 2 ? Math.min(1.05, 0.25 + symbolList.slice(0, 4).length * 0.24) : 1.25;
+        formulaNextTop += tableAdvance;
       }
 
       // Accompanying Side Image
@@ -890,15 +905,17 @@ export async function exportChapterToPptx(
       }
 
       // Bullets (if space permits)
-      if (s.bullets && s.bullets.length > 0 && formulaNextTop < 4.35) {
+      if (s.bullets && s.bullets.length > 0 && formulaNextTop < 4.4) {
         const bulletRuns: any[] = [];
-        s.bullets.slice(0, 2).forEach((item) => {
+        const maxFormulaBullets = s.bullets.length > 2 ? 5 : 2;
+        const bFontSize = s.bullets.length > 2 ? 8.3 : 9.5;
+        s.bullets.slice(0, maxFormulaBullets).forEach((item) => {
           const { lead, body } = parseBulletParts(item);
           if (lead) {
-            bulletRuns.push({ text: `• ${lead}: `, options: { bold: true, color: C_NAVY, fontSize: 9.5 } });
-            bulletRuns.push({ text: `${body}\n`, options: { color: C_SLATE, fontSize: 9.5 } });
+            bulletRuns.push({ text: `• ${lead} `, options: { bold: true, color: C_NAVY, fontSize: bFontSize } });
+            bulletRuns.push({ text: `${body}\n`, options: { color: C_SLATE, fontSize: bFontSize } });
           } else {
-            bulletRuns.push({ text: `• ${body}\n`, options: { color: C_SLATE, fontSize: 9.5 } });
+            bulletRuns.push({ text: `• ${body}\n`, options: { color: C_SLATE, fontSize: bFontSize } });
           }
         });
 
@@ -906,7 +923,7 @@ export async function exportChapterToPptx(
           x: 0.8,
           y: formulaNextTop,
           w: fBoxW,
-          h: 0.65
+          h: Math.max(0.65, 4.5 - formulaNextTop)
         });
       }
 

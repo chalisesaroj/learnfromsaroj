@@ -50,25 +50,22 @@ Reference Deck: https://chalisesaroj.github.io/slide/
 3. STEP 2: GENERATE VECTOR SVG VISUAL ASSETS
    python lecture_unit2.py
 
-   Expected output (20 vector SVGs: 15 core diagrams + 5 Workshop Motor case-study figures):
+   Expected output (14 crisp 16:9 vector SVGs):
    - Core Unit II Diagrams:
      • u2_fig1_signal_taxonomy.svg
      • u2_fig2_sampling_and_aliasing.svg
-     • u2_fig_quantization_bits.svg (8/12/16/24-bit resolution comparison)
-     • u2_fig_analog_filters.svg (Butterworth vs. Chebyshev vs. Bessel)
+     • u2_fig11_adc_bit_depth_comparison.svg
      • u2_fig3_dsp_signal_chain.svg
-     • u2_fig_dewesoft_daq.svg (4-pillar Dewesoft DAQ architecture)
-     • u2_fig_conditioning_matrix.svg (Universal sensor conditioning matrix)
-     • u2_fig_convolution_correlation.svg (LTI convolution & cross-correlation)
+     • u2_fig3c_analog_filter_comparison.svg
+     • u2_fig9_dewesoft_daq_architecture.svg
+     • u2_fig4a_convolution_and_correlation.svg
      • u2_fig4_fir_vs_iir_filters.svg
      • u2_fig5_fourier_decomposition.svg
-     • u2_fig_dft_4pt_intuition.svg (4-pt DFT unit circle & spectrum)
+     • u2_fig6a_dft_twiddle_clock_and_bins.svg
      • u2_fig6_dft_leakage_and_windowing.svg
      • u2_fig7_fft_butterfly_dit.svg
+     • u2_fig12_end_to_end_case_study.svg
      • u2_fig8_stft_spectrogram_presentation.svg
-     • u2_fig_case_study.svg (Industrial 12,000 RPM gas turbine vibration DAQ)
-   - Workshop Motor End-to-End Case Study Steps:
-     • u2_case_step2_graph.svg through u2_case_step6_graph.svg
 
 4. STEP 3: RENDER THE REVEAL.JS PRESENTATION
    quarto render lecture_unit2.qmd
@@ -277,7 +274,7 @@ export const SYLLABUS_UNIT2_SECTIONS: SyllabusSection[] = [
   {
     number: "2.2",
     title: "Acquisition and Properties of Digital Signals",
-    hours: "1.5 Hours",
+    hours: "2.0 Hours",
     specificObjective: "Acquire and characterize digital signals for measurement systems, applying sampling criteria and quantization limits.",
     coreConcepts: [
       "Nyquist-Shannon sampling theorem: fs ≥ 2 · fmax to ensure complete information preservation without spectral overlap.",
@@ -301,7 +298,7 @@ export const SYLLABUS_UNIT2_SECTIONS: SyllabusSection[] = [
   {
     number: "2.3",
     title: "Signal Conditioning",
-    hours: "1.0 Hour",
+    hours: "1.5 Hours",
     specificObjective: "Apply signal conditioning methods to prepare signals for processing and digital conversion.",
     coreConcepts: [
       "Pre-amplification and Common-Mode Rejection Ratio (CMRR) in instrumentation amplifiers.",
@@ -372,14 +369,14 @@ export const SYLLABUS_UNIT2_SECTIONS: SyllabusSection[] = [
   {
     number: "2.6",
     title: "Discrete Fourier Transform (DFT)",
-    hours: "1.5 Hours",
+    hours: "1.0 Hour",
     specificObjective: "Formulate the Discrete Fourier Transform and analyze spectral resolution, leakage, and windowing.",
     coreConcepts: [
       "DFT Analysis equation: X[k] = Σ_{n=0}^{N-1} x[n] · e^{-j (2π/N) kn} for k = 0, 1, ..., N - 1.",
       "Twiddle factor notation: W_N = e^{-j 2π/N}, X[k] = Σ x[n] · W_N^{kn}.",
-      "Frequency bin spacing: Δf = fs / N.",
+      "Frequency bin spacing: Δf = fs / N = 1 / T_record.",
       "Spectral leakage: truncation of a non-integer number of cycles causes energy to bleed across neighboring bins.",
-      "Picket-fence effect (scalloping loss) and zero-padding for spectral interpolation."
+      "Windowing (Rectangular, Hann, Hamming, Blackman) and zero-padding for spectral interpolation."
     ],
     difficultConcepts: [
       "Understanding that zero-padding increases the number of frequency bins (display resolution) without improving the true Rayleigh physical resolution (determined solely by observation time T = N / fs).",
@@ -389,14 +386,14 @@ export const SYLLABUS_UNIT2_SECTIONS: SyllabusSection[] = [
       "Believing zero-padding creates new information out of nothing: it is simply band-limited sinc interpolation."
     ],
     examQuestions: [
-      "Calculate the 4-point DFT of the sequence x[n] = {1, 0, 2, 1} using the twiddle factor matrix.",
+      "Calculate the 4-point DFT of the sequence x[n] = {1, 2, 3, 4} using the twiddle factor matrix.",
       "Explain the causes of spectral leakage in the DFT and describe how windowing functions suppress sidelobes."
     ]
   },
   {
     number: "2.7",
     title: "Fast Fourier Transform (FFT)",
-    hours: "1.5 Hours",
+    hours: "1.0 Hour",
     specificObjective: "Analyze the Cooley-Tukey Radix-2 FFT algorithm and evaluate computational complexity speedups.",
     coreConcepts: [
       "Cooley-Tukey Decimation-in-Time (DIT) algorithm: decomposition into even and odd index sub-sequences.",
@@ -470,102 +467,94 @@ export const SYLLABUS_UNIT3_SECTIONS: SyllabusSection[] = [
     number: "3.1",
     title: "Gauge Factor",
     hours: "1.5 Hours",
-    specificObjective: "Understand the concept and significance of gauge factor (GF), derive its mathematical formulation from first principles, and compare metallic vs semiconductor alloys.",
+    specificObjective: "Understand the physical link between invisible mechanical deformation and electrical resistance (5-step chain), derive Gauge Factor from first principles, and compute milliohm shifts.",
     coreConcepts: [
-      "Physical definition of Gauge Factor: GF = (ΔR / R0) / ε.",
-      "First-principles derivation from R = ρ · L / A using logarithmic differentiation.",
-      "Three constituent mechanisms: axial elongation (1), Poisson lateral contraction (+2ν), and piezoresistive resistivity change ((Δρ/ρ0)/ε).",
-      "Metallic foil alloys: Constantan (GF ≈ 2.05 to 2.15) and Karma (GF ≈ 2.10) with near-zero TCR.",
-      "Semiconductor silicon gauges: Piezoresistive dominance yielding GF = +120 to +175, but with high non-linearity and thermal sensitivity.",
-      "Sub-microstrain sensitivity limits and why specialized signal conditioning circuits are mandatory."
+      "Central question: 'How can we measure something too small for our eyes to see?' (0.5 mm bridge deflection, steel ruler & rubber band hook).",
+      "Physical definition of strain (ε = ΔL / L₀) and microstrain (1 με = 10⁻⁶ m/m).",
+      "Resistance geometry law (R = ρ · L / A) and Gauge Factor definition: GF = (ΔR / R₀) / ε.",
+      "First-principles derivation: GF = 1 + 2ν + (Δρ/ρ₀)/ε (axial stretch + Poisson thinning + piezoresistive shift).",
+      "Classroom numerical scale: 120 Ω gauge, GF = 2.0 at 500 με yields ΔR = 0.12 Ω (unreadable on ordinary multimeters)."
     ],
     difficultConcepts: [
-      "Separating the geometric dimensional terms (1 + 2ν ≈ 1.6) from the piezoresistive crystal lattice band structure shift.",
-      "Why a large tensile strain (800 με) only creates a fraction of an ohm change on a 120 Ω nominal gauge."
+      "Understanding physically why stretching changes length, area, and resistivity—not just memorizing GF = (ΔR/R)/ε.",
+      "Why a real 500 με or 1000 με structural load creates only 0.12 Ω to 0.24 Ω shift on a 120 Ω gauge."
     ],
     misconceptions: [
-      "Assuming gauge resistance changes primarily because the wire gets thinner: in metals, elongation and contraction contribute ~80%, while in silicon, lattice piezoresistivity accounts for >98% of the change."
+      "Forgetting the 10⁻⁶ multiplier on microstrain or assuming handheld multimeters can resolve 0.12 Ω without bridge conditioning."
     ],
     examQuestions: [
       "Derive from fundamentals the expression for Gauge Factor of an electrical resistance strain gauge, identifying each term's physical significance.",
-      "A 120 Ω metallic strain gauge with GF = 2.05 is subjected to a tensile strain of 900 με. Calculate the resulting resistance change ΔR and discuss why direct two-wire measurement is impractical."
+      "A 120 Ω metallic strain gauge with GF = 2.0 is subjected to 500 με. Calculate ΔR and explain why a Wheatstone bridge or constant-current circuit is needed."
     ]
   },
   {
     number: "3.2",
     title: "Bonded and Unbonded Strain Gauges",
-    hours: "1.0 Hour",
-    specificObjective: "Differentiate between bonded foil and unbonded wire strain gauges in construction, strain transmission mechanism, dynamic range, and transducer applications.",
+    hours: "45 Min",
+    specificObjective: "Contrast bonded foil and unbonded wire strain gauges in attachment method, strain transfer mechanics, creep, and vehicle/transducer applications.",
     coreConcepts: [
-      "Bonded foil gauge anatomy: etched metal foil grid (3–5 μm), polyimide/epoxy carrier backing (25 μm), and solder connection pads.",
-      "Load transmission in bonded gauges: shear stress distribution through the adhesive matrix interface.",
-      "Unbonded strain gauge construction: fine platinum-tungsten or nickel-chrome resistance wires (25 μm) suspended under pre-tension between movable armature posts.",
-      "Comparative trade-offs: frequency response (>50 kHz bonded vs <2 kHz unbonded), adhesive creep, fatigue life, and hysteresis.",
-      "Application domains: bonded gauges for external structural stress analysis; unbonded gauges inside accelerometers, pressure capsules, and load cells."
+      "Bonded strain gauge: thin etched foil grid on polyimide backing cemented directly to the specimen (sticker-on-rubber-band intuition; vehicle chassis testing).",
+      "Adhesive shear stress transmission across the glue layer and why surface preparation prevents creep.",
+      "Unbonded strain gauge: fine pre-tensioned wires suspended between movable and fixed insulated supports inside sealed force/pressure housings (zero glue creep).",
+      "Side-by-side comparison across mounting, sensing mechanism, frequency bandwidth (>50 kHz bonded vs <2 kHz unbonded), and industrial uses."
     ],
     difficultConcepts: [
-      "Shear lag theory: how shear stress in the adhesive layer transfers normal strain from the substrate into the foil over the end zones.",
-      "Adhesive creep and moisture absorption at elevated temperatures in bonded gauges versus zero adhesive creep in unbonded wire frames."
+      "How shear stress in a thin adhesive layer carries normal surface strain from steel into the foil grid.",
+      "Why unbonded gauges measure relative support displacement inside sealed transducers rather than gluing onto beams."
     ],
     misconceptions: [
-      "Believing unbonded strain gauges can be glued directly to a test beam: they require rigid mounting inside a mechanical flexure armature."
+      "Thinking unbonded strain gauges can be cemented directly onto a test chassis rail or bridge girder."
     ],
     examQuestions: [
-      "Compare bonded foil and unbonded wire strain gauges with respect to construction, strain transfer mechanism, frequency response, and application domains.",
-      "Explain the role of the backing matrix and bonding cement in bonded strain gauges, and describe how improper curing causes measurement hysteresis."
+      "Compare bonded and unbonded strain gauges in a neat tabular form with mounting, sensing element, frequency response, and applications.",
+      "Which gauge type would you select to measure surface strain on a vehicle chassis rail, and why?"
     ]
   },
   {
     number: "3.3",
     title: "Related Circuit Configurations",
-    hours: "2.0 Hours",
-    specificObjective: "Analyze circuit configurations used with strain gauges including ballast circuits, Wheatstone bridges (quarter, half, full), and 4-wire Kelvin constant current circuits.",
+    hours: "2.25 Hours",
+    specificObjective: "Analyze Ballast, Wheatstone Bridge (Quarter, Half, Full), and Constant-Current circuits—plus understand why temperature effects mimic mechanical strain (3.3.4).",
     coreConcepts: [
-      "3.3.1 Ballast Circuit: Voltage divider transfer function, sensitivity factor η = m / (1 + m)², sensitivity peak at m = Rb / Rg = 1, and the fatal DC baseline offset (Vs / 2) requiring AC dynamic vibration coupling.",
-      "3.3.2 Wheatstone Bridge Circuits: Differential topology eliminating DC offset; bridge null condition R1·R3 = R2·R4.",
-      "Quarter Bridge (1×): Single active gauge, sensitivity V0 / VEX ≈ 0.25·GF·ε, non-linearity term ΔR / (2R0) in denominator.",
-      "Half Bridge (2×): Two active complementary gauges in pure bending (+ε, -ε); sensitivity doubles (0.5·GF·ε), complete cancellation of bridge non-linearity, and automatic common-mode thermal drift rejection.",
-      "Full Bridge (4×): Four active gauges (+ε, -ε, +ε, -ε); 4× sensitivity multiplier (V0 = VEX·GF·ε), highest SNR, strictly linear, and full lead-wire cancellation.",
-      "3.3.3 Constant Current Circuit: 4-wire Kelvin architecture separating drive current from sense amplifier, eliminating lead resistance drops, and achieving exact mathematical linearity: ΔV0 = I0·R0·GF·ε."
+      "3.3.1 Ballast Circuit: Series resistor current-limiter (I = Vs / (Rb + Rg)), peak sensitivity η = 0.25 at Rb = Rg, and why its Vs/2 DC pedestal restricts it to AC vibration.",
+      "3.3.2 Wheatstone Bridge (Seesaw principle): Null condition R₁R₃ = R₂R₄ (V₀ = 0 V at rest). Quarter (Vs·GF·ε/4), Half Bending (Vs·GF·ε/2, strictly linear), Full Bending (Vs·GF·ε, 4× SNR).",
+      "Classroom comparison numerical: GF = 2, Vs = 5 V, 1000 με yields 2.5 mV (Quarter), 5 mV (Half), 10 mV (Full).",
+      "3.3.3 Constant Current Circuit: Holding I steady yields ΔV = I·ΔR (10 mA × 0.12 Ω = 1.2 mV); 4-wire Kelvin mode cancels long cable drops.",
+      "3.3.4 Intro to Temperature Effects: Heat causes specimen expansion plus foil TCR drift, producing false 'apparent strain' even without load."
     ],
     difficultConcepts: [
-      "Proving mathematically why the half-bridge bending configuration has zero non-linearity (the sum R1 + R2 = 2R0 remains strictly constant).",
-      "Why the ballast circuit is completely unusable for static load measurements but ideal for high-frequency dynamic vibrations."
+      "Understanding why Ballast circuits are NOT Wheatstone bridges and fail for small static loads due to the resting Vs/2 DC offset.",
+      "Drawing Quarter, Half, and Full bridges correctly and explaining why Half/Full push-pull arms double/quadruple output while canceling denominator non-linearity."
     ],
     misconceptions: [
-      "Believing a quarter Wheatstone bridge is perfectly linear: it has an intrinsic non-linearity error of approximately 0.1% per 1000 με unless linearized by software or hardware."
+      "Assuming a Full Bridge is automatically accurate regardless of gauge alignment, wiring, supply stability, or amplifier quality."
     ],
     examQuestions: [
-      "Derive the sensitivity expression for a ballast circuit and prove that maximum sensitivity occurs when the ballast resistor equals the nominal gauge resistance.",
-      "A cantilever beam is instrumented with strain gauges for a load cell. Compare the output voltage, sensitivity, linearity, and temperature susceptibility of Quarter, Half, and Full bridge configurations.",
-      "Explain the operating principle of a 4-wire Kelvin constant current circuit and demonstrate why it eliminates lead-wire resistance errors."
+      "Compare Ballast and Constant-Current circuits, then calculate ΔV for I = 10 mA, R = 120 Ω, ΔR = 0.12 Ω.",
+      "Draw Quarter, Half, and Full Wheatstone bridge circuits for a cantilever beam and compare their output voltages for GF = 2, Vs = 5 V, ε = 1000 με."
     ]
   },
   {
     number: "3.4",
     title: "Temperature Compensation Techniques",
     hours: "1.5 Hours",
-    specificObjective: "Understand the mechanisms of thermal apparent strain and master compensation methods including adjacent arm dummy balancing and self-temperature compensation (STC).",
+    specificObjective: "Separate real mechanical strain from apparent thermal strain using adjacent-arm dummy gauge balancing (3.4.1) and self-temperature compensation (3.4.2).",
     coreConcepts: [
-      "Physical origins of thermal apparent strain: Thermal Coefficient of Resistance (TCR, β) and Differential Thermal Expansion ((α_s - α_g) · ΔT).",
-      "Apparent strain formula: ε_app = (β / GF) · ΔT + (α_s - α_g) · ΔT.",
-      "3.4.1 Adjacent Arm Balancing: Active gauge (R1 = R0 + ΔR_mech + ΔR_T) paired with an identical dummy gauge (R2 = R0 + ΔR_T) on an unstrained block of identical material in identical thermal contact; bridge subtraction algebraically eliminates ΔR_T.",
-      "Complementary active-active adjacent arm pairs in bending beams acting as simultaneous strain doublers and temperature compensators.",
-      "3.4.2 Self-Temperature Compensation (STC): Metallurgical cold-working and heat treatment of foil alloys to enforce β = -GF · (α_s - α_g).",
-      "Commercial STC numbering: STC-13 for mild steel (α_s ≈ 11–13 ppm/°C), STC-23 for aluminum (α_s ≈ 23 ppm/°C), and STC-06 for titanium.",
-      "Material mismatch penalty: why mounting an STC-13 gauge on aluminum creates huge fictitious apparent stress."
+      "Thermal apparent strain formula: ε_app = [β/GF + (α_s − α_g)] · ΔT (electrical TCR drift + specimen expansion mismatch).",
+      "3.4.1 Adjacent-Arm Balancing: Active gauge (strain + heat) paired with an unloaded dummy gauge on identical material at identical temperature in an adjacent bridge arm (ΔR₁ − ΔR₂ = ΔR_mech).",
+      "3.4.2 Self-Temperature Compensation (STC): Alloy metallurgy tailored so β = −GF(α_s − α_g); STC-13 for steel, STC-23 for aluminum, STC-06 for titanium.",
+      "End-to-end Steel Bridge Synthesis uniting 3.1–3.4 plus five 10-minute physical classroom demonstrations."
     ],
     difficultConcepts: [
-      "Why adjacent bridge arms subtract resistance shifts while opposite arms add resistance shifts.",
-      "Thermal equilibrium constraints: why dummy gauge compensation fails if there is a spatial temperature gradient between active and dummy specimens."
+      "Why simply placing another resistor nearby fails dummy compensation: the dummy must share identical base material and temperature without receiving mechanical strain.",
+      "Why mounting an STC-13 steel gauge on aluminum produces severe false thermal apparent strain."
     ],
     misconceptions: [
-      "Thinking an STC gauge compensates for temperature on ANY material: an STC gauge is strictly tailored to one specific coefficient of thermal expansion."
+      "Assuming an STC strain gauge compensates for temperature on ANY material rather than one matched thermal expansion rate."
     ],
     examQuestions: [
-      "Define thermal apparent strain and explain the two physical mechanisms responsible for its occurrence in uncompensated strain gauges.",
-      "Show how an adjacent arm dummy gauge cancels temperature effects in a Wheatstone bridge with complete algebraic derivation.",
-      "Explain the metallurgical principle behind Self-Temperature Compensated (STC) strain gauges and explain what happens if an STC-13 gauge is bonded to an aluminum structure."
+      "Differentiate between real mechanical strain and thermal apparent strain, and explain how an adjacent-arm dummy gauge cancels temperature drift.",
+      "Compare adjacent-arm balancing and self-temperature compensation in tabular form, and explain why an STC gauge made for steel fails on an aluminum structure."
     ]
   }
 ];
@@ -976,7 +965,7 @@ export const CHAPTERS: Record<ChapterId, ChapterConfig> = {
     hours: '10 Hours',
     instructor: 'Er. Saroj Chalise',
     referenceUrl: 'https://chalisesaroj.github.io/slide/',
-    summary: 'Progressive, concept-first 88-slide interactive engineering deck covering the entire Pokhara University Unit II syllabus (10 hrs): Signal Taxonomy & Even/Odd/Energy-Power derivations (2.1), Sampling, Aliasing, Aperture Jitter & 8/12/16/24-bit Quantization (2.2), CMRR, Butterworth/Chebyshev/Bessel filters, Galvanic Isolation & Dewesoft 4-Pillar Conditioning Matrix (2.3), LTI Convolution, Correlation, FIR/IIR & Windowing (2.4), CTFT & Euler Phasor intuition (2.5), Hand-Worked 4-pt DFT, Leakage & Picket-Fence Effect (2.6), Radix-2 DIT-FFT Butterfly (2.7), IDFT & Parseval Verification (2.8), PSD/Welch & STFT Spectrograms (2.9), plus Workshop Motor and 12,000 RPM Gas Turbine Case Studies across 20 crisp Times New Roman vector SVGs.',
+    summary: 'Student-focused 10-hour lecture deck and textbook covering the MEC 232 Unit II Digital Signal Processing syllabus: Types of Signals (2.1, 1h), Sampling, Nyquist, Aliasing & Quantization with live demos (2.2, 2h), Signal Conditioning, CMRR, Anti-Aliasing Filters & Isolation (2.3, 1.5h), Averaging, Convolution, Correlation, FIR/IIR & Windowing (2.4, 1.5h), Continuous Fourier Transform (2.5, 1h), Discrete Fourier Transform & Leakage (2.6, 1h), Fast Fourier Transform Speedup (2.7, 1h), Inverse Fourier Transform & Parseval (2.8, 0.5h), and Data Presentation in dB, Welch PSD & STFT Spectrograms (2.9, 0.5h).',
     slides: UNIT2_SLIDES_DATA,
     figures: SVG_FIGURES_UNIT2,
     pySource: LECTURE_PY_SOURCE_UNIT2,
@@ -996,7 +985,7 @@ export const CHAPTERS: Record<ChapterId, ChapterConfig> = {
     hours: '6 Hours',
     instructor: 'Er. Saroj Chalise (IOE Pulchowk)',
     referenceUrl: 'https://chalisesaroj.github.io/slide/',
-    summary: 'Interactive engineering web presentation adhering to Pokhara University curriculum (MEC 232, 6 Hours): Gauge Factor derivation & microstrain resolution (3.1), Bonded vs Unbonded construction & shear lag mechanics (3.2), Circuit configurations: Ballast, Quarter, Half, Full & 4-wire Constant Current (3.3), and Temperature compensation: Adjacent arm dummy balancing & STC metallurgical matching (3.4).',
+    summary: 'Story-driven, beginner-friendly 6-hour lecture deck and textbook for Unit III (MEC 232): Gauge Factor from rubber-band & exam-pressure intuition (3.1), Bonded vs Unbonded gauges (3.2), Ballast, Quarter/Half/Full Wheatstone Bridges & 4-wire Constant Current circuits (3.3), Thermal Apparent Strain, Adjacent-Arm Dummy Balancing & STC matching (3.3.4 & 3.4), unified by an end-to-end steel bridge test and 5 classroom demonstrations.',
     slides: UNIT3_SLIDES_DATA,
     figures: SVG_FIGURES_UNIT3,
     pySource: LECTURE_UNIT3_PY_SOURCE,

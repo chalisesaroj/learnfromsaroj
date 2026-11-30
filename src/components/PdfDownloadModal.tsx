@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChapterConfig, CHAPTERS } from '../data/chaptersData';
 import { exportChapterToPdf } from '../utils/pdfExport';
 import { exportChapterToPptx } from '../utils/pptxExport';
+import { resolvePublicAssetUrl } from '../utils/assetUrl';
 import {
   FileDown,
   X,
@@ -89,7 +90,7 @@ export const PdfDownloadModal: React.FC<PdfDownloadModalProps> = ({
     const staticFile = staticPptxFiles[targetChapter.id];
     if (staticFile) {
       const link = document.createElement('a');
-      link.href = staticFile;
+      link.href = resolvePublicAssetUrl(staticFile);
       link.download = staticFile;
       document.body.appendChild(link);
       link.click();

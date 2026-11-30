@@ -385,7 +385,13 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'Ask students: What happens when an automobile hits a pothole? The suspension does not jump instantaneously—it oscillates and settles. Sensors behave identically.',
-    takeaway: 'Physical sensors are dynamic filters; understanding their time response prevents fatal misinterpretation of transient signals.'
+    takeaway: 'Physical sensors are dynamic filters; understanding their time response prevents fatal misinterpretation of transient signals.',
+    youtubeVideo: {
+      videoId: 'noycLIZbK_k',
+      title: 'Control Systems Lectures - Time and Frequency Domain',
+      channel: 'Brian Douglas',
+      topicNote: 'Connecting time-domain transient lag with frequency-domain sensor response.'
+    }
   },
   {
     id: 22,
@@ -949,7 +955,13 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'Remind students: If you wave a thermocouple in still air, τ is ~10 s. Plunge it into turbulent water, τ drops to ~0.5 s because h increases by 20×.',
-    takeaway: 'To make a thermal sensor faster, reduce its thermal mass (m·cv) or increase convective heat transfer (h·A).'
+    takeaway: 'To make a thermal sensor faster, reduce its thermal mass (m·cv) or increase convective heat transfer (h·A).',
+    youtubeVideo: {
+      videoId: 'CXd3aA9wOzc',
+      title: '11. Step Response Comparison | First-Order vs Second-Order Systems',
+      channel: 'SAFA',
+      topicNote: 'Side-by-side step response behavior illustrating first-order time constant τ vs. second-order overshoot.'
+    }
   },
   {
     id: 50,
@@ -1416,7 +1428,13 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'Draw the complex s-plane: as ζ increases from 0, the poles move along a semicircle of radius ωn from the imaginary axis toward the negative real axis, colliding at -ωn when ζ = 1.',
-    takeaway: 'The value of damping ratio ζ dictates the nature of the characteristic roots and determines the transient response regime.'
+    takeaway: 'The value of damping ratio ζ dictates the nature of the characteristic roots and determines the transient response regime.',
+    youtubeVideo: {
+      videoId: '_2a-w8-olJU',
+      title: 'Understanding System Response: First and Second Order Systems and Damping Ratio',
+      channel: 'LearnHub',
+      topicNote: 'Undamped, underdamped, critically damped, and overdamped motion explained visually.'
+    }
   },
   {
     id: 71,

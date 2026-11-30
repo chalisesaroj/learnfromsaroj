@@ -41,7 +41,10 @@ function generateHtml(): string {
 
     overviewCardsHtml += `
       <div class="overview-card" onclick="goToSlide(${idx})">
-        <div class="overview-card-num">Slide ${slideNum}</div>
+        <div class="overview-card-num" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Slide ${slideNum}</span>
+          ${s.youtubeVideo ? '<span style="background:rgba(220,38,38,0.2); border:1px solid rgba(239,68,68,0.5); color:#fca5a5; padding:1px 6px; border-radius:4px; font-size:9px;">▶ Video</span>' : ''}
+        </div>
         <div class="overview-card-title">${escapeHtml(s.title)}</div>
         <div style="font-size:10px; color:#64748b; text-transform:uppercase;">${escapeHtml(s.sectionTag || 'Topic')}</div>
       </div>
@@ -320,6 +323,28 @@ function generateHtml(): string {
             <div style="margin-top: 10px; font-weight: 700; color: #15803d; font-size: 14px; background: #ecfdf5; border: 1px solid #86efac; padding: 6px 10px; border-radius: 6px;">
               Final Answer: ${escapeHtml(s.workedExample.finalAnswer)}
             </div>
+          </div>
+        `;
+      }
+
+      if (s.youtubeVideo) {
+        const ytId = encodeURIComponent(s.youtubeVideo.videoId);
+        const startParam = s.youtubeVideo.startSeconds ? `&start=${s.youtubeVideo.startSeconds}` : '';
+        const ytEmbedSrc = `https://www.youtube.com/embed/${ytId}?rel=0&modestbranding=1${startParam}`;
+        const ytWatchHref = `https://www.youtube.com/watch?v=${ytId}${s.youtubeVideo.startSeconds ? `&t=${s.youtubeVideo.startSeconds}s` : ''}`;
+        contentSection += `
+          <div class="card-box" style="margin-top: 12px; padding: 12px 16px; border-left: 4px solid #dc2626;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+              <div>
+                <span style="font-size:10px; font-weight:800; color:#dc2626; text-transform:uppercase; letter-spacing:0.06em;">▶ Embedded Video Lesson${s.youtubeVideo.channel ? ` · ${escapeHtml(s.youtubeVideo.channel)}` : ''}</span>
+                <div style="font-size:14px; font-weight:700; color:#0f172a; margin-top:2px;">${escapeHtml(s.youtubeVideo.title)}</div>
+              </div>
+              <a href="${ytWatchHref}" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:700; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:4px 10px; border-radius:6px; text-decoration:none;">Open on YouTube ↗</a>
+            </div>
+            <div style="position:relative; width:100%; max-width:560px; margin:0 auto; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#020617; border:1px solid #cbd5e1;">
+              <iframe src="${ytEmbedSrc}" title="${escapeHtml(s.youtubeVideo.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute; inset:0; width:100%; height:100%; border:0;"></iframe>
+            </div>
+            ${s.youtubeVideo.topicNote ? `<p style="font-size:12px; color:#475569; margin-top:8px;">${escapeHtml(s.youtubeVideo.topicNote)}</p>` : ''}
           </div>
         `;
       }

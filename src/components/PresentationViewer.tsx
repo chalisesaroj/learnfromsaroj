@@ -3,6 +3,7 @@ import { CHAPTERS, ChapterId } from '../data/chaptersData';
 import { SlideData, TypeItem } from '../types/chapterDeck';
 import { FormattedMathText } from './FormattedMathText';
 import { MathRenderer } from './MathRenderer';
+import { DspInteractiveDemos, DspDemoTab } from './DspInteractiveDemos';
 import {
   ChevronLeft,
   ChevronRight,
@@ -30,11 +31,13 @@ import {
   Presentation,
   Download,
   LayoutGrid,
-  MoreVertical
+  MoreVertical,
+  PlayCircle
 } from 'lucide-react';
 import { ChapterConfig } from '../data/chaptersData';
 import { exportChapterToPptx, svgToPngDataUrlBrowser } from '../utils/pptxExport';
 import { resolvePublicAssetUrl } from '../utils/assetUrl';
+import { SlideYoutubeCard } from './SlideYoutubeCard';
 
 export interface PresentationViewerProps {
   currentChapterId?: ChapterId | string;
@@ -344,10 +347,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
   const [isDarkMode, setIsDarkMode] = useState(false); // Quarto defaults to clean light theme
   const [showNotesExplainer, setShowNotesExplainer] = useState(false);
   const [presenterMode, setPresenterMode] = useState(false); // Dual window / split presenter view
-  const [figureViewMode, setFigureViewMode] = useState<'schematic' | 'photo'>('schematic');
+  const [figureViewMode, setFigureViewMode] = useState<'schematic' | 'photo' | 'video'>('schematic');
   const [isSvgZoomed, setIsSvgZoomed] = useState(false);
   const [isPptxExporting, setIsPptxExporting] = useState(false);
   const [showMobileActions, setShowMobileActions] = useState(false);
+  const [showEmbeddedDemo, setShowEmbeddedDemo] = useState(false);
 
   const handleDownloadPptx = async () => {
     const staticPptxFiles: Record<string, string> = {
@@ -358,7 +362,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
     const staticFile = staticPptxFiles[chapter.id];
     if (staticFile) {
       const link = document.createElement('a');
-      link.href = staticFile;
+      link.href = resolvePublicAssetUrl(staticFile);
       link.download = staticFile;
       document.body.appendChild(link);
       link.click();
@@ -414,6 +418,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
   useEffect(() => {
     setFigureViewMode('schematic');
     setIsSvgZoomed(false);
+    setShowEmbeddedDemo(false);
   }, [currentSlideIndex]);
 
   const handleMouseMove = () => {
@@ -732,7 +737,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
                 {chapter.id === 'unit1' && (
                   <a
-                    href="chapter1_presentation.html"
+                    href={resolvePublicAssetUrl('chapter1_presentation.html')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 border ${
@@ -748,7 +753,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
                 {chapter.id === 'unit3' && (
                   <a
-                    href="strain_gauges_presentation.html"
+                    href={resolvePublicAssetUrl('strain_gauges_presentation.html')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`min-h-[42px] px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 border ${
@@ -970,7 +975,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
           {/* Standalone HTML Presentation for Unit 1 */}
           {chapter.id === 'unit1' && (
             <a
-              href="chapter1_presentation.html"
+              href={resolvePublicAssetUrl('chapter1_presentation.html')}
               target="_blank"
               rel="noopener noreferrer"
               className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors flex items-center gap-1.5 ${
@@ -978,7 +983,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   ? 'bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-800 text-cyan-300'
                   : 'bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-800'
               }`}
-              title="Open Standalone Interactive HTML Presentation (94 Slides Master Deck)"
+              title="Open Standalone Interactive HTML Presentation (Unit I Master Deck)"
             >
               <ExternalLink className="w-3.5 h-3.5 text-cyan-500" />
               <span>HTML Deck</span>
@@ -988,7 +993,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
           {/* Standalone HTML Presentation for Unit 3 */}
           {chapter.id === 'unit3' && (
             <a
-              href="strain_gauges_presentation.html"
+              href={resolvePublicAssetUrl('strain_gauges_presentation.html')}
               target="_blank"
               rel="noopener noreferrer"
               className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors flex items-center gap-1.5 ${
@@ -1137,7 +1142,10 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                 <span className="font-mono text-[11px] opacity-70 shrink-0 w-6">
                   {idx + 1}.
                 </span>
-                <span className="truncate">{s.title}</span>
+                <span className="truncate flex-1">{s.title}</span>
+                {s.youtubeVideo && (
+                  <PlayCircle className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${idx === currentSlideIndex ? 'text-white' : 'text-rose-500'}`} />
+                )}
               </button>
             ))}
           </div>
@@ -1205,8 +1213,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                 <p className="text-xs font-semibold line-clamp-2 leading-tight">
                   {s.title}
                 </p>
-                <div className="text-[10px] text-slate-500">
-                  {s.type === 'figure' ? '🖼 Figure' : s.type === 'section-divider' ? '📌 Section' : '📄 Slide'}
+                <div className="text-[10px] text-slate-500 flex items-center justify-between gap-1">
+                  <span>{s.type === 'figure' ? '🖼 Figure' : s.type === 'section-divider' ? '📌 Section' : '📄 Slide'}</span>
+                  {s.youtubeVideo && (
+                    <span className="text-rose-600 dark:text-rose-400 font-semibold">▶ Video</span>
+                  )}
                 </div>
               </button>
             ))}
@@ -1247,6 +1258,8 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   {currentSlide.type === 'figure' && currentFigure ? (
                     <div className="h-full flex flex-col items-center justify-center w-full">
                       <div
+                        role="img"
+                        aria-label={currentFigure.title || currentSlide.figureCaption || currentSlide.title}
                         className="w-full h-full aspect-[16/9] md:aspect-auto flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain cursor-zoom-in"
                         onClick={() => setIsSvgZoomed(true)}
                         dangerouslySetInnerHTML={{ __html: currentFigure.svgContent }}
@@ -1282,6 +1295,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                             alt={currentSlide.imageCaption || 'Slide visual'}
                             className="max-h-28 w-auto object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm"
                           />
+                        </div>
+                      )}
+                      {currentSlide.youtubeVideo && (
+                        <div className="pt-2">
+                          <SlideYoutubeCard video={currentSlide.youtubeVideo} compact />
                         </div>
                       )}
                     </div>
@@ -1524,26 +1542,60 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 4. Why This Chapter Matters */}
               {currentSlide.type === 'why-matters' && (
-                <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
-                    {currentSlide.title}
-                  </h2>
-                  <div className="space-y-3 md:space-y-4 text-base sm:text-lg md:text-[25px] text-slate-700 dark:text-slate-200 leading-relaxed text-left">
-                    {currentSlide.bullets?.map((b, i) => (
-                      <div key={i} className="leading-relaxed">
-                        <FormattedMathText text={b} />
+                currentSlide.youtubeVideo ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-center max-w-6xl mx-auto my-auto w-full">
+                    <div className="lg:col-span-6 space-y-3.5 md:space-y-5 text-left">
+                      <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                        {currentSlide.title}
+                      </h2>
+                      <div className="space-y-2.5 md:space-y-3.5 text-[15px] sm:text-lg md:text-[21px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                        {currentSlide.bullets?.map((b, i) => (
+                          <div key={i} className="leading-relaxed">
+                            <FormattedMathText text={b} />
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                  {currentSlide.equation && (
-                    <div className="my-4 md:my-6 overflow-x-auto max-w-full">
-                      <MathRenderer math={currentSlide.equation} display />
+                      {currentSlide.equation && (
+                        <div className="my-3 overflow-x-auto max-w-full">
+                          <MathRenderer math={currentSlide.equation} display />
+                        </div>
+                      )}
+                      {currentSlide.takeaway && (
+                        <div className="p-3 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-lg font-semibold text-indigo-950 dark:text-indigo-200">
+                          <FormattedMathText text={currentSlide.takeaway} />
+                        </div>
+                      )}
                     </div>
-                  )}
-                  <p className="text-lg sm:text-xl md:text-[26px] font-bold text-slate-900 dark:text-white pt-1 md:pt-2">
-                    This chapter is about that fundamental chain.
-                  </p>
-                </div>
+                    <div className="lg:col-span-6 flex items-center justify-center">
+                      <SlideYoutubeCard video={currentSlide.youtubeVideo} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
+                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                      {currentSlide.title}
+                    </h2>
+                    <div className="space-y-3 md:space-y-4 text-base sm:text-lg md:text-[25px] text-slate-700 dark:text-slate-200 leading-relaxed text-left">
+                      {currentSlide.bullets?.map((b, i) => (
+                        <div key={i} className="leading-relaxed">
+                          <FormattedMathText text={b} />
+                        </div>
+                      ))}
+                    </div>
+                    {currentSlide.equation && (
+                      <div className="my-4 md:my-6 overflow-x-auto max-w-full">
+                        <MathRenderer math={currentSlide.equation} display />
+                      </div>
+                    )}
+                    <p className="text-lg sm:text-xl md:text-[26px] font-bold text-slate-900 dark:text-white pt-1 md:pt-2">
+                      {currentSlide.takeaway ? (
+                        <FormattedMathText text={currentSlide.takeaway} />
+                      ) : (
+                        'This chapter is about that fundamental chain.'
+                      )}
+                    </p>
+                  </div>
+                )
               )}
 
               {/* 5. Standard Content, Concept & Objectives Slides */}
@@ -1593,12 +1645,68 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
                     </div>
 
-                    <div className="lg:col-span-5 flex justify-center">
+                    <div className="lg:col-span-5 flex flex-col gap-3 justify-center">
                       <SlideImageCard
                         imageUrl={currentSlide.imageUrl}
                         imageCaption={currentSlide.imageCaption}
                         maxHeight="max-h-[38vh] sm:max-h-[48vh] lg:max-h-[58vh]"
                       />
+                      {currentSlide.youtubeVideo && (
+                        <SlideYoutubeCard video={currentSlide.youtubeVideo} compact />
+                      )}
+                    </div>
+                  </div>
+                ) : currentSlide.youtubeVideo ? (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7 items-center max-w-6xl mx-auto my-auto w-full">
+                    <div className="lg:col-span-6 space-y-3 md:space-y-4 text-left">
+                      <div className="border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40">
+                        <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                          {currentSlide.sectionTag || 'Topic Content'}
+                        </span>
+                        <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                          {currentSlide.title}
+                        </h2>
+                        {currentSlide.subtitle && (
+                          <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 mt-1">
+                            <FormattedMathText text={currentSlide.subtitle} />
+                          </p>
+                        )}
+                      </div>
+
+                      {currentSlide.equation && (
+                        <MathRenderer
+                          math={currentSlide.equation}
+                          display
+                          label={currentSlide.formulaBlock?.label}
+                          description={currentSlide.equationDescription}
+                          symbols={currentSlide.symbols || currentSlide.formulaBlock?.symbols}
+                        />
+                      )}
+
+                      {currentSlide.bullets && (
+                        <div className={`space-y-2 md:space-y-2.5 ${
+                          currentSlide.bullets.length > 6
+                            ? 'text-xs sm:text-sm md:text-[15px]'
+                            : 'text-sm sm:text-base md:text-[18px]'
+                        } text-slate-800 dark:text-slate-100 leading-snug text-left`}>
+                          {currentSlide.bullets.map((b, i) => (
+                            <div key={i} className="leading-snug">
+                              <FormattedMathText text={b} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {currentSlide.takeaway && (
+                        <div className="p-2.5 sm:p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm md:text-base text-indigo-950 dark:text-indigo-200 flex items-start gap-2">
+                          <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
+                          <FormattedMathText text={currentSlide.takeaway} />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-6 flex justify-center">
+                      <SlideYoutubeCard video={currentSlide.youtubeVideo} />
                     </div>
                   </div>
                 ) : (
@@ -1756,7 +1864,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       <h2 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                         {currentSlide.title}
                       </h2>
-                      {svgToRender && currentSlide.imageUrl && (
+                      {(svgToRender && (currentSlide.imageUrl || currentSlide.youtubeVideo)) && (
                         <div className="flex items-center rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                           <button
                             onClick={() => setFigureViewMode('schematic')}
@@ -1768,22 +1876,37 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                           >
                             Schematic
                           </button>
-                          <button
-                            onClick={() => setFigureViewMode('photo')}
-                            className={`px-2.5 py-1.5 sm:py-1 rounded-md transition-colors flex items-center gap-1 ${
-                              figureViewMode === 'photo'
-                                ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                            }`}
-                          >
-                            <Camera className="w-3 h-3" />
-                            <span>Hardware Photo</span>
-                          </button>
+                          {currentSlide.imageUrl && (
+                            <button
+                              onClick={() => setFigureViewMode('photo')}
+                              className={`px-2.5 py-1.5 sm:py-1 rounded-md transition-colors flex items-center gap-1 ${
+                                figureViewMode === 'photo'
+                                  ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                              }`}
+                            >
+                              <Camera className="w-3 h-3" />
+                              <span>Hardware Photo</span>
+                            </button>
+                          )}
+                          {currentSlide.youtubeVideo && (
+                            <button
+                              onClick={() => setFigureViewMode('video')}
+                              className={`px-2.5 py-1.5 sm:py-1 rounded-md transition-colors flex items-center gap-1 ${
+                                figureViewMode === 'video'
+                                  ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm'
+                                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                              }`}
+                            >
+                              <PlayCircle className="w-3 h-3" />
+                              <span>Video Demo</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                      {svgToRender && figureViewMode !== 'photo' && (
+                      {svgToRender && figureViewMode === 'schematic' && (
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
@@ -1839,7 +1962,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   </div>
 
-                  {figureViewMode === 'photo' && currentSlide.imageUrl ? (
+                  {figureViewMode === 'video' && currentSlide.youtubeVideo ? (
+                    <div className="w-full max-w-4xl mx-auto flex-1 flex items-center justify-center py-2">
+                      <SlideYoutubeCard video={currentSlide.youtubeVideo} />
+                    </div>
+                  ) : figureViewMode === 'photo' && currentSlide.imageUrl ? (
                     <div className="w-full flex-1 flex items-center justify-center py-2 max-h-[60vh] md:max-h-[75vh]">
                       <SlideImageCard
                         imageUrl={currentSlide.imageUrl}
@@ -1854,6 +1981,8 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       title="Click diagram to inspect full-screen"
                     >
                       <div
+                        role="img"
+                        aria-label={currentFigure?.title || currentSlide.figureCaption || currentSlide.title}
                         className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[82vh] [&>svg]:object-contain"
                         dangerouslySetInnerHTML={{ __html: svgToRender }}
                       />
@@ -2153,40 +2282,77 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 10. Concept & Physical Analogy Slide */}
               {(currentSlide.type === 'analogy' || currentSlide.analogy) && currentSlide.analogy && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
-                    {currentSlide.title}
-                  </h2>
-                  <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4 md:space-y-5">
-                    <div className="flex items-center gap-2.5 md:gap-3 text-amber-600 dark:text-amber-400">
-                      <Sparkles className="w-5 h-5 md:w-6 md:h-6 shrink-0" />
-                      <h3 className="text-lg sm:text-2xl md:text-3xl font-black">
-                        Mental Model: {currentSlide.analogy.everydayConcept}
-                      </h3>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 pt-1 md:pt-2">
-                      <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
-                        <h4 className="font-bold text-slate-900 dark:text-white text-base md:text-lg">How it Maps to Engineering:</h4>
-                        <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
-                          {currentSlide.analogy.technicalMapping}
-                        </p>
+                currentSlide.youtubeVideo ? (
+                  <div className="space-y-3 md:space-y-4 max-w-6xl mx-auto my-auto w-full">
+                    <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                      {currentSlide.title}
+                    </h2>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-center">
+                      <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-3">
+                        <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
+                          <Sparkles className="w-5 h-5 shrink-0" />
+                          <h3 className="text-base sm:text-xl md:text-2xl font-black">
+                            Mental Model: {currentSlide.analogy.everydayConcept}
+                          </h3>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                          <h4 className="font-bold text-slate-900 dark:text-white text-sm md:text-base">How it Maps to Engineering:</h4>
+                          <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-300 leading-snug">
+                            {currentSlide.analogy.technicalMapping}
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
+                          <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-sm md:text-base">Why the Intuition Holds:</h4>
+                          <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-300 leading-snug">
+                            {currentSlide.analogy.whyItWorks}
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                          <strong className="text-rose-600 dark:text-rose-400 mr-1.5">Where the Analogy Breaks Down:</strong>
+                          {currentSlide.analogy.limitsOfAnalogy}
+                        </div>
                       </div>
-
-                      <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
-                        <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-base md:text-lg">Why the Intuition Holds:</h4>
-                        <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
-                          {currentSlide.analogy.whyItWorks}
-                        </p>
+                      <div className="lg:col-span-6 flex items-center justify-center">
+                        <SlideYoutubeCard video={currentSlide.youtubeVideo} />
                       </div>
-                    </div>
-
-                    <div className="p-3.5 md:p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-sm sm:text-base md:text-lg text-slate-800 dark:text-slate-200">
-                      <strong className="text-rose-600 dark:text-rose-400 mr-1.5">Where the Analogy Breaks Down:</strong>
-                      {currentSlide.analogy.limitsOfAnalogy}
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
+                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                      {currentSlide.title}
+                    </h2>
+                    <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4 md:space-y-5">
+                      <div className="flex items-center gap-2.5 md:gap-3 text-amber-600 dark:text-amber-400">
+                        <Sparkles className="w-5 h-5 md:w-6 md:h-6 shrink-0" />
+                        <h3 className="text-lg sm:text-2xl md:text-3xl font-black">
+                          Mental Model: {currentSlide.analogy.everydayConcept}
+                        </h3>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 pt-1 md:pt-2">
+                        <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
+                          <h4 className="font-bold text-slate-900 dark:text-white text-base md:text-lg">How it Maps to Engineering:</h4>
+                          <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
+                            {currentSlide.analogy.technicalMapping}
+                          </p>
+                        </div>
+
+                        <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
+                          <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-base md:text-lg">Why the Intuition Holds:</h4>
+                          <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
+                            {currentSlide.analogy.whyItWorks}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 md:p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-sm sm:text-base md:text-lg text-slate-800 dark:text-slate-200">
+                        <strong className="text-rose-600 dark:text-rose-400 mr-1.5">Where the Analogy Breaks Down:</strong>
+                        {currentSlide.analogy.limitsOfAnalogy}
+                      </div>
+                    </div>
+                  </div>
+                )
               )}
 
               {/* 11. Worked Example Slide (Supports structured workedExample or HTML or columns) */}
@@ -2257,19 +2423,27 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               )}
 
               {currentSlide.type === 'check-understanding' && !currentSlide.quiz && currentSlide.bullets && (
-                <div className="space-y-5 md:space-y-8 max-w-5xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
-                    {currentSlide.title}
-                  </h2>
-                  <div className="p-4 sm:p-6 md:p-7 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-4 md:space-y-6 shadow-sm">
-                    <div className="text-lg sm:text-xl md:text-[26px] text-slate-900 dark:text-white font-semibold leading-relaxed">
-                      <FormattedMathText text={currentSlide.bullets[0]} />
-                    </div>
-                    {currentSlide.bullets[1] && (
-                      <div className="p-4 sm:p-5 md:p-6 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-200/40 dark:border-blue-800/30 text-base sm:text-lg md:text-[24px] text-blue-950 dark:text-blue-100 leading-relaxed">
-                        <FormattedMathText text={currentSlide.bullets[1]} />
-                      </div>
+                <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40">
+                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                      {currentSlide.title}
+                    </h2>
+                    {currentSlide.speakerNotes && (
+                      <button
+                        type="button"
+                        onClick={() => setShowNotes((prev) => !prev)}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                      >
+                        {showNotes ? 'Hide Answers' : 'Reveal Answers'}
+                      </button>
                     )}
+                  </div>
+                  <div className="p-4 sm:p-6 md:p-7 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-3 md:space-y-4 shadow-sm text-left">
+                    {currentSlide.bullets.map((q, qIdx) => (
+                      <div key={qIdx} className="p-3.5 sm:p-4 bg-white dark:bg-slate-950 rounded-xl border border-slate-200/60 dark:border-slate-800/60 text-base sm:text-lg md:text-[22px] text-slate-900 dark:text-slate-100 leading-relaxed">
+                        <FormattedMathText text={q} />
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
@@ -2348,6 +2522,32 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {/* Embedded Lightweight DSP Interactive Demo for Chapter 2 Slides */}
+              {currentSlide.interactiveLabRef && currentSlide.interactiveLabRef.startsWith('dsp_') && (
+                <div className="max-w-6xl mx-auto w-full mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/60">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className="text-xs sm:text-sm font-bold text-indigo-700 dark:text-cyan-400">
+                      Interactive Simulation Lab ({currentSlide.interactiveLabRef.replace('dsp_', '').toUpperCase()})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowEmbeddedDemo((prev) => !prev)}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      {showEmbeddedDemo ? 'Hide Interactive Demo' : 'Launch Interactive Demo'}
+                    </button>
+                  </div>
+                  {showEmbeddedDemo && (
+                    <DspInteractiveDemos
+                      key={currentSlide.interactiveLabRef}
+                      initialDemo={currentSlide.interactiveLabRef.replace('dsp_', '') as DspDemoTab}
+                      compact={true}
+                      hideTabs={true}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -2479,6 +2679,8 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               </button>
             </div>
             <div
+              role="img"
+              aria-label={currentFigure?.title || currentSlide.figureCaption || currentSlide.title}
               className="w-full aspect-[16/9] max-h-[82vh] flex items-center justify-center bg-white rounded-xl overflow-auto [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
               dangerouslySetInnerHTML={{ __html: svgToRender }}
             />

@@ -1,1650 +1,1377 @@
 /**
- * Unit II: Digital Signal Processing & Data Acquisition (10 hrs)
- * Progressive Learning Classroom Lecture Package
+ * Unit II: Digital Signal Processing (10 hrs)
+ * Course: MEC 232 — Instrumentation & Measurement (BE Mechanical, IOE Pulchowk)
  * Author: Er. Saroj Chalise
- * Reference: https://chalisesaroj.github.io/slide/
+ * Reference: https://chalisesaroj.github.io/learnfromsaroj/
  *
- * Pedagogical Architecture (Progressive 4-Beat Loop):
- *   1. Physical Motivation & Everyday Analogy (Build mental model before jargon)
- *   2. Visual Diagram & Architecture (See how the pieces connect)
- *   3. First-Principles Equation & Hand-Worked Micro-Example (Demystify the math)
- *   4. Active Recall Checkpoint Quiz (Verify mastery before advancing)
+ * Beginner-Friendly & Teacher-Ready Design:
+ * - Zero assumed DSP background: every topic begins with an everyday analogy BEFORE math
+ * - Clear 4-beat flow per section:
+ *     1. Why this matters (everyday story + physical motivation)
+ *     2. Plain-English mental model (analogy / simple picture, zero heavy jargon)
+ *     3. Simple formula + step-by-step worked example + visual diagram / interactive demo
+ *     4. Common mistakes (in 2.2, 2.4, 2.6, 2.8) + Check yourself (quick Q&A)
+ * - Every slide's speakerNotes includes a ready-to-read "SAY IN CLASS" script & "BOARD/DEMO TIP"
  *
- * Complete 100% Pokhara University Syllabus Coverage (Sections 2.1 – 2.9):
- *   2.1 Types of Signals (1.0 hr)
- *   2.2 Acquisition and Properties of Digital Signals (1.5 hrs)
- *   2.3 Signal Conditioning (1.0 hr)
- *   2.4 Signal Processing Techniques: Convolution, Correlation, FIR/IIR, Windows (1.5 hrs)
- *   2.5 Continuous-Time Fourier Transform — CTFT (1.0 hr)
- *   2.6 Discrete Fourier Transform — DFT (1.5 hrs)
- *   2.7 Fast Fourier Transform — FFT (1.5 hrs)
- *   2.8 Inverse Fourier Transform — IDFT & Parseval's Theorem (0.5 hr)
- *   2.9 Processing and Presentation of Data: dB, Welch PSD, STFT Spectrogram (0.5 hr)
- *   + End-to-End Case Studies (Workshop Electric Motor + High-Speed Gas Turbine)
- *   + Exam Mastery Review & Complete Formula Reference
+ * Exact 10-Hour Syllabus Time Plan:
+ *   2.1 Types of signals (1.0 hr)
+ *   2.2 Acquisition and properties of digital signals (2.0 hrs)
+ *   2.3 Signal conditioning (1.5 hrs)
+ *   2.4 Signal processing techniques (1.5 hrs)
+ *   2.5 Fourier transform (1.0 hr)
+ *   2.6 Discrete Fourier transform (1.0 hr)
+ *   2.7 Fast Fourier transform (1.0 hr)
+ *   2.8 Inverse Fourier transform (0.5 hr)
+ *   2.9 Processing and presentation of data (0.5 hr)
  */
 
 import { SlideData } from '../types/chapterDeck';
 
 export const UNIT2_SLIDES_DATA: SlideData[] = [
   // ===========================================================================
-  // PROLOGUE: COURSE ORIENTATION & MOTIVATION
+  // COVER, BIG-PICTURE STORY, OUTCOMES & 10-HOUR ROADMAP
   // ===========================================================================
   {
     id: 1,
-    title: "Unit II: Digital Signal Processing & Data Acquisition",
-    subtitle: "A Progressive, Concept-First Journey from Physical Reality to Digital Intelligence (10 Hours · Sections 2.1–2.9)",
+    title: "Unit II: Digital Signal Processing",
+    subtitle: "From Shaking Machines to Clear Computer Numbers — Made Simple (10 Hours · Sections 2.1–2.9)",
     sectionTag: "Unit II · 10 Hours",
     type: "title",
-    speakerNotes: "Welcome students to Unit II: Digital Signal Processing & Data Acquisition. Tell them this lecture is structured as a continuous story: every new formula is introduced ONLY after we understand why we need it and visualize how it works."
+    speakerNotes:
+      "SAY IN CLASS: 'Welcome to Unit II! Many people think Digital Signal Processing is scary math, so in this unit we will learn every single idea first through everyday pictures—like bicycle wheels, rulers, and fruit smoothies—and only write down simple math once the picture makes 100% sense.'\nBOARD TIP: Press 'S' on your keyboard to keep these teaching scripts visible in Presenter View, and look for the 'Launch Interactive Demo' buttons in 2.2, 2.6, and 2.7."
   },
   {
     id: 2,
-    title: "Why Digital Signal Processing Matters",
-    subtitle: "Turning invisible, noisy physical vibrations into clear engineering decisions",
-    sectionTag: "Overview & Motivation",
-    type: "why-matters",
-    bullets: [
-      "**The Blindness of Raw Time Waveforms**: Look at an oscilloscope trace of a vibrating jet engine or motor—it looks like messy squiggles. You cannot tell at a glance whether the bearing is failing or an arc welder nearby is causing electrical interference.",
-      "**Why Analog Circuits Alone Struggle**: Analog filters drift with temperature, pick up 50 Hz mains hum, cannot easily store 10 hours of history, and cannot run surgical mathematical transforms.",
-      "**The Digital Superpower**: Once a physical signal passes through **Conditioning → Sampling → Quantization**, a tiny computer chip can filter noise, detect buried echoes, compute a live frequency spectrum in milliseconds, and trigger automated fault alarms.",
-      "**The Complete Engineering Chain**:"
-    ],
-    equation: "x(t) \\xrightarrow{\\text{Conditioning}} x_c(t) \\xrightarrow{\\text{S/H + ADC}} x[n] \\xrightarrow{\\text{Filter \\& FFT}} X[k] \\xrightarrow{\\text{Display}} \\text{Actionable Insight}",
-    speakerNotes: "Walk through the transformation chain. Stress that DSP is not abstract math—it is the exact pipeline inside modern medical ECG monitors, vibration analyzers, noise-canceling headphones, and smart factories."
+    title: "The Whole Story in 60 Seconds (No Math Yet!)",
+    subtitle: "Think of measuring a machine like making and tasting a fruit smoothie",
+    sectionTag: "Big Picture",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Taking Snapshots of Nature, Cleaning Them, and Reading the Recipe",
+      technicalMapping:
+        "1) A vibrating motor is a continuous story (2.1). 2) A computer takes fast snapshots & rounds heights onto whole ruler marks (2.2). 3) Filters wash away mud/50 Hz hum (2.3–2.4). 4) Fourier acts like tasting a blended smoothie and naming each fruit inside (2.5–2.7), and Inverse Fourier rebuilds the drink (2.8) for clean charts (2.9).",
+      whyItWorks:
+        "Computers only understand lists of whole numbers—not smooth physical wires. Every step in this chapter simply helps a computer capture reality safely and tell us what is happening inside a machine.",
+      limitsOfAnalogy:
+        "Smoothies are tasted once; vibrating machinery changes every millisecond, so computers repeat these steps continuously."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Before looking at any equations, here is the entire 10-hour chapter in plain English. A sensor wire gives us a smooth electrical wiggle. A computer cannot hold smooth lines—it only holds lists of numbers. So we take snapshots, round them, clean them, and ask what frequencies are hiding inside.'\nBOARD TIP: Draw a simple 4-box arrow on the board: [Shaking Motor] -> [Snapshots & Numbers] -> [Clean Noise] -> [Which Frequency Shakes?]."
   },
   {
     id: 3,
-    title: "Progressive Learning Roadmap (Sections 2.1–2.9)",
-    subtitle: "Each stage builds naturally on the previous one—no concept left unexplained",
-    sectionTag: "Overview & Motivation",
-    type: "roadmap",
-    columns: {
-      left: [
-        "**2.1 Types of Signals (1.0 hr)**: Classify waveforms, Even/Odd symmetry, and Energy vs. Power tests.",
-        "**2.2 Digital Acquisition (1.5 hrs)**: Nyquist sampling, aliasing ghosts, aperture jitter, and ADC quantization.",
-        "**2.3 Signal Conditioning (1.0 hr)**: Instrumentation amps (CMRR), Butterworth/Chebyshev/Bessel filters, and isolation.",
-        "**2.4 Processing Techniques (1.5 hrs)**: LTI impulse response, convolution, correlation, FIR vs. IIR filters, and windows."
-      ],
-      right: [
-        "**2.5–2.6 Fourier & DFT (2.5 hrs)**: From smoothie analogy to CTFT prism, Twiddle clock-hand, 4-pt DFT, and leakage.",
-        "**2.7 Fast Fourier Transform (1.5 hrs)**: Cooley-Tukey butterfly symmetry slashing computation over 680x.",
-        "**2.8–2.9 IDFT & Presentation (1.0 hr)**: Signal reconstruction, Parseval energy, dB plots, Welch PSD, and STFT spectrograms.",
-        "**End-to-End Case Study & Exam Mastery**: Workshop Motor DAQ pipeline, Turbine scaling, and solved exam numericals."
-      ]
-    },
-    speakerNotes: "Reassure students: instead of throwing intimidating integrals at them right away, every section starts with an intuitive mental picture, then shows a diagram, then walks through a small hand-worked example."
+    title: "Unit II Learning Outcomes",
+    subtitle: "Five practical skills you will gain in this 10-hour chapter",
+    sectionTag: "Course Outcomes",
+    type: "objectives",
+    bullets: [
+      "**1. Know Your Signal (2.1)**: Tell apart smooth, sampled, digital, repeating, random, and pulse signals.",
+      "**2. Capture Safely (2.2)**: Pick snapshot speed (sampling) and ruler fineness (ADC bits) without fake ghost waves.",
+      "**3. Clean Before Digitizing (2.3)**: Boost weak sensor volts, block 50 Hz power hum, and prevent aliasing.",
+      "**4. Process & Transform (2.4–2.8)**: Smooth noisy readings, find echoes, filter signals, and convert between time & frequency (Fourier, DFT, FFT, IDFT).",
+      "**5. Plot Clearly (2.9)**: Read vibration plots in Hz, dB, Welch PSD, and speed spectrograms accurately."
+    ],
+    takeaway: "Every formula answers one simple engineering question: 'Is my computer seeing the real machine, or is it being fooled?'",
+    speakerNotes:
+      "SAY IN CLASS: 'Here are our 5 course goals. By the end, if someone hands you an accelerometer or strain gauge hooked to a computer, you will know what settings to choose and why.'\nBOARD TIP: Point out that we never jump into formulas without first explaining why an engineer needs them."
   },
   {
     id: 4,
-    title: "Unit II Learning Outcomes",
-    subtitle: "What you will be able to design, calculate, and explain by the end of this unit",
-    sectionTag: "Overview & Motivation",
-    type: "objectives",
-    bullets: [
-      "**Classify & Test Signals (2.1)**: Distinguish continuous/discrete, deterministic/random, even/odd parts, and prove whether a signal is Energy or Power.",
-      "**Design Safe Acquisition Hardware (2.2–2.3)**: Select sampling rates $f_s$, bound aperture jitter $\\Delta t_j$, compute $N$-bit quantization noise, and choose Butterworth vs. Chebyshev vs. Bessel anti-aliasing filters.",
-      "**Process Signals in Time & Frequency (2.4)**: Compute discrete convolution and cross-correlation by hand, and select FIR vs. IIR filters and window functions.",
-      "**Master the Fourier Family (2.5–2.8)**: Explain CTFT properties, compute a 4-point DFT/IDFT by hand, calculate FFT speedup, and verify Parseval's energy theorem.",
-      "**Present Diagnostics Accurately (2.9)**: Read dB spectra, Welch averaged PSDs, and STFT spectrograms while respecting the Heisenberg-Gabor limit."
-    ],
-    speakerNotes: "Use these 5 outcomes as a checklist throughout the 10 hours of lectures."
+    title: "10-Hour Teaching Plan (Sections 2.1 – 2.9)",
+    subtitle: "Step-by-step pace from basic signals to vibration spectra",
+    sectionTag: "10-Hour Plan",
+    type: "roadmap",
+    columns: {
+      left: [
+        "**2.1 Types of Signals (1.0 hr)**: Smooth vs. dots vs. binary numbers; flashes vs. steady waves.",
+        "**2.2 Digital Acquisition (2.0 hrs)**: Snapshot speed (Nyquist), ghost waves (aliasing), ruler steps (ADC bits).",
+        "**2.3 Signal Conditioning (1.5 hrs)**: Boosting microvolts, canceling 50 Hz hum, pre-filters & safety isolation.",
+        "**2.4 Processing Techniques (1.5 hrs)**: Averaging noise away, sliding stamps (convolution), echo finding, filters."
+      ],
+      right: [
+        "**2.5 Fourier Transform (1.0 hr)**: Finding ingredients inside a blended wave (watch 3Blue1Brown!).",
+        "**2.6 Discrete Fourier Transform (1.0 hr)**: Doing Fourier on a finite list of computer numbers + windowing.",
+        "**2.7 Fast Fourier Transform (1.0 hr)**: A smart shortcut giving the exact same answer 100× to 4000× faster.",
+        "**2.8 IDFT (0.5 hr) & 2.9 Presentation (0.5 hr)**: Turning spectra back into waves; dB & run-up heatmaps."
+      ]
+    },
+    takeaway: "Total = 1.0 + 2.0 + 1.5 + 1.5 + 1.0 + 1.0 + 1.0 + 0.5 + 0.5 = 10.0 hours.",
+    speakerNotes:
+      "SAY IN CLASS: 'Notice we spend 3.5 hours on Sections 2.2 and 2.3—because if you capture bad numbers at the start, no math on Earth can fix them later.'\nBOARD TIP: Reassure students who dislike heavy calculus: most of Unit II relies on simple multiplication, sums, and visual patterns."
   },
 
   // ===========================================================================
-  // MODULE 2.1: TYPES OF SIGNALS (1.0 HOUR)
+  // SECTION 2.1: TYPES OF SIGNALS (1.0 HOUR)
   // ===========================================================================
   {
     id: 5,
-    title: "2.1 Types of Signals",
-    subtitle: "Step 1 of the journey: understanding the nature of the physical signal before we measure it",
-    sectionTag: "2.1 Types of Signals",
-    type: "section-divider",
-    takeaway: "Before connecting a sensor to a computer, engineers classify how a signal behaves in time, amplitude, predictability, repetition, and energy.",
-    speakerNotes: "Introduce Section 2.1 (1.0 Hour). Ask students: 'What makes a heartbeat ECG signal fundamentally different from steady 50 Hz wall power or random thermal hiss?'"
+    title: "2.1 Why This Matters: Not All Signals Behave the Same",
+    subtitle: "Why a thermometer, a spinning fan, and a hammer knock need different settings",
+    sectionTag: "2.1 Types of Signals (1h)",
+    type: "why-matters",
+    bullets: [
+      "**What is a Signal?** Just a changing measurement over time—like room temperature or floor vibration.",
+      "**Slow Boiler Temperature**: Changes gently over minutes.",
+      "**Spinning Electric Motor**: Shakes back and forth smoothly 50 times every second.",
+      "**One-Time Hammer Tap**: Spikes once and fades back to quiet.",
+      "**Why Classify?** You would not use the same camera speed to photograph a snail, a ceiling fan, and a lightning bolt."
+    ],
+    equation: "\\text{Physical Wiggle } x(t) \\xrightarrow{\\text{Take Snapshots}} \\text{Sample List } x(nT_s) \\xrightarrow{\\text{Round to Whole Steps}} \\text{Digital Numbers } x[n]",
+    takeaway: "Before touching electronics or code, look at your signal and ask: Is it smooth or numbers? Does it repeat? Does it fade out?",
+    speakerNotes:
+      "SAY IN CLASS: 'Start simple: a signal is just information changing over time. Ask the class: how is a boiling pot's temperature different from a bicycle wheel's wobble or a clap of thunder? One is slow and steady, one repeats, one is a quick flash. Knowing which one you have tells you how to measure it.'\nBOARD TIP: Write those three examples (thermometer, spinning motor, hammer tap) on the board."
   },
   {
     id: 6,
-    title: "The Core Dilemma: Infinite Nature vs. Finite Computers",
-    subtitle: "Why we must bridge continuous physics and discrete computer memory",
-    sectionTag: "2.1 Types of Signals",
+    title: "Plain-English Picture: Analog vs. Discrete vs. Digital",
+    subtitle: "Understanding what 'digital' actually means—with a notebook and pencil",
+    sectionTag: "2.1 Types of Signals (1h)",
     type: "analogy",
     analogy: {
-      everydayConcept: "Recording an Eagle's Smooth Flight in a Paper Notebook",
-      technicalMapping: "The eagle's smooth unbroken path through the sky is an analog signal x(t). Taking 30 camera snapshots per second is time sampling (fs). Rounding altitude to the nearest whole meter to write down is amplitude quantization (N-bit ADC).",
-      whyItWorks: "Nature has infinite points in time and infinite decimal precision in height. A notebook—just like computer RAM—only has finite pages, so we must slice time and round heights carefully without losing the flight story.",
-      limitsOfAnalogy: "An eagle moves in 3D space (x, y, z), whereas a single sensor wire carries a 1D scalar voltage varying over time."
+      everydayConcept: "Drawing a Bird's Flight vs. Writing Numbers in a Notebook",
+      technicalMapping:
+        "1) Analog: Tracing the bird's smooth, unbroken flight line on blank paper (no gaps in time, no rounding). 2) Discrete-time: Marking a dot on the paper once every 1 second (sliced time, exact height). 3) Digital: Checking height every 1 second AND rounding it to the nearest whole meter (e.g., 12 m, 14 m) to type into Excel.",
+      whyItWorks:
+        "A computer chip has finite clock ticks (time slices) and finite memory boxes (whole numbers/bits). Turning smooth nature into computer data ALWAYS takes those two steps: slice time, then round height.",
+      limitsOfAnalogy:
+        "Real engineering ADCs click thousands of times per second and round into thousands of steps, not once per second."
     },
-    speakerNotes: "This analogy immediately explains WHY signals are classified into continuous vs discrete and analog vs digital. Computers simply cannot store infinity."
+    speakerNotes:
+      "SAY IN CLASS: 'If anyone ever feels confused by the word DIGITAL, remember this: Digital just means TWO things happened—you chopped time into snapshots, AND you rounded heights into whole-number steps. If you only chop time without rounding heights, that is called Discrete-Time (like holding a voltage on a capacitor before reading it).' \nBOARD TIP: Sketch a smooth wavy line -> dots along it -> staircase rounded numbers next to it."
   },
   {
     id: 7,
-    title: "Classification 1–3: Time, Amplitude & Predictability",
-    subtitle: "Three essential questions every instrumentation engineer asks first",
-    sectionTag: "2.1 Types of Signals",
-    type: "types",
-    typesGrid: [
-      {
-        typeName: "1. Time Axis: Continuous vs. Discrete",
-        description: "Continuous-time x(t) exists at every instant (no gaps). Discrete-time x[n] is defined only at integer clock ticks n·Ts.",
-        keyFeature: "Continuous axis t ∈ ℝ  vs.  Sample index n ∈ ℤ",
-        example: "Live thermocouple voltage vs. array stored at 1 kHz ticks",
-        badge: "Time Domain"
-      },
-      {
-        typeName: "2. Amplitude: Analog vs. Digital",
-        description: "Analog amplitude takes any real decimal value. Digital amplitude is rounded (quantized) to finite binary integer levels.",
-        keyFeature: "WARNING: Discrete-time ≠ Digital! S/H voltage is discrete-time but STILL analog.",
-        example: "Potentiometer voltage vs. 12-bit integer codes (0 to 4095)",
-        badge: "Value Domain"
-      },
-      {
-        typeName: "3. Predictability: Deterministic vs. Random",
-        description: "Deterministic signals follow an exact equation for all time. Random (stochastic) signals vary unpredictably and need statistics.",
-        keyFeature: "Exact formula x(t)  vs.  Mean, Variance & PSD",
-        example: "Clean 50 Hz AC mains vs. thermal resistor noise or wind gusts",
-        badge: "Certainty"
-      }
-    ],
-    takeaway: "Crucial exam distinction: a Sample-and-Hold output is **discrete-time** (sliced in time) but still **analog** (unquantized voltage) until the ADC rounds it to bits!",
-    speakerNotes: "Highlight card 2 carefully—students often lose marks on exams by thinking discrete-time automatically means digital."
+    title: "Quick Comparison: Analog vs. Discrete-Time vs. Digital",
+    subtitle: "How computers bridge smooth physics and whole-number lists",
+    sectionTag: "2.1 Types of Signals (1h)",
+    type: "comparison-table",
+    comparisonTable: {
+      headers: ["Signal Type", "Time (Horizontal Axis)", "Height (Vertical Axis)", "Everyday / Lab Example"],
+      rows: [
+        ["Analog", "Smooth & unbroken ($t$)", "Smooth & unrounded", "Raw thermocouple voltage coming off a wire"],
+        ["Discrete-Time", "Fixed ticks only ($n T_s$)", "Still unrounded voltage", "Voltage frozen in a Sample-and-Hold capacitor"],
+        ["Digital", "Fixed ticks only ($n$)", "Rounded to $2^N$ binary steps", "Saved `.csv` numbers inside a microcontroller"]
+      ],
+      verdict: "Remember: Discrete-time = chopped time only; Digital = chopped time + rounded amplitude."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Look at row 2 carefully—this is a favorite exam question. When a switch freezes a voltage every 1 millisecond onto a tiny capacitor, time is discrete, but height is still analog voltage. Only when the ADC gives it a binary code does it become digital.'\nBOARD TIP: Point to the Horizontal vs. Vertical column headers to make the distinction effortless."
   },
   {
     id: 8,
-    title: "Classification 4–5: Periodicity & Energy vs. Power",
-    subtitle: "Does the waveform repeat forever, or is it a one-time finite burst?",
-    sectionTag: "2.1 Types of Signals",
+    title: "Four Simple Questions to Classify Any Signal",
+    subtitle: "Predictable or random? Repeating or one-time?",
+    sectionTag: "2.1 Types of Signals (1h)",
     type: "types",
     typesGrid: [
       {
-        typeName: "4. Periodicity: Periodic vs. Aperiodic",
-        description: "Periodic signals repeat identically every fundamental period T0: x(t + T0) = x(t). Aperiodic signals never repeat.",
-        keyFeature: "Periodic = sharp discrete harmonics; Aperiodic = smooth continuous spectrum",
-        example: "Spinning motor vibration (periodic) vs. hammer impact shock (aperiodic)",
-        badge: "Repetition"
+        typeName: "1. Deterministic (Predictable)",
+        badge: "Follows a Rule",
+        description: "You can write a formula and predict tomorrow's value exactly.",
+        keyFeature: "Smooth motor wobble $A\\sin(2\\pi f_0 t)$",
+        example: "Healthy fan spinning at steady 1500 RPM"
       },
       {
-        typeName: "5. Persistence: Energy vs. Power Signals",
-        description: "Transient bursts fade out so total energy E is finite (Energy signal). Endless steady waves never stop, so energy E = ∞, and we measure average Power P instead.",
-        keyFeature: "Energy Signal: E < ∞, P = 0  |  Power Signal: E = ∞, 0 < P < ∞",
-        example: "Lightning strike or decaying ring (Energy) vs. 230 V AC grid or unit step (Power)",
-        badge: "Size Metric"
+        typeName: "2. Random (Unpredictable)",
+        badge: "No Exact Formula",
+        description: "Jumps unpredictably; we can only describe its average and spread.",
+        keyFeature: "Needs averages / statistics",
+        example: "Turbulent water hiss or sensor static noise"
+      },
+      {
+        typeName: "3. Periodic (Repeating)",
+        badge: "Loops Every T₀",
+        description: "Exact same pattern repeats over and over every $T_0$ seconds.",
+        keyFeature: "$x(t + T_0) = x(t)$",
+        example: "Piston firing cycle in a steady engine"
+      },
+      {
+        typeName: "4. Aperiodic (One-Time)",
+        badge: "Happens Once",
+        description: "Starts, happens, and never repeats in the exact same way.",
+        keyFeature: "Often a short bump or drift",
+        example: "Drop-hammer hit on a bridge beam"
       }
     ],
-    takeaway: "You cannot measure an endless sine wave by its total Energy ($E = \\infty$), just as you would not rate a power plant in Joules instead of Watts (Power)!",
-    speakerNotes: "Explain Energy vs Power using a flashlight spark (finite energy burst) vs a continuous household wall outlet (rated in Watts of continuous average power)."
+    speakerNotes:
+      "SAY IN CLASS: 'Think of Deterministic like a train schedule—you know where it will be at 4:05 PM. Random is like raindrops hitting a tin roof—you cannot predict the next drop, only how hard it is raining on average. Periodic means it repeats in a loop; Aperiodic means it happens once.'\nBOARD TIP: Ask students: is room static noise deterministic or random? (Random!)."
   },
   {
     id: 9,
-    title: "Mathematical Test: Energy vs. Power Signals",
-    subtitle: "How to mathematically classify any signal x(t) on paper",
-    sectionTag: "2.1 Types of Signals",
-    type: "formula",
-    formulaBlock: {
-      equation: "E = \\int_{-\\infty}^{\\infty} |x(t)|^2\\,dt \\qquad\\text{and}\\qquad P = \\lim_{T \\to \\infty} \\frac{1}{T} \\int_{-T/2}^{T/2} |x(t)|^2\\,dt",
-      label: "Formal Energy & Average Power Integrals",
-      description: "Compute total squared area E first. If E converges to a finite number, it is an Energy signal (and P = 0). If E diverges to infinity, compute average power P.",
-      symbols: [
-        { symbol: "E", name: "Normalized Total Energy", unit: "J (at 1 Ω)", description: "Finite (0 < E < ∞) for transient decaying pulses" },
-        { symbol: "P", name: "Normalized Average Power", unit: "W (at 1 Ω)", description: "Finite (0 < P < ∞) for periodic & steady signals" },
-        { symbol: "T", name: "Observation Window", unit: "s", description: "Stretched to infinity to test persistent signals" }
-      ]
-    },
-    bullets: [
-      "**Rule 1 (Energy Signal)**: If $x(t)$ decays to zero fast enough as $|t|\\to\\infty$ (e.g., $e^{-at}u(t)$), then $0 < E < \\infty$ and $P = 0$.",
-      "**Rule 2 (Power Signal)**: If $x(t)$ repeats forever or stays constant forever (e.g., $\\sin(\\omega t)$ or unit step $u(t)$), then $E = \\infty$ and $0 < P < \\infty$.",
-      "**Rule 3 (Neither)**: Signals that grow without bound as $t \\to \\infty$ (like a ramp $x(t) = t \\cdot u(t)$) have $E = \\infty$ AND $P = \\infty$—neither Energy nor Power."
-    ],
-    takeaway: "Every periodic signal is automatically a Power signal ($P_{\\text{sine}} = A^2/2$). A signal can NEVER be both an Energy signal and a Power signal.",
-    speakerNotes: "Walk through the three rules calmly. Students get confused why P=0 for an Energy signal—explain that dividing finite Joules by infinite seconds gives zero average Watts!"
+    title: "Visualizing Signal Types + Symmetric Mirror Split",
+    subtitle: "Every waveform splits into a mirror-symmetric part and a flipped part",
+    sectionTag: "2.1 Types of Signals (1h)",
+    type: "figure",
+    figureKey: "u2_fig1",
+    figureCaption: "Visual guide to continuous vs discrete, periodic vs transient, random, and mirror-symmetric (even/odd) parts.",
+    equation: "x_e(t) = \\frac{x(t) + x(-t)}{2}, \\qquad x_o(t) = \\frac{x(t) - x(-t)}{2}",
+    takeaway: "**Even ($x_e$)** folds symmetrically like the letter **M** (cosine-like); **Odd ($x_o$)** flips upside down across zero like the letter **S** (sine-like).",
+    speakerNotes:
+      "SAY IN CLASS: 'Walk students through the 4 boxes on screen. Then mention the bottom math gently: any wiggly shape can be split into two halves—one symmetric left-to-right like a butterfly (Even), and one inverted across zero like an S-curve (Odd). We use that later when we study Fourier!' \nREAD: DSP Guide Ch. 2 & 5 (https://www.dspguide.com)."
   },
   {
     id: 10,
-    title: "Worked Example 2.1: Is Unit Step $u(t)$ Energy or Power?",
-    subtitle: "Solving the classic university exam classification problem step-by-step",
-    sectionTag: "2.1 Types of Signals",
-    type: "worked-example",
-    workedExample: {
-      problem: "Classify both (a) the ideal unit step signal $u(t)$ (equals $1$ for $t \\ge 0$, $0$ for $t < 0$) and (b) the decaying pulse $x(t) = e^{-2t}u(t)$ as Energy, Power, or Neither.",
-      given: {
-        "Signal (a)": "u(t) = 1 for t ≥ 0; 0 for t < 0",
-        "Signal (b)": "x(t) = e^(-2t)·u(t)"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Test Total Energy E of Unit Step u(t)",
-          explanation: "Integrate $|u(t)|^2 = 1$ over $t \\ge 0$. Because the step stays at $1$ forever, the area grows without bound:",
-          math: "E_u = \\int_{-\\infty}^{\\infty} |u(t)|^2\\,dt = \\int_{0}^{\\infty} 1^2\\,dt = [t]_0^{\\infty} = \\infty"
-        },
-        {
-          stepNumber: 2,
-          title: "Test Average Power P of Unit Step u(t)",
-          explanation: "Average the energy over $[-T/2, T/2]$. Only the positive half $[0, T/2]$ is non-zero:",
-          math: "P_u = \\lim_{T \\to \\infty} \\frac{1}{T} \\int_{0}^{T/2} 1\\,dt = \\lim_{T \\to \\infty} \\frac{T/2}{T} = \\mathbf{0.5\\text{ W}} \\quad (0 < P_u < \\infty)"
-        },
-        {
-          stepNumber: 3,
-          title: "Test Total Energy E of Decaying Pulse e^(-2t)u(t)",
-          explanation: "Integrate the squared exponential from $0$ to $\\infty$. It decays rapidly to zero:",
-          math: "E_x = \\int_{0}^{\\infty} (e^{-2t})^2\\,dt = \\int_{0}^{\\infty} e^{-4t}\\,dt = \\left[-\\frac{1}{4}e^{-4t}\\right]_0^{\\infty} = \\mathbf{0.25\\text{ J}} < \\infty"
-        },
-        {
-          stepNumber: 4,
-          title: "Verify Average Power of Decaying Pulse",
-          explanation: "Since $E_x = 0.25\\text{ J}$ is finite, dividing finite energy by $T \\to \\infty$ immediately gives $P_x = 0$."
-        }
-      ],
-      finalAnswer: "(a) u(t) is a Power Signal (E = ∞, P = 0.5 W); (b) e^(-2t)·u(t) is an Energy Signal (E = 0.25 J, P = 0)",
-      practicalInsight: "Notice why switching a DC power supply ON at t=0 gives P = 0.5 W: it is OFF for half of all infinite time (-∞ to 0) and ON for the positive half (0 to +∞)."
+    title: "Energy vs. Power Signals: Fireworks vs. Ceiling Fan",
+    subtitle: "A simple rule to tell short bursts apart from non-stop machines",
+    sectionTag: "2.1 Types of Signals (1h)",
+    type: "formula",
+    formulaBlock: {
+      equation: "E = \\int_{-\\infty}^{\\infty} |x(t)|^2\\,dt, \\qquad P = \\lim_{T \\to \\infty} \\frac{1}{T} \\int_{-T/2}^{T/2} |x(t)|^2\\,dt",
+      label: "Energy (Total) vs. Power (Average per Second)",
+      description: "x(t) = signal voltage (V); E = total squared area over all time (V²·s); P = average squared height per second (V²).",
+      symbols: [
+        { symbol: "E", name: "Total Signal Energy", unit: "V²·s", description: "Finite for short pulses (like a fireworks pop); ∞ for waves that never stop" },
+        { symbol: "P", name: "Average Power (Energy per sec)", unit: "V²", description: "Finite for non-stop waves (like a ceiling fan or 50 Hz wall power); 0 for short bursts" }
+      ]
     },
-    speakerNotes: "Walk through Step 2 slowly—students often forget the lower limit is 0 instead of -T/2, which makes them answer 1 W instead of 0.5 W!"
+    bullets: [
+      "**Fireworks Analogy (Energy Signal)**: Burns out after 2 seconds. Total energy is finite ($E < \\infty$), so average power spread over eternity is **0** ($P=0$). Example: hammer strike $5e^{-2t}u(t) \\implies E = 6.25\\text{ V}^2\\text{s}$.",
+      "**Ceiling Fan Analogy (Power Signal)**: Runs forever. Total energy adds up to $\\infty$, so we ask *energy per second* instead. Unit step $u(t) = 1\\text{ V}$ for $t\\ge 0$ gives $P = 0.5\\text{ V}^2$.",
+      "**Extra Guides**: [Read: DSP Guide (dspguide.com)](https://www.dspguide.com) · [Watch / Read: MIT OCW Lectures 2–3](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/)"
+    ],
+    takeaway: "Short pulses that die away = **Energy signals**. Ongoing waves that stay running = **Power signals**.",
+    speakerNotes:
+      "SAY IN CLASS: 'Forget the integral scary look for 10 seconds! Just think: Energy = total battery used over all eternity. Power = watts per second right now. A camera flash uses a small finite amount of battery (Energy signal), but its average over 100 years is zero. A wall socket stays on forever (total energy = infinite), so we measure its steady watts per second (Power signal)!'\nBOARD TIP: Write 'Flash / Hammer = Energy ($E$ finite, $P=0$)' and 'Fan / Wall 50 Hz = Power ($E=\\infty$, $P$ finite)'."
   },
   {
     id: 11,
-    title: "Even & Odd Signal Decomposition",
-    subtitle: "Splitting ANY arbitrary waveform into mirror-symmetric and anti-symmetric halves",
-    sectionTag: "2.1 Types of Signals",
-    type: "formula",
-    formulaBlock: {
-      equation: "x_e(t) = \\frac{1}{2}\\bigl[x(t) + x(-t)\\bigr] \\qquad\\text{and}\\qquad x_o(t) = \\frac{1}{2}\\bigl[x(t) - x(-t)\\bigr]",
-      label: "Even & Odd Decomposition Formulas",
-      description: "Adding them back always recovers the original signal exactly: x(t) = x_e(t) + x_o(t).",
-      symbols: [
-        { symbol: "x_e(t)", name: "Even Component", unit: "V", description: "Mirror symmetric around t = 0: x_e(-t) = x_e(t) (like cos ωt)" },
-        { symbol: "x_o(t)", name: "Odd Component", unit: "V", description: "Inverted through origin: x_o(-t) = -x_o(t) (like sin ωt)" },
-        { symbol: "x(-t)", name: "Time-Reversed Signal", unit: "V", description: "Original waveform flipped left-to-right across t = 0" }
-      ]
-    },
+    title: "2.1 Check Yourself: Types of Signals",
+    subtitle: "3 quick questions (try answering out loud before clicking Reveal Answers)",
+    sectionTag: "2.1 Types of Signals (1h)",
+    type: "check-understanding",
     bullets: [
-      "**Intuitive Picture**: Fold a piece of paper along the vertical axis $t=0$. **Even** parts match top-to-top ($\\cos\\omega t$, DC level); **Odd** parts match upside-down ($\\sin\\omega t$).",
-      "**Why Engineers Care in DSP**: In Fourier analysis, the **Even** part of a real signal produces purely **Real (Cosine)** frequency terms, while the **Odd** part produces purely **Imaginary (Sine)** phase terms!"
+      "**Q1.** You measure voltage every $1\\text{ ms}$, but you haven't rounded it into binary numbers yet. Is it **analog**, **discrete-time**, or **digital**?",
+      "**Q2.** Which one is an **Energy** signal and which is a **Power** signal: (a) a single hammer tap on a steel pipe, (b) a motor humming non-stop at $50\\text{ Hz}$?",
+      "**Q3.** If $x[-1] = 2$, $x[0] = 4$, $x[1] = 0$, what is the even (symmetric) value $x_e[1]$?"
     ],
-    takeaway: "Every asymmetric sensor pulse can be cleanly separated into a cosine-like Even part and a sine-like Odd part—cutting Fourier symmetry math in half.",
-    speakerNotes: "Give a quick mental check on blackboard: take u(t), flip it to u(-t). Average is 0.5 everywhere (Even), difference is ±0.5 signum function (Odd)."
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: Discrete-time! Time is sliced every 1 ms, but the voltage is not yet quantized into digital numbers.\nQ2: Hammer tap = Energy signal (stops quickly, finite energy). Non-stop 50 Hz hum = Power signal (infinite total energy, steady power per second).\nQ3: x_e[1] = (x[1] + x[-1]) / 2 = (0 + 2) / 2 = 1. (Notice x_o[1] = (0 - 2)/2 = -1, and 1 + (-1) = 0 = x[1]!)",
+    takeaway: "Pause for 60 seconds so students discuss, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.2: ACQUISITION AND PROPERTIES OF DIGITAL SIGNALS (2.0 HOURS)
+  // ===========================================================================
   {
     id: 12,
-    title: "Figure 2.1: Visual Taxonomy of Signals",
-    subtitle: "Summary map across Time, Periodicity, Predictability, and Energy vs. Power",
-    sectionTag: "2.1 Types of Signals",
-    type: "figure",
-    figureKey: "u2_fig1",
-    takeaway: "Use these four visual quadrants to classify any real-world sensor waveform in seconds.",
-    speakerNotes: "Point out each quadrant on Figure 2.1 and connect it back to the formulas we just derived."
+    title: "2.2 Why This Matters: Fooling the Computer with Bad Capture",
+    subtitle: "Two things can go wrong when converting nature into computer numbers",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "why-matters",
+    bullets: [
+      "**Problem 1 — Clicking Too Slowly**: Just like slow movie cameras make car wheels look like they spin backward, slow sampling invents fake slow vibrations (**aliasing**).",
+      "**Problem 2 — Using a Coarse Ruler**: Rounding sensor volts to big clumsy steps hides small cracks or tiny temperature shifts (**quantization**).",
+      "**The Costly Trap**: Once data is saved too slowly or rounded too coarsely, no computer software can ever recover the lost truth.",
+      "**Goal of Section 2.2**: Learn two super simple rules—how fast to click ($f_s$) and how fine your voltage ruler must be ($N$ bits)."
+    ],
+    equation: "\\text{Rule 1 (Speed): } f_s > 2\\,f_{\\max} \\qquad\\qquad \\text{Rule 2 (Ruler Step): } \\Delta V = \\frac{V_{\\text{FSR}}}{2^N}",
+    takeaway: "Good digital capture comes down to two choices: snapshot speed ($f_s$) and ruler fineness ($N$ bits).",
+    speakerNotes:
+      "SAY IN CLASS: 'Section 2.2 takes 2 hours because it covers the two biggest mistakes engineers make with data acquisition. Ask the class: have you ever seen a car wheel or helicopter blade in a YouTube video look frozen or spinning backward? That is aliasing—literally happening inside your camera because of slow frame rate!'"
   },
   {
     id: 13,
-    title: "Checkpoint 2.1: Test Your Understanding",
-    subtitle: "Quick active-recall check before we move to Digital Acquisition",
-    sectionTag: "2.1 Types of Signals",
-    type: "check-understanding",
-    quiz: {
-      question: "A Sample-and-Hold circuit freezes a sensor voltage every $1\\text{ ms}$, holding exact real voltages like $2.34187\\dots\\text{ V}$ before the ADC converts them. How is this held waveform classified?",
-      options: [
-        "Continuous-time and digital",
-        "Discrete-time and analog (not yet quantized)",
-        "Energy signal with zero power",
-        "Deterministic and aperiodic"
-      ],
-      correctIndex: 1,
-      explanation: "Because values are updated only at discrete $1\\text{ ms}$ clock ticks, it is discrete-time. However, the capacitor still holds continuous, unrounded analog voltages—it only becomes digital after ADC quantization!"
+    title: "Plain-English Picture 1: Sampling & Fake Backward Wheels",
+    subtitle: "Why you must take more than 2 snapshots per wiggle",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Taking Photos of a Clock Hand Spinning Once Every Second",
+      technicalMapping:
+        "If the hand makes 1 full turn per second (1 Hz) and you snap only 1 photo per second, it always looks frozen at 12 o'clock (0 Hz)! If you snap 0.9 photos per second, it looks like it is creeping backward! To clearly see which way and how fast it turns, you MUST snap more than 2 photos per full turn (Nyquist Rule: fs > 2·fmax).",
+      whyItWorks:
+        "Two dots per cycle is the bare mathematical limit to avoid confusing fast and slow circles; real engineers take 5 to 10 snapshots per cycle so the curve looks smooth.",
+      limitsOfAnalogy:
+        "Clock hands go around circles, while vibrations go up and down—but mathematically up-and-down sine waves come straight from spinning circles!"
     },
-    speakerNotes: "Ask the class to vote A, B, C, or D before clicking to reveal the answer."
+    speakerNotes:
+      "SAY IN CLASS: 'Hold up a pen or draw a clock on the board. Tell students: suppose a wheel spins 10 times a second, and I blink open my eyes 10 times a second. Where is the spoke every time I look? In the exact same spot! My brain thinks the wheel stopped moving. That illusion is called Aliasing.'\nBOARD TIP: Draw a high sine wave with only 3 widely spaced dots—connect those 3 dots and show they trace a fake slow sine wave!",
+    youtubeVideo: {
+      videoId: 'yWqrx08UeUs',
+      title: 'Sampling, Aliasing & Nyquist Theorem',
+      channel: '0612 TV w/ NERDfirst',
+      topicNote: 'See why slow sampling makes fast oscillations appear as slow fake waves.'
+    }
   },
-
-  // ===========================================================================
-  // MODULE 2.2: ACQUISITION AND PROPERTIES OF DIGITAL SIGNALS (1.5 HOURS)
-  // ===========================================================================
   {
     id: 14,
-    title: "2.2 Acquisition & Digital Properties",
-    subtitle: "Step 2: Converting continuous voltage into binary numbers without lying about frequency or amplitude",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "section-divider",
-    takeaway: "Digitizing a signal creates two potential errors: time-slicing errors (Aliasing & Jitter) and amplitude-rounding errors (Quantization Noise).",
-    speakerNotes: "Transition to Section 2.2 (1.5 Hours). Emphasize that an ADC makes TWO compromises: slicing time at rate fs and rounding voltage into N-bit steps."
+    title: "Nyquist Rule & Aliasing Formula (Plain Symbol Guide)",
+    subtitle: "How to check if your snapshot speed is fast enough",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "formula",
+    formulaBlock: {
+      equation: "f_s > 2\\,f_{\\max}, \\qquad f_N = \\frac{f_s}{2}, \\qquad f_{\\text{alias}} = |f_0 - m \\cdot f_s|",
+      label: "How Fast Must We Sample?",
+      description: "fs = snapshots per second (Hz); fmax = fastest real wiggle (Hz); fN = folding mirror limit (fs/2); falias = fake frequency seen if too slow.",
+      symbols: [
+        { symbol: "f_s", name: "Sampling Rate", unit: "Hz", description: "How many photos/samples the ADC grabs every 1 second" },
+        { symbol: "f_N", name: "Nyquist Limit (fs/2)", unit: "Hz", description: "The speed limit—any signal faster than fN wraps backward!" },
+        { symbol: "f_{\\text{alias}}", name: "Fake Alias Frequency", unit: "Hz", description: "Pick integer m (1, 2, ...) closest to f0 to find where it folds" }
+      ]
+    },
+    bullets: [
+      "**Safe Workshop Rule**: Always set your sampling rate $f_s$ to **$5\\times$ to $10\\times$ higher** than the fastest vibration you care about.",
+      "**Further Reading**: [Read: NI Data Acquisition Resources](https://www.ni.com/en/shop/data-acquisition.html) · [Watch: MIT OCW Lecture 16 (Sampling)](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/)"
+    ],
+    takeaway: "Think of $f_s / 2$ as the folding mirror: anything faster than $f_s / 2$ bounces back as a fake lower frequency.",
+    speakerNotes:
+      "SAY IN CLASS: 'Translate every letter out loud: fs is how many times per second our box takes a voltage reading. fN is half of that—our speed limit. If a gear vibrates faster than fN, it doesn't disappear—it puts on a disguise and shows up at falias = |f0 - m·fs|.'\nBOARD TIP: Write: 'Example mental check: Speed limit = 500 Hz. If a car goes 700 Hz, it folds back by |700 - 1000| = 300 Hz!'"
   },
   {
     id: 15,
-    title: "Intuition: Why Slow Sampling Creates Fake Motion",
-    subtitle: "Understanding aliasing through movie cameras and spinning wheels",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "analogy",
-    analogy: {
-      everydayConcept: "The Movie Camera 'Wagon-Wheel Illusion'",
-      technicalMapping: "A stagecoach wheel spinning forward rapidly (f0) is photographed at 24 frames per second (fs). If each spoke rotates almost one full gap between camera flashes, the brain stitches the snapshots together as a wheel spinning slowly backward!",
-      whyItWorks: "Taking snapshots too slowly loses track of how many full revolutions occurred between frames, folding high-speed rotation into a convincing low-speed phantom.",
-      limitsOfAnalogy: "A wheel has multiple identical spokes creating spatial symmetry, whereas electronic aliasing folds frequencies cleanly across multiples of fs around the Nyquist mirror fs/2."
+    title: "Worked Example & Live Toy: 700 Hz Tone Sampled at 1000 Hz",
+    subtitle: "Drag the sliders below—no DSP background needed to see aliasing happen!",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "worked-example",
+    interactiveLabRef: "dsp_sampling",
+    workedExample: {
+      problem: "A gearbox vibrates at $700\\text{ Hz}$, but our data card only takes $1000$ snapshots per second ($f_s = 1000\\text{ Hz}$). What fake frequency will appear on screen?",
+      given: {
+        "Real Vibration Speed (f₀)": "700 Hz  (wiggles 700 times/sec)",
+        "Snapshot Speed (fₛ)": "1000 Hz  (1000 dots/sec)",
+        "Speed Limit (f_N = fₛ/2)": "500 Hz"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Is 700 Hz Over the 500 Hz Speed Limit?",
+          explanation: "Yes! Because $700 > 500$, the computer cannot keep up and will draw a fake slow wave:",
+          math: "f_0 = 700\\text{ Hz} > f_N = 500\\text{ Hz} \\implies \\text{Aliasing happens!}"
+        },
+        {
+          stepNumber: 2,
+          title: "Find the Fake Frequency (Subtract fₛ = 1000)",
+          explanation: "Compute distance from the nearest multiple of $1000\\text{ Hz}$ ($m = 1$):",
+          math: "f_{\\text{alias}} = |700 - 1000| = \\mathbf{300\\text{ Hz}}"
+        }
+      ],
+      finalAnswer: "Fake frequency = 300 Hz (computer thinks the gear shakes at 300 Hz!)",
+      practicalInsight: "Click 'Launch Interactive Demo' right now: press the '700 Hz @ 1000 Hz' button and watch the red dashed 300 Hz wave hit EVERY green sample dot!"
     },
-    speakerNotes: "Students immediately recognize the wagon-wheel effect from car rims in movies! Tell them that exact optical illusion happens inside an ADC when fs is too slow."
+    speakerNotes:
+      "SAY IN CLASS: 'Don't take my word for it—let's click Launch Interactive Demo together right now! Look at the green dots. Both the fast blue 700 Hz curve AND the slow dashed red 300 Hz curve pass through the EXACT same dots. If you only saved the green dots, how could a computer tell them apart? It can't!'\nDEMO TIP: Click '700 Hz @ 1000 Hz' preset, then slide Sampling Rate up to 2200 Hz to watch the red alias warning vanish."
   },
   {
     id: 16,
-    title: "Nyquist-Shannon Theorem & Aliasing Formula",
-    subtitle: "The mathematical speed limit for faithful sampling—and what happens when you break it",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "formula",
-    formulaBlock: {
-      equation: "f_s \\ge 2 \\cdot f_{\\max} \\quad\\left(f_N = \\frac{f_s}{2}\\right) \\qquad\\text{and}\\qquad f_{\\text{alias}} = \\left| f_0 - m \\cdot f_s \\right|",
-      label: "Nyquist Criterion & Spectral Folding Equation",
-      description: "To avoid aliasing, sample strictly faster than twice the highest signal frequency. Any frequency f0 above f_N folds into [0, fs/2] at distance |f0 - m·fs|.",
-      symbols: [
-        { symbol: "f_s", name: "Sampling Rate", unit: "Hz (S/s)", description: "ADC clock ticks per second (Ts = 1 / fs)" },
-        { symbol: "f_N", name: "Nyquist Frequency", unit: "Hz", description: "Folding limit fs / 2; maximum unambiguous frequency" },
-        { symbol: "m", name: "Nearest Integer Harmonic", unit: "1, 2, 3...", description: "Chosen so |f0 - m·fs| lands inside [0, fs/2]" }
-      ]
-    },
-    bullets: [
-      "**Theory vs. Practice**: Strictly $f_s = 2 f_{\\max}$ only works if you sample forever with a brick-wall filter. If you sample a $100\\text{ Hz}$ sine wave at $200\\text{ Hz}$ right at its zero-crossings, every sample reads $0.00\\text{ V}$!",
-      "**Industrial Rule of Thumb**: Always oversample by **$5\\times$ to $10\\times$** ($f_s \\approx 5\\text{–}10 \\cdot f_{\\max}$) so real anti-aliasing filters have room to roll off cleanly."
-    ],
-    takeaway: "The Nyquist limit $f_N = f_s / 2$ acts like a folding mirror: any frequency above $f_N$ bounces backward into the baseband as a ghost tone.",
-    speakerNotes: "Draw the zero-crossing 2x sampling failure on the board so students permanently remember why 2x is the bare theoretical cliff, not a safe engineering design."
+    title: "Visualizing Nyquist & Aliasing Mirror",
+    subtitle: "Why fast sampling preserves truth while slow sampling folds backward",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "figure",
+    figureKey: "u2_fig2",
+    figureCaption: "Adequate sampling (top/left) vs. undersampled fake alias wave (bottom/right).",
+    takeaway: "Always sample fast enough AND filter out unwanted high frequencies *before* taking snapshots.",
+    speakerNotes:
+      "SAY IN CLASS: 'Look at this figure side-by-side: on the left, lots of dots trace the real shape easily. On the right, too few dots trace a completely different slower line.'\nBOARD TIP: Point to the frequency mirror at fs/2."
   },
   {
     id: 17,
-    title: "Worked Example 2.2A: Predicting an Aliased Frequency",
-    subtitle: "Calculating exact ghost frequencies when undersampling occurs",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "worked-example",
-    workedExample: {
-      problem: "An engineer samples a pure $f_0 = 900\\text{ Hz}$ vibration tone using a DAQ clock running at $f_s = 1000\\text{ Hz}$. Determine whether aliasing occurs, find the Nyquist frequency, and calculate the apparent (aliased) frequency displayed by the computer.",
-      given: {
-        "True Input Frequency (f_0)": "900 Hz",
-        "Sampling Frequency (f_s)": "1000 Hz"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Find the Nyquist Folding Limit",
-          explanation: "Divide the sampling frequency by 2:",
-          math: "f_N = \\frac{f_s}{2} = \\frac{1000\\text{ Hz}}{2} = 500\\text{ Hz}"
-        },
-        {
-          stepNumber: 2,
-          title: "Check Nyquist Criterion",
-          explanation: "Compare $f_0$ against $f_N$: since $900\\text{ Hz} > 500\\text{ Hz}$ (or $f_s = 1000 < 2 \\times 900 = 1800\\text{ Hz}$), **severe aliasing occurs**."
-        },
-        {
-          stepNumber: 3,
-          title: "Apply the Folding Formula",
-          explanation: "Choose integer $m = 1$ (closest multiple of $1000\\text{ Hz}$ to $900\\text{ Hz}$):",
-          math: "f_{\\text{alias}} = |f_0 - m \\cdot f_s| = |900 - 1 \\times 1000| = |-100| = \\mathbf{100\\text{ Hz}}"
-        }
-      ],
-      finalAnswer: "f_N = 500 Hz; Aliasing OCCURS; Computer falsely reports a 100 Hz vibration",
-      practicalInsight: "What if the tone was 2150 Hz sampled at 1000 Hz? Pick m = 2: |2150 - 2(1000)| = 150 Hz!"
+    title: "Plain-English Picture 2: What Do 'ADC Bits' Mean?",
+    subtitle: "Think of measuring your height with a rough yardstick vs. a fine ruler",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Cutting a 5-Meter Wall into Equal Ruler Ticks",
+      technicalMapping:
+        "An ADC (Analog-to-Digital Converter) is just an automatic voltage ruler. A 3-bit ADC only has 2³ = 8 ruler marks (huge clumsy steps!). A 10-bit ADC has 2¹⁰ = 1,024 fine marks. A 12-bit ADC has 2¹² = 4,096 ultra-fine marks.",
+      whyItWorks:
+        "Every reading has to snap to the nearest ruler tick. More bits = closer ticks = tiny rounding error (quantization noise) = clearer measurement of weak signals!",
+      limitsOfAnalogy:
+        "A real ruler has equally spaced printed ink marks; electronic ADCs use binary switches inside silicon, but the step size math (Span ÷ Number of Ticks) is 100% identical!"
     },
-    speakerNotes: "Show students the quick trick: pick integer m so m*fs is closest to f0. Whatever distance remains is the exact ghost frequency."
+    speakerNotes:
+      "SAY IN CLASS: 'Whenever someone says 10-bit or 12-bit ADC, don't freeze at the word BIT! Just do 2 to the power of N in your head: 10-bit means a ruler with 1,024 marks; 12-bit means a ruler with 4,096 marks. Take your max voltage—say 5 Volts—and divide by the number of marks. That gives you the size of ONE tiny step!' \nBOARD TIP: Write '3-bit = 8 steps', '10-bit = 1024 steps', '12-bit = 4096 steps'.",
+    youtubeVideo: {
+      videoId: 'HicZcgdGxZY',
+      title: 'Introduction to ADC and DAC',
+      channel: 'ALL ABOUT ELECTRONICS',
+      topicNote: 'Step-by-step walk-through of ADC bits, quantization step size, and voltage resolution.'
+    }
   },
   {
     id: 18,
-    title: "Figure 2.2: Spectral Replicas & Aliasing Overlap",
-    subtitle: "Why sampling repeats the signal's frequency spectrum every ±fs",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "figure",
-    figureKey: "u2_fig2",
-    takeaway: "Sampling copies the original baseband spectrum at multiples of $f_s$. Keeping $f_s \\ge 2 f_{\\max}$ leaves a safe guard band between copies.",
-    speakerNotes: "Walk through Case A (guard band intact) vs Case B (triangles crash into each other, creating the red irreversible overlap zone)."
+    title: "Step Size (LSB), Rounding Noise & SNR Formula",
+    subtitle: "How to tell how tiny a change your ADC can actually notice",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "formula",
+    formulaBlock: {
+      equation: "\\Delta V = \\frac{V_{\\text{FSR}}}{2^N}, \\qquad \\sigma_q = \\frac{\\Delta V}{\\sqrt{12}}, \\qquad \\mathrm{SNR} = 6.02\\,N + 1.76\\text{ dB}",
+      label: "Voltage Step & Cleanliness (SNR)",
+      description: "VFSR = total voltage span (e.g. 5 V); N = number of ADC bits; ΔV = smallest step size; σq = average rounding jitter; SNR = signal clarity score in decibels.",
+      symbols: [
+        { symbol: "\\Delta V", name: "Smallest Step (1 LSB)", unit: "V or mV", description: "Span ÷ number of levels (2^N). Changes smaller than ΔV look invisible!" },
+        { symbol: "\\sigma_q", name: "Rounding Noise RMS", unit: "V", description: "Average error from snapping smooth volts to nearest ruler tick" },
+        { symbol: "\\mathrm{SNR}", name: "Signal-to-Noise Ratio", unit: "dB", description: "How loud the signal is vs. rounding noise; each extra bit adds ~6 dB!" }
+      ]
+    },
+    bullets: [
+      "**Clock Jitter Note**: Clock timing also has to stay steady (jitter $\\Delta t_j < 1/(2\\pi f_{\\max} 2^N)$) so fast waves don't wobble while you take each snapshot."
+    ],
+    takeaway: "Easy mental rule: **Every extra bit doubles your ruler marks and improves clarity (SNR) by +6 dB.**",
+    speakerNotes:
+      "SAY IN CLASS: 'There are only three tiny formulas here: Step size is just Range divided by 2^N. Noise is Step size divided by √12 (about 0.29 of a step). And SNR is 6.02 times N plus 1.76. Easy rule to memorize: 1 extra bit = 2× finer ruler = +6 dB cleaner!' \nBOARD TIP: Walk through why VFSR / 2^N makes total intuitive sense—like dividing a 100 cm stick into 100 parts = 1 cm each."
   },
   {
     id: 19,
-    title: "The Airport Security Rule: Software Cannot Fix Aliasing",
-    subtitle: "Once high frequencies sneak past the ADC, they become disguised forever",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "concept",
-    bullets: [
-      "**Why Post-Processing Fails**: Take the sample points of a true $100\\text{ Hz}$ sine wave sampled at $1000\\text{ Hz}$ and compare them against a $900\\text{ Hz}$ sine wave sampled at $1000\\text{ Hz}$—**the digital numbers in computer RAM are 100% identical**!",
-      "**Zero Clue Left Behind**: No Python script, MATLAB filter, or AI algorithm can tell whether the stored $100\\text{ Hz}$ wave came from a genuine $100\\text{ Hz}$ rotor shake or a disguised $900\\text{ Hz}$ electrical noise spike.",
-      "**The Airport Security Metaphor**: You cannot wait until passengers board the airplane (enter ADC RAM) to check passports. You MUST block unwanted frequencies at the gate using a **Hardware Analog Anti-Aliasing Low-Pass Filter BEFORE the ADC**."
-    ],
-    takeaway: "Digital filters CANNOT remove aliasing after sampling. Anti-aliasing protection must always be analog hardware placed strictly BEFORE the ADC.",
-    speakerNotes: "Pause here and emphasize this golden rule—it is one of the highest-impact practical mistakes junior engineers make."
+    title: "Worked Example & Live Toy: 12-Bit (5 V) vs. 10-Bit (3.3 V) ADCs",
+    subtitle: "Plug real numbers into the ruler formula + test bits live",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "worked-example",
+    interactiveLabRef: "dsp_quantization",
+    workedExample: {
+      problem: "Compare an industrial **12-bit, 5 V** DAQ card against a standard **10-bit, 3.3 V** microcontroller (like an Arduino). Find each step size $\\Delta V$ and ideal $\\mathrm{SNR}$.",
+      given: {
+        "DAQ Card (12-bit)": "N = 12 bits  →  2¹² = 4,096 ticks across 5.0 V",
+        "Microcontroller (10-bit)": "N = 10 bits  →  2¹⁰ = 1,024 ticks across 3.3 V"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "12-Bit Card Across 5 V Range",
+          explanation: "Divide $5.0\\text{ V}$ by $4096$ ticks, and plug $N=12$ into SNR:",
+          math: "\\Delta V = \\frac{5.0}{4096} \\approx \\mathbf{1.22\\text{ mV}}, \\qquad \\mathrm{SNR} = 6.02(12) + 1.76 \\approx \\mathbf{74\\text{ dB}} \\;(74.00\\text{ dB})"
+        },
+        {
+          stepNumber: 2,
+          title: "10-Bit Microcontroller Across 3.3 V Range",
+          explanation: "Divide $3.3\\text{ V}$ by $1024$ ticks, and plug $N=10$ into SNR:",
+          math: "\\Delta V = \\frac{3.3}{1024} \\approx \\mathbf{3.22\\text{ mV}}, \\qquad \\mathrm{SNR} = 6.02(10) + 1.76 = \\mathbf{61.96\\text{ dB}}"
+        }
+      ],
+      finalAnswer: "12-bit (5 V): 1.22 mV step & ~74 dB | 10-bit (3.3 V): 3.22 mV step & 61.96 dB",
+      practicalInsight: "Click 'Launch Interactive Demo' below! Slide bits from 3-bit up to 12-bit and watch the choppy staircase turn smooth and the orange error line vanish."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Let's do both examples slowly on the board. Notice a 10-bit Arduino takes 3.22 mV steps. A thermocouple only changes 0.04 mV per °C! That means without a booster amplifier, the Arduino wouldn't even notice an 80 °C temperature jump—it would sit frozen on one staircase step!' \nDEMO TIP: Launch the Quantization demo and switch between '3-bit', '10-bit · 3.3 V', and '12-bit · 5 V' presets."
   },
   {
     id: 20,
-    title: "Timing Precision: Aperture Jitter ($\\Delta t_j$)",
-    subtitle: "Even with a fast ADC, an unsteady clock introduces voltage errors on fast waves",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "formula",
-    formulaBlock: {
-      equation: "\\Delta V_{\\text{jitter}} = \\left|\\frac{dv}{dt}\\right|_{\\max} \\!\\cdot \\Delta t_j = (2\\pi f_{\\max} A)\\,\\Delta t_j \\quad\\implies\\quad \\Delta t_{j,\\max} < \\frac{1}{2\\pi f_{\\max} \\cdot 2^N}",
-      label: "Aperture Jitter Voltage Error & N-Bit Clock Limit",
-      description: "When a fast sine wave crosses zero, its slope is steepest. Any clock timing wobble Δtj shifts the sample along that steep slope, creating an amplitude error ΔV.",
-      symbols: [
-        { symbol: "\\Delta t_j", name: "Aperture Jitter (RMS)", unit: "ps or ns", description: "Random timing uncertainty in Sample-and-Hold clock edge" },
-        { symbol: "f_{\\max}", name: "Max Signal Frequency", unit: "Hz", description: "Highest frequency component entering the ADC" },
-        { symbol: "N", name: "ADC Bit Depth", unit: "bits", description: "Requiring ΔV_jitter < 1 LSB yields the 1/(2π·fmax·2^N) bound" }
-      ]
-    },
-    bullets: [
-      "**Physical Intuition**: Imagine taking a photo of a speeding race car. If your shutter clicks even $1\\text{ ms}$ late, the car has moved meters away. On slow DC signals ($dv/dt \\approx 0$), jitter does not matter; on high-frequency audio/RF signals, jitter destroys bit accuracy!"
-    ],
-    takeaway: "High-bit ADCs demand ultra-low-jitter crystal clocks: doubling frequency or adding 1 extra bit cuts your allowed timing wobble in half.",
-    speakerNotes: "Derive the limit aloud in 2 lines: full-scale sine A = Vfs/2 has max slope 2*pi*fmax*(Vfs/2) = pi*fmax*Vfs. Setting error <= Vfs/2^N gives the famous limit."
+    title: "Visualizing ADC Bit Depth: 8-Bit vs. 12-Bit vs. 16-Bit vs. 24-Bit",
+    subtitle: "Why finer rulers cost more but reveal much quieter details",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "figure",
+    figureKey: "u2_fig_quantization_bits",
+    figureCaption: "Comparing ADC bit depths across real mechanical and acoustic sensors.",
+    takeaway: "8-bit is only for rough ON/OFF checks; 12-bit fits motor controls; 16-to-24-bit fits tiny strain gauges and acoustics.",
+    speakerNotes:
+      "SAY IN CLASS: 'Point out that every jump in bits shrinks the blind step size dramatically. 24-bit divides 5 Volts into 16.7 million tiny steps!'"
   },
   {
     id: 21,
-    title: "Worked Example 2.2B: 16-Bit Audio Jitter Limit",
-    subtitle: "Calculating the crystal clock precision needed for studio-grade digitization",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "worked-example",
-    workedExample: {
-      problem: "Derive the maximum allowable aperture jitter $\\Delta t_j$ for a $16\\text{-bit}$ ADC digitizing a full-scale $20\\text{ kHz}$ audio signal while keeping timing-induced amplitude error below $1\\text{ LSB}$ ($\\Delta V_{\\text{jitter}} < \\Delta V$).",
-      given: {
-        "ADC Resolution (N)": "16 bits (2^16 = 65,536 states)",
-        "Max Audio Frequency (f_max)": "20 kHz = 20,000 Hz"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Relate Peak-to-Peak Span to Peak Slope",
-          explanation: "For a full-scale sinusoid $v(t) = \\frac{V_{\\text{FS}}}{2}\\sin(2\\pi f_{\\max} t)$, the steepest slope occurs at zero crossing:",
-          math: "\\left|\\frac{dv}{dt}\\right|_{\\max} = 2\\pi f_{\\max} \\left(\\frac{V_{\\text{FS}}}{2}\\right) = \\pi f_{\\max} V_{\\text{FS}}"
-        },
-        {
-          stepNumber: 2,
-          title: "Enforce Error ≤ 1 LSB (or Peak Amplitude Form)",
-          explanation: "Using the standard instrumentation criterion $\\Delta t_j < \\frac{1}{2\\pi f_{\\max} 2^N}$ (half-LSB / bipolar peak-to-peak convention):",
-          math: "\\Delta t_{j,\\max} < \\frac{1}{2\\pi \\cdot (20{,}000\\text{ Hz}) \\cdot 2^{16}}"
-        },
-        {
-          stepNumber: 3,
-          title: "Evaluate Numerically",
-          explanation: "Compute denominator $2\\pi \\times 20{,}000 \\times 65{,}536 = 8.2355 \\times 10^9\\text{ s}^{-1}$:",
-          math: "\\Delta t_{j,\\max} < \\frac{1}{8.2355 \\times 10^9} = 1.214 \\times 10^{-10}\\text{ s} = \\mathbf{121.4\\text{ ps}}"
-        }
-      ],
-      finalAnswer: "Maximum allowable clock jitter Δt_j < 121.4 picoseconds",
-      practicalInsight: "A cheap microprocessor RC oscillator has nanoseconds of jitter—totally ruining a 16-bit audio ADC! Precision DAQ boards use dedicated picosecond quartz oscillators."
-    },
-    speakerNotes: "Students are always amazed that 16-bit 20 kHz requires picosecond timing—about the time light travels 3.6 cm!"
+    title: "Common Mistakes in 2.2: Digital Acquisition",
+    subtitle: "Four classic traps anyone new to digital capture falls into",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "misconceptions",
+    bullets: [
+      "**'I can fix aliasing later in Python/MATLAB'**: False! Once 700 Hz becomes 300 Hz dots, no software knows it used to be 700 Hz.",
+      "**'Exactly 2× speed is safe enough'**: False! At literally $2\\times$, snapshots can land right on the zero crossings and see flat $0\\text{ V}$! Leave $5\\times$–$10\\times$ margin.",
+      "**'More bits = accurate sensor'**: False! A 24-bit ruler only adds fine tick marks—if your sensor is uncalibrated or drifted, all 24 bits are precisely wrong.",
+      "**'Plug tiny sensors straight into the ADC'**: False! A $\\pm 5\\text{ mV}$ sensor on a $0\\text{–}5\\text{ V}$ ADC wastes 99.8% of the ruler."
+    ],
+    speakerNotes:
+      "SAY IN CLASS: 'Read these 4 traps like warning signs on a highway. Highlight Trap #4—if your sensor only reaches 5 mV out of a 5 V box, boost it with an amplifier first! That leads us straight into Section 2.3.'"
   },
   {
     id: 22,
-    title: "Amplitude Quantization & The 6.02 dB Rule",
-    subtitle: "Rounding continuous voltages onto a finite binary staircase",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "formula",
-    formulaBlock: {
-      equation: "\\Delta V = \\frac{V_{\\text{FSR}}}{2^N}, \\qquad \\sigma_q = \\frac{\\Delta V}{\\sqrt{12}}, \\qquad \\mathrm{SQNR}_{\\text{ideal}} = 6.02N + 1.76\\text{ dB}",
-      label: "Quantization Step, RMS Noise & Dynamic Range",
-      description: "An N-bit ADC divides the full voltage span V_FSR into 2^N staircase steps of height ΔV. Uniform rounding error spreads across [-ΔV/2, +ΔV/2] with RMS noise ΔV/√12.",
-      symbols: [
-        { symbol: "\\Delta V", name: "LSB Step Size", unit: "mV or μV", description: "Smallest voltage difference the ADC can tell apart" },
-        { symbol: "\\sigma_q", name: "RMS Quantization Noise", unit: "mV or μV", description: "Built-in rounding noise floor of an ideal ADC" },
-        { symbol: "\\mathrm{SQNR}", name: "Signal-to-Quantization-Noise Ratio", unit: "dB", description: "Each added bit increases dynamic range by +6.02 dB" }
-      ]
-    },
+    title: "2.2 Check Yourself: Sampling & Quantization",
+    subtitle: "Quick sanity check before moving to hardware cleanup",
+    sectionTag: "2.2 Digital Acquisition (2h)",
+    type: "check-understanding",
     bullets: [
-      "**Intuition of $\\sqrt{12}$**: Rounding error behaves like a flat uniform random variable between $-\\Delta V/2$ and $+\\Delta V/2$; the standard deviation of a uniform box of width $W$ is always $W/\\sqrt{12}$.",
-      "**Rule of Thumb**: An **8-bit** ADC gives $\\sim 50\\text{ dB}$; **12-bit** gives $\\sim 74\\text{ dB}$; **16-bit** gives $\\sim 98\\text{ dB}$; modern **24-bit** instrumentation ADCs exceed $146\\text{ dB}$!"
+      "**Q1.** A pump rattles at $1800\\text{ Hz}$, and your card samples at $2000\\text{ Hz}$. What fake frequency shows up?",
+      "**Q2.** How many ruler ticks does an $8\\text{-bit}$ ADC have? If its span is $0\\text{–}5\\text{ V}$, roughly how big is one step ($5 / 256$)?",
+      "**Q3.** If you add 2 extra bits to an ADC (say 10-bit $\\to$ 12-bit), by how many $\\text{dB}$ does ideal $\\mathrm{SNR}$ go up?"
     ],
-    takeaway: "Every single extra bit of ADC resolution cuts the quantization noise floor in half and adds $+6.02\\text{ dB}$ of clean dynamic range.",
-    speakerNotes: "Keep the math intuitive: N bits -> 2^N rungs on a ladder -> wider voltage span means bigger steps, more bits means finer rungs."
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: |1800 - 2000| = 200 Hz! (Speed limit was 2000/2 = 1000 Hz, so 1800 Hz folded down to 200 Hz.)\nQ2: 2⁸ = 256 ticks; 5 V / 256 ≈ 19.5 mV per step.\nQ3: Each extra bit adds ~6 dB, so 2 bits add about +12 dB (actually 12.04 dB).",
+    takeaway: "Give students 60 seconds to work these out, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.3: SIGNAL CONDITIONING (1.5 HOURS)
+  // ===========================================================================
   {
     id: 23,
-    title: "Figure 2.2B: 8-Bit vs. 12-Bit vs. 16-Bit vs. 24-Bit Quantization",
-    subtitle: "Visualizing how ADC bit depth sharpens waveform fidelity and suppresses noise floor",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "figure",
-    figureKey: "u2_fig_quantization_bits",
-    takeaway: "Upgrading from 8-bit ($78.1\\text{ mV}$ steps) to 24-bit ($1.19\\,\\mu\\text{V}$ steps on $\\pm 10\\text{ V}$) eliminates coarse staircase distortion and reveals microvolt vibration harmonics.",
-    speakerNotes: "Compare the coarse red staircase on the left against the smooth 24-bit curve on the right."
+    title: "2.3 Why This Matters: Preparing Weak Sensors for the Real World",
+    subtitle: "Raw factory signals are too tiny, too noisy, and sometimes electrically unsafe",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "why-matters",
+    bullets: [
+      "**Too Quiet**: A strain gauge changes by just a few millivolts—like whispering across a noisy workshop.",
+      "**50 Hz Wall Power Hum**: Factory cables act like radio antennas picking up loud 50 Hz mains noise.",
+      "**High-Frequency Spikes**: Nearby welders or motor drives add fast kHz crackles that will alias inside the ADC.",
+      "**Unsafe Ground Voltages**: Heavy machinery grounds can differ by volts or more, risking your laptop's USB port."
+    ],
+    equation: "\\text{Tiny/Noisy Sensor} \\xrightarrow{\\text{1. Boost} \\;\\to\\; \\text{2. Pre-Filter} \\;\\to\\; \\text{3. Isolate}} \\text{Clean } 0\\text{–}5\\text{ V for ADC}",
+    takeaway: "**Signal conditioning** simply washes, amplifies, and protects an analog signal *before* the ADC takes snapshots.",
+    speakerNotes:
+      "SAY IN CLASS: 'Think of Signal Conditioning like getting ready for a job interview: you wash up, speak louder, and block distractions BEFORE stepping into the room (the ADC). Without it, tiny millivolt sensors get drowned out by 50 Hz room wiring or ruined by high-frequency aliasing.'"
   },
   {
     id: 24,
-    title: "Checkpoint 2.2: Sampling & Quantization",
-    subtitle: "Verify your understanding of aliasing and quantization noise",
-    sectionTag: "2.2 Acquisition & Digital Properties",
-    type: "check-understanding",
-    quiz: {
-      question: "An engineer uses a 10-bit ADC ($0\\text{–}10.24\\text{ V}$ span) sampled at $f_s = 400\\text{ Hz}$ to record a $350\\text{ Hz}$ vibration tone. What happens?",
-      options: [
-        "No aliasing occurs, and $\\Delta V = 1\\text{ mV}$",
-        "Aliasing occurs at $50\\text{ Hz}$, and $\\Delta V = 10\\text{ mV}$",
-        "Aliasing occurs at $50\\text{ Hz}$, and $\\Delta V = 1\\text{ mV}$",
-        "Digital filtering can shift the $350\\text{ Hz}$ peak back cleanly"
-      ],
-      correctIndex: 1,
-      explanation: "$f_N = 400/2 = 200\\text{ Hz} < 350\\text{ Hz}$, so $f_{\\text{alias}} = |350 - 400| = 50\\text{ Hz}$. With $N=10$, $2^{10}=1024$ levels, so $\\Delta V = 10.24\\text{ V} / 1024 = 0.01\\text{ V} = 10\\text{ mV}$."
+    title: "Plain-English Picture: Noise Canceling + Kitchen Sieve",
+    subtitle: "How hardware cancels 50 Hz hum and blocks aliasing before sampling",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Differential Subtraction + Flour Sifter + Electrical Air-Gap",
+      technicalMapping:
+        "1) Instrumentation Amp (CMRR): Sends the signal on TWO twisted wires. Both pick up the same 50 Hz room hum, so subtracting Wire 1 − Wire 2 cancels the hum while boosting the true difference! 2) Analog Low-Pass Filter: Acts like a sieve—lets slow/true signals pass, traps fast >fs/2 spikes BEFORE sampling. 3) Galvanic Isolation: Passes data via light (opto) instead of copper wire so high-voltage surges can't shock your PC.",
+      whyItWorks:
+        "Doing these three jobs in analog hardware first ensures the ADC receives clean, full-size, alias-free voltages.",
+      limitsOfAnalogy:
+        "A flour sieve keeps big lumps out and lets fine flour through; a Low-Pass filter does the opposite in frequency—it keeps slow/low frequencies and blocks fast/high frequencies!"
     },
-    speakerNotes: "Walk through both parts of the calculation quickly after revealing the correct option B."
+    speakerNotes:
+      "SAY IN CLASS: 'Write this simple trick on the board: Wire+ has (+5 mV signal + 2 V hum). Wire- has (0 mV + 2 V hum). What happens when an Instrumentation Amplifier subtracts Wire+ minus Wire-? The 2 V hum cancels to ZERO! Only the clean 5 mV signal remains, and then we multiply it ×200 up to 1 Volt!' \nBOARD TIP: Students LOVE that subtraction example—write (+5 mV + 2 V) - (0 + 2 V) = +5 mV right on the board."
   },
-
-  // ===========================================================================
-  // MODULE 2.3: SIGNAL CONDITIONING (1.0 HOUR)
-  // ===========================================================================
   {
     id: 25,
-    title: "2.3 Signal Conditioning",
-    subtitle: "Step 3: Protecting, amplifying, and cleaning delicate sensor signals before they enter the ADC",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "section-divider",
-    takeaway: "Never wire a raw sensor straight into an ADC pin—conditioning adapts amplitude, rejects common-mode hum, prevents loading, and blocks aliasing.",
-    speakerNotes: "Transition to Section 2.3 (1.0 Hour). Ask: 'Why can't we just solder a thermocouple directly onto an Arduino ADC pin?'"
+    title: "The Complete Sensor-to-Computer Chain",
+    subtitle: "Tracing every hardware block in order—and why the order matters",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "figure",
+    figureKey: "u2_fig3",
+    figureCaption: "Step-by-step path from physical sensor through analog conditioning into digital storage.",
+    takeaway: "Notice that **Pre-Amp + Anti-Aliasing Filter + Isolation** sit strictly on the LEFT (analog) side of the ADC.",
+    speakerNotes:
+      "SAY IN CLASS: 'Trace left to right slowly. Ask students: what happens if we swap the Anti-Aliasing filter to the RIGHT side of the ADC? (Too late—aliasing already happened!). Also note level-shifting: if a vibration swings -2 V to +2 V and your ADC only reads 0 to 5 V, we add a +2.5 V lift so nothing gets chopped off at 0 V.'"
   },
   {
     id: 26,
-    title: "Four Reasons Raw Sensors Fail Directly on an ADC",
-    subtitle: "Why the Analog Front-End (AFE) is mandatory in every real instrument",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "concept",
+    title: "Instrumentation Amp & CMRR (With Easy Numbers)",
+    subtitle: "Measuring how well an amplifier ignores 50 Hz noise common to both wires",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "formula",
+    formulaBlock: {
+      equation: "V_{\\text{out}} = A_d(V_+ - V_-) + A_{\\text{cm}}\\frac{V_+ + V_-}{2}, \\qquad \\mathrm{CMRR}_{\\text{dB}} = 20\\log_{10}\\!\\left(\\frac{A_d}{A_{\\text{cm}}}\\right)",
+      label: "Differential Gain vs. Hum Rejection",
+      description: "Ad = desired gain on the difference; Acm = unwanted leak gain on shared noise; CMRR = how many dB stronger the signal path is.",
+      symbols: [
+        { symbol: "A_d", name: "Desired Gain", unit: "V/V", description: "Multiplies true sensor signal (V+ minus V-)" },
+        { symbol: "A_{\\text{cm}}", name: "Noise Leak Gain", unit: "V/V", description: "Tiny leak multiplies shared 50 Hz hum (ideally near 0)" },
+        { symbol: "\\mathrm{CMRR}_{\\text{dB}}", name: "Rejection Score", unit: "dB", description: "100 dB means useful signal is boosted 100,000× more than 50 Hz hum!" }
+      ]
+    },
     bullets: [
-      "**1. Signal Too Tiny (Microvolt Drowning)**: A thermocouple outputs $\\sim 40\\,\\mu\\text{V}/^\\circ\\text{C}$. On a $5\\text{ V}$ 12-bit ADC ($\\Delta V = 1.22\\text{ mV}$), a $10^\\circ\\text{C}$ change wouldn't even move 1 single ADC bit! **Solution: Gain Amplification.**",
-      "**2. Industrial EMI & 50 Hz Mains Hum**: Long factory cables act like antennas picking up identical $50\\text{ Hz}$ voltage on both wires. **Solution: Differential Instrumentation Amplifier (High CMRR).**",
-      "**3. Source Impedance Loading**: A piezoelectric sensor has huge internal impedance—connecting a low-impedance circuit drains its charge and collapses the voltage. **Solution: High-$Z$ Unity Buffer.**",
-      "**4. High-Frequency Noise Aliasing & Ground Loops**: High-voltage motors can fry DAQ electronics or fold $20\\text{ kHz}$ EMI into $50\\text{ Hz}$. **Solution: Galvanic Isolation + Hardware Anti-Aliasing LPF.**"
+      "**Real Workshop Example**: A strain gauge gives $5\\text{ mV}$ while a motor puts $2\\text{ V}$ hum on both leads. An INA ($A_d = 200$, $\\mathrm{CMRR} = 100\\text{ dB} = 10^5$) turns the strain into **$1.000\\text{ V}$** and shrinks the $2\\text{ V}$ hum down to just **$4\\text{ mV}$**!",
+      "**High Input Impedance ($>1\\text{ G}\\Omega$)**: Draws zero current from fragile sensors (no Chapter 1 voltmeter loading)."
     ],
-    takeaway: "Signal conditioning solves four physical bottlenecks simultaneously: **Amplify** tiny signals, **Reject** common-mode hum, **Buffer** impedance, and **Filter** aliases.",
-    speakerNotes: "This four-item list organizes the entire hardware front-end logically."
+    takeaway: "Always use two twisted wires + a high-CMRR Instrumentation Amp whenever cables run near 50 Hz power lines.",
+    speakerNotes:
+      "SAY IN CLASS: 'Reassure students: dB is just a shorthand for powers of 10! 20 dB = 10×, 40 dB = 100×, 60 dB = 1,000×, 100 dB = 100,000×. So 100 dB CMRR simply means the amplifier rejects shared 50 Hz wire hum 100,000 times better than the real difference!' \nBOARD TIP: Link back to Chapter 1's voltmeter loading error—INA buffers prevent loading."
   },
   {
     id: 27,
-    title: "Pre-Amplification & Common-Mode Rejection (CMRR)",
-    subtitle: "How differential amplifiers amplify millivolt sensor signals while erasing 50 Hz cable hum",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "formula",
-    formulaBlock: {
-      equation: "V_{\\text{out}} = A_d (V_+ - V_-) + A_{cm} \\left(\\frac{V_+ + V_-}{2}\\right), \\qquad \\mathrm{CMRR}_{\\text{dB}} = 20 \\log_{10}\\!\\left(\\frac{A_d}{A_{cm}}\\right)",
-      label: "Differential Amplification & CMRR Definition",
-      description: "An Instrumentation Amplifier (INA) subtracts its two input wires: the desired sensor difference (V+ - V-) is multiplied by huge gain Ad, while identical 50 Hz noise on both wires is crushed by tiny Acm.",
-      symbols: [
-        { symbol: "A_d", name: "Differential Gain", unit: "V/V", description: "Amplification applied to (V+ - V-), typically 10× to 1000×" },
-        { symbol: "A_{cm}", name: "Common-Mode Gain", unit: "V/V", description: "Undesired leakage gain applied to shared noise (hopefully ≈ 0)" },
-        { symbol: "\\mathrm{CMRR}", name: "Common-Mode Rejection Ratio", unit: "dB", description: "Quality metric; industrial INAs exceed 100–120 dB (10⁵:1 to 10⁶:1)" }
-      ]
-    },
+    title: "Picking an Analog Pre-Filter: Butterworth vs. Chebyshev vs. Bessel",
+    subtitle: "Three classic filter personalities before your ADC",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "figure",
+    figureKey: "u2_fig_analog_filters",
+    figureCaption: "Comparing passband flatness, steepness, and pulse shape preservation.",
     bullets: [
-      "**Quick Example**: Suppose a bridge outputs $5\\text{ mV}$ differential signal riding on $2.0\\text{ V}$ of $50\\text{ Hz}$ mains interference ($A_d = 100$, $\\mathrm{CMRR} = 100\\text{ dB} = 10^5 \\implies A_{cm} = 10^{-3}$). Output signal $= 500\\text{ mV}$, while $2.0\\text{ V}$ hum shrinks to just $2\\text{ mV}$!"
+      "**Butterworth ('Smooth & Honest')**: Perfectly flat height across useful frequencies—best default pick for vibration FFTs.",
+      "**Chebyshev ('Steep Wall')**: Drops off super sharply right past cutoff, but adds wavy bumps (ripple) inside the useful band.",
+      "**Bessel ('Pulse Saver')**: Gentler cutoff, but keeps all frequencies arriving on time so sharp hammer impacts don't ring/blur.",
+      "**Learn More**: [Read: NI Data Acquisition Resources](https://www.ni.com/en/shop/data-acquisition.html) · [Read: DSP Guide Ch. 3](https://www.dspguide.com)"
     ],
-    takeaway: "High gain alone is useless in noisy factories—you need **high differential gain ($A_d$) PLUS high CMRR** so common-mode hum cancels out.",
-    speakerNotes: "Draw two parallel sensor wires picking up the same +2V 50Hz wiggle. Subtracting (V+ - V-) wipes out the shared wiggle before amplification."
+    takeaway: "Remember three words: **Butterworth** = flat heights; **Chebyshev** = steep wall; **Bessel** = crisp pulse shape.",
+    speakerNotes:
+      "SAY IN CLASS: 'You don't need to memorize filter polynomials! Just know these three personalities: Butterworth gives accurate heights for vibration spectra; Chebyshev gives the steepest wall if interference is right next to your signal; Bessel protects sharp pulse shapes during impact tests.'\nAlso mention figure u2_fig_dewesoft_daq if showing industrial galvanic isolation modules."
   },
   {
     id: 28,
-    title: "Analog Anti-Aliasing Filters: Butterworth vs. Chebyshev vs. Bessel",
-    subtitle: "Every analog filter trades off passband flatness, rolloff steepness, and pulse shape",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "types",
-    typesGrid: [
-      {
-        typeName: "1. Butterworth (Maximally Flat)",
-        description: "Completely flat 0 dB amplitude across the passband with smooth monotonic rolloff (-20n dB/decade) past cutoff fc.",
-        keyFeature: "Best amplitude accuracy; moderate overshoot on step edges",
-        example: "General vibration FFT spectra, audio, steady AC machines",
-        badge: "Flat Passband"
-      },
-      {
-        typeName: "2. Chebyshev (Steepest Rolloff)",
-        description: "Drops sharply like a cliff right after fc—great when noise sits close to signal bandwidth—at the cost of passband ripple.",
-        keyFeature: "Highest attenuation per pole, but causes severe pulse ringing",
-        example: "Tight guard-band telecom/DAQ with steady sine tones",
-        badge: "Steep Cliff"
-      },
-      {
-        typeName: "3. Bessel (Linear Phase)",
-        description: "Provides constant group delay so all frequencies travel through at identical speed—preserving pulse shape with zero ringing.",
-        keyFeature: "Mandatory for shock pulses/time waveforms, gentle cutoff slope",
-        example: "ECG heartbeats, ultrasonic pulses, crash-test impact spikes",
-        badge: "Pulse Fidelity"
-      }
+    title: "2.3 Check Yourself: Signal Conditioning",
+    subtitle: "Quick practical choices for sensor prep",
+    sectionTag: "2.3 Signal Conditioning (1.5h)",
+    type: "check-understanding",
+    bullets: [
+      "**Q1.** You drop a steel ball onto a beam to record the exact **shape** of the impact spike. Pick **Butterworth**, **Chebyshev**, or **Bessel**.",
+      "**Q2.** Long thermocouple wires pass a noisy 50 Hz welder cable. Why do twisted wires + high **CMRR** clean up the 50 Hz noise?",
+      "**Q3.** Can a Python low-pass filter replace an analog anti-aliasing filter?"
     ],
-    takeaway: "Exam Rule: Need flat FFT peaks? Pick **Butterworth**. Need tight frequency cutoff? Pick **Chebyshev**. Need crisp pulse/step edges? Pick **Bessel**.",
-    speakerNotes: "Walk through this trade-off triangle slowly—students frequently struggle with why Bessel exists if Chebyshev cuts off faster."
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: Bessel! Its constant delay keeps sharp pulses crisp without artificial ringing.\nQ2: Twisting ensures both wires catch the same 50 Hz hum, and high CMRR subtracts the two wires so the shared hum disappears.\nQ3: No! An analog anti-aliasing filter MUST sit before the ADC so frequencies above fs/2 never fold downward in the first place.",
+    takeaway: "Let students answer aloud, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.4: SIGNAL PROCESSING TECHNIQUES (1.5 HOURS)
+  // ===========================================================================
   {
     id: 29,
-    title: "Figure 2.3C: Butterworth vs. Chebyshev vs. Bessel Responses",
-    subtitle: "Comparing frequency attenuation steepness (left) against time-domain ringing (right)",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "figure",
-    figureKey: "u2_fig_analog_filters",
-    takeaway: "Notice how Chebyshev drops fastest in frequency (red, left) yet rings violently on a sharp step pulse (red, right), whereas Bessel stays rock-steady.",
-    speakerNotes: "Direct attention to the step response on the right panel—one glance makes linear phase vs ringing crystal clear."
+    title: "2.4 Why This Matters: Cleaning & Finding Patterns in Saved Numbers",
+    subtitle: "Once safe numbers are inside RAM, computers unlock four everyday superpowers",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
+    type: "why-matters",
+    bullets: [
+      "**1. Steady Wobbly Scales (Averaging)**: Smooth random jumps on a digital thermometer or load cell.",
+      "**2. Predict Filter Behavior (Convolution)**: Calculate how any system or digital filter modifies a wave.",
+      "**3. Find Hidden Echoes (Correlation)**: Measure how long an ultrasonic ping took to bounce off a crack.",
+      "**4. Cut Bad Frequencies & Edges (FIR/IIR & Windows)**: Erase 50 Hz hum in software and prepare blocks for FFT."
+    ],
+    equation: "\\text{Average (Smooth)} \\quad|\\quad \\text{Convolution (Filter Output)} \\quad|\\quad \\text{Correlation (Delay / Echo)}",
+    takeaway: "Everything in Section 2.4 boils down to simple multiplying and adding on lists of numbers.",
+    speakerNotes:
+      "SAY IN CLASS: 'Great news: Section 2.3 was hardware; Section 2.4 is what your computer or Python code does AFTER the numbers are safely stored! Don't fear words like Convolution or Correlation—both are just sliding two short lists of numbers past each other and multiplying!'"
   },
   {
     id: 30,
-    title: "Impedance Buffering & Galvanic Isolation Barriers",
-    subtitle: "Eliminating source loading errors and dangerous high-voltage ground loops",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "types",
-    typesGrid: [
-      {
-        typeName: "1. Voltage Follower (Buffer)",
-        description: "Unity-gain op-amp stage (G = +1) presenting ultra-high input impedance (MΩ–GΩ) and near-zero output impedance.",
-        keyFeature: "Stops ADC input capacitance from loading down fragile sensors",
-        example: "pH glass electrodes, piezoelectric crystals, resistor dividers",
-        badge: "Impedance Match"
-      },
-      {
-        typeName: "2. Optical Isolation (Optocoupler)",
-        description: "Converts electrical signal into LED light across an air/glass gap to a photodiode—zero copper wire continuity.",
-        keyFeature: "Breaks ground loops and blocks >2.5 kV voltage surges",
-        example: "Digital I/O triggers, PLC motor drives, medical patient isolation",
-        badge: "Light Barrier"
-      },
-      {
-        typeName: "3. Capacitive & Magnetic Isolation",
-        description: "Modulates analog signals across micro-transformers or SiO₂ high-voltage capacitors with wide bandwidth and low drift.",
-        keyFeature: "High speed + precision isolation for analog channels (>1 kV)",
-        example: "High-voltage EV battery monitors, turbine DAQ modules",
-        badge: "Field Barrier"
-      }
-    ],
-    takeaway: "Galvanic isolation guarantees **no direct DC copper path** exists between dangerous industrial machinery grounds and your laptop/DAQ.",
-    speakerNotes: "Explain what a ground loop is in plain terms: two grounds 20 meters apart sit at slightly different voltages, driving 50 Hz current straight down your cable shield unless isolated."
+    title: "Plain-English Picture: Averaging, Convolution & Correlation",
+    subtitle: "Everyday analogies that make three scary DSP words completely obvious",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "3-Day Weather Average · Sliding a Stamp · Matching a House Key",
+      technicalMapping:
+        "1) Moving Average: Averaging the last M readings shrinks random noise jitter by √M (averaging 16 noisy samples makes noise 4× calmer!). 2) Convolution (x * h): Combining today's push with faded leftovers from previous pushes—like adding today's number + yesterday's number! 3) Correlation: Sliding a pattern (like a radar/ultrasonic ping) past a recording until the shapes line up best—telling you the exact echo delay.",
+      whyItWorks:
+        "All three operations use zero calculus—just shifting a short window along a list of numbers, multiplying, and adding.",
+      limitsOfAnalogy:
+        "Moving averages blur very fast spikes slightly; for repeating engine cycles, engineers average across matching cycles instead."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Explain all three with hand gestures! Moving average = smoothing a bumpy stock price over 5 days. Convolution = what happens when you hit a bell every second—each sound you hear now is today's ring PLUS fading rings from yesterday. Correlation = sliding a puzzle piece across a board until it clicks into place to find WHERE the echo happened!'"
   },
   {
     id: 31,
-    title: "Figure 2.3: End-to-End DSP Conditioning & Digitization Chain",
-    subtitle: "Tracing how all conditioning blocks feed the ADC and DSP algorithms",
-    sectionTag: "2.3 Signal Conditioning",
-    type: "figure",
-    figureKey: "u2_fig3",
-    takeaway: "Each stage transforms the signal cleanly: Sensor (μV) → Conditioning (±10 V, bandlimited) → ADC (discrete bits) → DSP (filters & FFT) → Display.",
-    speakerNotes: "Use Figure 2.3 as the visual bridge connecting hardware conditioning (2.3) to digital processing (2.4)."
+    title: "Worked Example: Discrete Convolution x = [1, 2, 3], h = [1, 1]",
+    subtitle: "Think of h = [1, 1] simply as: 'Add current number + previous number!'",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
+    type: "worked-example",
+    workedExample: {
+      problem: "Compute the convolution $y[n] = x[n] * h[n]$ for input $x = [1,\\; 2,\\; 3]$ and simple running-sum filter $h = [1,\\; 1]$.",
+      given: {
+        "Input List x[n]": "[1, 2, 3]  (and imagine 0s outside)",
+        "Filter Rule h[n]": "[1, 1]  (meaning 1×current + 1×previous)",
+        "Output Length": "3 + 2 − 1 = 4 numbers"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Step n = 0 and n = 1",
+          explanation: "Compute $1\\times\\text{current} + 1\\times\\text{previous}$ as we walk along $x = [1, 2, 3]$:",
+          math: "y[0] = 1 + 0 = \\mathbf{1}, \\qquad y[1] = 2 + 1 = \\mathbf{3}"
+        },
+        {
+          stepNumber: 2,
+          title: "Step n = 2 and n = 3 (End Tail)",
+          explanation: "Keep going one step past the end as the last number exits ($0 + 3$):",
+          math: "y[2] = 3 + 2 = \\mathbf{5}, \\qquad y[3] = 0 + 3 = \\mathbf{3}"
+        }
+      ],
+      finalAnswer: "y = [1, 3, 5, 3]",
+      practicalInsight: "Quick exam check! Sum of x = (1+2+3) = 6; Sum of h = (1+1) = 2; 6 × 2 = 12. Check your answer: 1 + 3 + 5 + 3 = 12!"
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Look how easy convolution is when h=[1,1]: put your finger on x=[1,2,3] with imaginary 0s outside (0, 1, 2, 3, 0). Add every pair of neighbors! First: 0+1 = 1. Next: 1+2 = 3. Next: 2+3 = 5. Last: 3+0 = 3. Done: [1, 3, 5, 3]! Always teach students the sum check (6×2 = 12) so they catch arithmetic mistakes in 2 seconds!'"
   },
   {
     id: 32,
-    title: "Figure 2.3A: Modern 4-Pillar DAQ Architecture (Dewesoft Model)",
-    subtitle: "How industrial data acquisition integrates isolation, excitation, 24-bit ADCs, and DSP",
-    sectionTag: "2.3 Signal Conditioning",
+    title: "Visualizing Convolution vs. Correlation",
+    subtitle: "Convolution flips & slides to filter; Correlation slides straight to find delays",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
     type: "figure",
-    figureKey: "u2_fig_dewesoft_daq",
-    takeaway: "Modern DAQ modules integrate >1 kV galvanic isolation, programmable sensor excitation, hardware anti-aliasing, and DualCore 24-bit Sigma-Delta ADCs.",
-    speakerNotes: "Walk across the 4 columns from left to right to reinforce real industrial hardware standards."
+    figureKey: "u2_fig_convolution_correlation",
+    figureCaption: "How LTI convolution computes filter outputs while cross-correlation pins down echo arrival lag.",
+    bullets: [
+      "**Cross-Correlation**: Echo arrives $\\ell_{\\text{peak}}$ samples late $\\implies$ travel time $\\Delta t = \\ell_{\\text{peak}} \\cdot T_s$ (used in ultrasonic thickness & leak location).",
+      "**Python Lab**: [Try: Think DSP (Ch. 5 & 8)](https://greenteapress.com/wp/think-dsp/)"
+    ],
+    takeaway: "Use **Convolution** to apply a filter; use **Correlation** to measure similarity or echo delay.",
+    speakerNotes:
+      "SAY IN CLASS: 'Notice the single tiny difference between the two blocks: Convolution reverses h backwards because time flows forward physically; Correlation does NOT reverse because you just compare if two curves match!'\nBOARD TIP: Point to the echo lag spike on the right half of the diagram."
   },
   {
     id: 33,
-    title: "Figure 2.3B: Universal Sensor Conditioning Circuit Matrix",
-    subtitle: "Matching real transducers to their dedicated hardware conditioning front-ends",
-    sectionTag: "2.3 Signal Conditioning",
+    title: "Digital Filters (FIR vs. IIR) & Edge Windowing",
+    subtitle: "Two filter recipes in software + smoothing block edges",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
     type: "figure",
-    figureKey: "u2_fig_conditioning_matrix",
-    takeaway: "Different sensors need tailored front-ends: Bridge completion for strain gauges, 4 mA current source for IEPE accelerometers, and Cold Junction Compensation for thermocouples.",
-    speakerNotes: "Briefly review each quadrant so students recognize real lab hardware."
+    figureKey: "u2_fig4",
+    figureCaption: "FIR (feedforward, always stable) vs. IIR (feedback loop, super efficient).",
+    bullets: [
+      "**FIR Filter (Inputs Only)**: Averages recent input samples only. **Never blows up**, keeps waveform shape cleanly, needs more math steps for steep walls.",
+      "**IIR Filter (Inputs + Feedback)**: Reuses previous outputs too—gets a razor-sharp 50 Hz notch with tiny CPU effort, but can oscillate if badly tuned.",
+      "**Windowing**: Gently fades both ends of a sample block to zero (**Rectangular, Hann, Hamming, Blackman**) before FFT.",
+      "**Core Guide**: [Read: DSP Guide Ch. 14–21](https://www.dspguide.com)"
+    ],
+    takeaway: "Pick **FIR** for undistorted shape and guaranteed safety; pick **IIR** for fast, sharp filtering on small chips.",
+    speakerNotes:
+      "SAY IN CLASS: 'Compare FIR to taking a weighted average of your last 10 steps—completely safe, never runs away. IIR feeds its own old output back in (like an echo in a room)—amazingly efficient with just 3 or 4 numbers, great for cutting 50 Hz hum on a tiny Arduino, though poorly chosen feedback can ring out of control.'"
   },
   {
     id: 34,
-    title: "Checkpoint 2.3: Conditioning & Anti-Aliasing Design",
-    subtitle: "Applying CMRR and filter selection to an industrial problem",
-    sectionTag: "2.3 Signal Conditioning",
+    title: "Common Mistakes in 2.4: Processing Techniques",
+    subtitle: "Four easy-to-fix mistakes in smoothing, convolution, and filtering",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
+    type: "misconceptions",
+    bullets: [
+      "**Mixing Up Convolution & Correlation**: Not flipping $h$ when $h$ is asymmetric (like $[1, 2]$) gives the wrong filter output!",
+      "**Cutting Off the Last Sample**: $[1, 2, 3] * [1, 1]$ has **4** answers ($[1, 3, 5, 3]$), not 3—don't forget the tail sample!",
+      "**Over-Averaging Shock Peaks**: A huge 50-point moving average squashes sharp impact spikes flat.",
+      "**Assuming IIR Filters Never Blow Up**: Feedback loops in IIR filters can explode to $\\infty$ if pole numbers sit at $|z| \\ge 1$."
+    ],
+    speakerNotes:
+      "SAY IN CLASS: 'Remind students of Mistake #2 right away: 3 numbers convolved with 2 numbers ALWAYS gives 3 + 2 - 1 = 4 numbers, and the sum check catches missed tail values instantly!'"
+  },
+  {
+    id: 35,
+    title: "2.4 Check Yourself: Signal Processing Techniques",
+    subtitle: "Verify averaging, convolution, and filter selection",
+    sectionTag: "2.4 Processing Techniques (1.5h)",
     type: "check-understanding",
-    quiz: {
-      question: "A biomedical engineer is recording sharp ECG R-wave heart pulses and must place an anti-aliasing filter before the ADC without distorting pulse timing or adding artificial ringing spikes. Which filter topology should she pick?",
-      options: [
-        "High-order Chebyshev Type I for the steepest cutoff cliff",
-        "Bessel low-pass filter for linear phase and constant group delay",
-        "Unbuffered passive resistor directly into ADC",
-        "Software moving-average filter applied after sampling"
-      ],
-      correctIndex: 1,
-      explanation: "Bessel filters provide maximally flat group delay (linear phase), preserving transient pulse shapes without overshoot or ringing. Chebyshev adds severe ringing, and software filtering after the ADC cannot prevent aliasing."
-    },
-    speakerNotes: "Reinforce both concepts tested here: Bessel for pulse fidelity AND hardware filtering before the ADC."
+    bullets: [
+      "**Q1.** A pressure gauge jumps randomly by $\\pm 5\\text{ kPa}$. You average $25$ readings together. Roughly how small does the noise jump become?",
+      "**Q2.** If you convolve a 4-sample input with a 3-sample filter, how many numbers long is the output?",
+      "**Q3.** You need a quick 50 Hz notch filter on a tiny microcontroller and don't care about small phase shifts. **FIR** or **IIR**?"
+    ],
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: Noise shrinks by √25 = 5×, so ±5 kPa / 5 = ±1 kPa!\nQ2: 4 + 3 - 1 = 6 numbers.\nQ3: IIR, because feedback creates a sharp 50 Hz notch with very few multiplies.",
+    takeaway: "Pause for answers, then click Reveal Answers."
   },
 
   // ===========================================================================
-  // MODULE 2.4: SIGNAL PROCESSING TECHNIQUES (1.5 HOURS)
+  // SECTION 2.5: FOURIER TRANSFORM (1.0 HOUR)
   // ===========================================================================
   {
-    id: 35,
-    title: "2.4 Signal Processing Techniques",
-    subtitle: "Step 4: Inside the digital engine—impulse response, convolution, correlation, digital filters & windows",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "section-divider",
-    takeaway: "Once samples enter computer RAM as x[n], linear filters and pattern detectors work by multiplying and adding shifted sequences.",
-    speakerNotes: "Introduce Section 2.4 (1.5 Hours). Point out that we now have clean numbers x[n] in computer memory—now let's learn how software processes them!"
-  },
-  {
     id: 36,
-    title: "LTI Systems & Impulse Response $h[n]$",
-    subtitle: "How a single unit spike reveals the complete personality of any linear digital filter",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "definition",
-    definition: {
-      term: "Impulse Response h[n]",
-      symbol: "h[n]",
-      units: "dimensionless",
-      standardReference: "Discrete LTI System Theory",
-      formalDefinition: "The output sequence produced by a Linear Time-Invariant (LTI) digital system when the input is a single unit impulse δ[n] (1 at n = 0, and 0 everywhere else).",
-      operationalMeaning: "• Linearity: Scaling or adding inputs scales and adds their outputs identically.\n• Time-Invariance: Delaying an input by k samples simply delays the exact same output by k samples.\n• Complete DNA: Knowing h[n] alone lets us predict the output y[n] for ANY input signal x[n] via convolution!",
-      keyImplication: "Just as tapping a crystal wine glass with a spoon reveals its acoustic ring, feeding δ[n] = {1, 0, 0, ...} into a filter reveals its complete impulse response h[n]."
-    },
-    speakerNotes: "Keep the wine-glass metaphor front and center: one quick tap (unit impulse) tells you everything about how the system rings."
+    title: "2.5 Why This Matters: Seeing Hidden Frequencies Inside One Wave",
+    subtitle: "Why messy vibration lines become crystal clear once we switch to frequency view",
+    sectionTag: "2.5 Fourier Transform (1h)",
+    type: "why-matters",
+    bullets: [
+      "**The Time-Plot Problem**: On an oscilloscope, motor wobble (25 Hz), wall hum (50 Hz), and bad gear teeth (420 Hz) all add into one chaotic squiggle.",
+      "**The Frequency Solution**: The Fourier Transform separates that squiggle into clean vertical bars—one bar per vibration speed.",
+      "**Start Here (Must-Watch Visual Video)**: [Watch: 3Blue1Brown — But what is the Fourier Transform?](https://www.youtube.com/watch?v=spUNpyF58BY)",
+      "**Why Mechanics Care**: Instead of guessing what broke, the tallest spike points straight to the faulty bearing or gear!"
+    ],
+    equation: "\\text{One Tangled Wave } x(t) \\xrightarrow{\\text{Fourier Transform}} 25\\text{ Hz (Shaft)} + 50\\text{ Hz (Hum)} + 420\\text{ Hz (Gear)}",
+    takeaway: "Watch the first 5 minutes of the 3Blue1Brown video above—it explains the whole Fourier Transform visually with zero memorization.",
+    speakerNotes:
+      "SAY IN CLASS: 'Before writing any integral on the board, play or recommend 3Blue1Brown's video! Tell students: if you look at a busy crowd talking, your ear picks out individual voices. The Fourier Transform does that for machine vibrations—separating one chaotic wire voltage into individual vibration speeds.'",
+    youtubeVideo: {
+      videoId: 'spUNpyF58BY',
+      title: 'But what is the Fourier Transform? A visual introduction.',
+      channel: '3Blue1Brown',
+      topicNote: 'Winding-machine visual intuition for un-mixing overlapping frequencies.'
+    }
   },
   {
     id: 37,
-    title: "Convolution Without Fear: Echoes in a Canyon",
-    subtitle: "Why convolution is just adding up scaled, delayed copies of the impulse response",
-    sectionTag: "2.4 Signal Processing Techniques",
+    title: "Plain-English Picture: Un-Blending a Fruit Smoothie",
+    subtitle: "Time domain shows the drink; Frequency domain shows the recipe",
+    sectionTag: "2.5 Fourier Transform (1h)",
     type: "analogy",
     analogy: {
-      everydayConcept: "Clapping Twice Inside an Echoing Canyon",
-      technicalMapping: "Your first clap (strength 1) triggers a fading canyon echo h[n]. One step later, a louder clap (strength 2) triggers a 2x louder delayed echo. At any moment n, your ears hear the SUM of all overlapping echoes—that exact sum is Discrete Convolution y[n] = x[n] * h[n]!",
-      whyItWorks: "Because the system is linear and time-invariant, every input sample x[k] creates its own proportional copy of h[n - k], and the output adds all overlapping tails together.",
-      limitsOfAnalogy: "Acoustic canyon echoes are always positive energy decays, whereas digital filter taps h[n] can contain negative numbers to cancel frequencies (like high-pass filters)."
+      everydayConcept: "Glass Prism Splitting White Light / Finding Smoothie Ingredients",
+      technicalMapping:
+        "White light looks like one beam, yet a glass prism splits it into red, green, and blue wavelengths. Similarly, wrapping a wave around a spinning wheel at test speed f (like 3Blue1Brown shows) makes its center balance spike ONLY when f matches an ingredient frequency inside your signal!",
+      whyItWorks:
+        "Different sine speeds are mutually orthogonal—when tested against the wrong speed, positive and negative loops cancel to zero; when matched, they reinforce strongly.",
+      limitsOfAnalogy:
+        "A real fruit smoothie cannot be un-blended back into whole berries, whereas Fourier math is 100% reversible!"
     },
-    speakerNotes: "Students often fear the convolution sum formula until they see it as 'overlapping weighted echoes'."
+    speakerNotes:
+      "SAY IN CLASS: 'Compare Fourier to musical sheet music: if you play C, E, and G together on a piano, a microphone records ONE complicated wiggle (Time domain). Sheet music shows three separate notes on lines (Frequency domain). Both represent the exact same sound—just one lets you read the notes instantly!'",
+    youtubeVideo: {
+      videoId: '1JnayXHhjlg',
+      title: 'Introduction to the Fourier Transform (Part 1)',
+      channel: 'Brian Douglas',
+      topicNote: 'Mechanical & control perspective on switching between time waveforms and frequency spectra.'
+    }
   },
   {
     id: 38,
-    title: "Discrete Convolution Formula & Flip-Shift-Multiply-Add",
-    subtitle: "The fundamental time-domain filtering equation",
-    sectionTag: "2.4 Signal Processing Techniques",
+    title: "Continuous Fourier Transform (CTFT) Formula Made Readable",
+    subtitle: "What each piece of the famous integral actually does",
+    sectionTag: "2.5 Fourier Transform (1h)",
     type: "formula",
     formulaBlock: {
-      equation: "y[n] = x[n] * h[n] = \\sum_{k=-\\infty}^{\\infty} x[k] \\cdot h[n - k]",
-      label: "Discrete-Time Convolution Sum",
-      description: "Compute each output point y[n] by flipping h[k] to h[-k], shifting it right by n steps, multiplying overlapping entries, and summing the products.",
+      equation: "X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)\\,e^{-j\\omega t}\\,dt, \\qquad x(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X(\\omega)\\,e^{j\\omega t}\\,d\\omega",
+      label: "Time → Frequency (Analysis) & Back (Synthesis)",
+      description: "Multiply your signal x(t) by a spinning test wheel e^(-jωt) and add up all time—big score means speed ω is present!",
       symbols: [
-        { symbol: "x[k]", name: "Input Sample Sequence", unit: "length L_x", description: "Digitized signal stream entering the DSP filter" },
-        { symbol: "h[n-k]", name: "Flipped & Shifted Kernel", unit: "length L_h", description: "Filter impulse response slid to alignment index n" },
-        { symbol: "y[n]", name: "Filtered Output", unit: "length L_x + L_h - 1", description: "Resulting output sequence (e.g., smoothed or sharpened wave)" }
+        { symbol: "\\omega = 2\\pi f", name: "Test Spin Speed", unit: "rad/s", description: "Checks frequency f (Hz) in cycles per second" },
+        { symbol: "e^{-j\\omega t}", name: "Spinning Test Wheel", unit: "complex", description: "Equals cos(ωt) - j sin(ωt)—tests wave alignment at speed ω" },
+        { symbol: "|X(\\omega)|,\\;\\angle X(\\omega)", name: "Strength & Timing Shift", unit: "V·s, rad", description: "How strong that frequency is, and when its peaks align" }
       ]
     },
     bullets: [
-      "**Output Length Check**: Always verify your final answer length! Convolving an $L_x$-point sequence with an $L_h$-point filter produces $L_y = L_x + L_h - 1$ non-zero points.",
-      "**Linear vs. Circular Convolution**: Standard time-domain convolution gives length $L_x + L_h - 1$. Multiplying $N$-point DFTs without zero-padding performs **circular wrap-around convolution**, causing time-aliasing unless $N \\ge L_x + L_h - 1$!"
+      "**Short vs. Wide Rule**: A very brief steel-hammer tap ($0.5\\text{ ms}$) creates a **wide** spectrum ($1/0.0005 = 2000\\text{ Hz}$); a soft $5\\text{ ms}$ rubber tap only reaches $200\\text{ Hz}$."
     ],
-    takeaway: "Every linear FIR digital filter in the world is literally a sliding **Multiply-and-Accumulate (MAC)** convolution loop over the last $L_h$ samples.",
-    speakerNotes: "Point out the linear vs circular convolution note—it's listed in syllabus difficult concepts and explains why FFT fast convolution needs zero-padding!"
+    takeaway: "Don't fear $e^{-j\\omega t}$—think of it simply as a spinning detector wheel checking if speed $\\omega$ lives inside $x(t)$.",
+    speakerNotes:
+      "SAY IN CLASS: 'Walk through the integral piece by piece so nobody panics: x(t) is your sensor signal. e^(-jωt) is just a spinning circle at frequency ω. Multiplying and integrating asks: across all time, how strongly does my signal push in sync with this circle? Big answer = strong frequency!'"
   },
   {
     id: 39,
-    title: "Worked Example 2.4: Discrete Convolution Step-by-Step",
-    subtitle: "Applying a 2-point moving-average smoothing filter by hand",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "worked-example",
-    workedExample: {
-      problem: "Compute the linear discrete convolution $y[n] = x[n] * h[n]$ of the input sequence $x[n] = \\{1, 2, 3\\}$ ($n=0,1,2$) with the moving-average filter $h[n] = \\{0.5, 0.5\\}$ ($n=0,1$), showing all intermediate steps.",
-      given: {
-        "Input x[n] (L_x = 3)": "{1, 2, 3} for n = 0, 1, 2",
-        "Filter h[n] (L_h = 2)": "{0.5, 0.5} for n = 0, 1",
-        "Expected Output Length": "3 + 2 - 1 = 4 samples (n = 0, 1, 2, 3)"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "n = 0 (Initial Overlap)",
-          explanation: "Align flipped $h[-k]$ at $n=0$: only $k=0$ overlaps ($x[0]$ with $h[0]$):",
-          math: "y[0] = x[0]h[0] = 1 \\times 0.5 = \\mathbf{0.5}"
-        },
-        {
-          stepNumber: 2,
-          title: "n = 1 (Shift Right 1 Step)",
-          explanation: "Both $h[1]$ and $h[0]$ overlap $x[0]$ and $x[1]$ respectively:",
-          math: "y[1] = x[0]h[1] + x[1]h[0] = (1 \\times 0.5) + (2 \\times 0.5) = \\mathbf{1.5}"
-        },
-        {
-          stepNumber: 3,
-          title: "n = 2 (Shift Right 2 Steps)",
-          explanation: "Filter window slides over $x[1]=2$ and $x[2]=3$:",
-          math: "y[2] = x[1]h[1] + x[2]h[0] = (2 \\times 0.5) + (3 \\times 0.5) = \\mathbf{2.5}"
-        },
-        {
-          stepNumber: 4,
-          title: "n = 3 (Trailing Overlap)",
-          explanation: "Only $x[2]=3$ remains aligned with $h[1]=0.5$ before filter exits:",
-          math: "y[3] = x[2]h[1] = 3 \\times 0.5 = \\mathbf{1.5}"
-        }
-      ],
-      finalAnswer: "y[n] = {0.5, 1.5, 2.5, 1.5} (4 samples)",
-      practicalInsight: "Notice that each interior point (1.5, 2.5) is literally the average of two adjacent input samples—that is how a low-pass moving average smooths jitter!"
-    },
-    speakerNotes: "Walk through each slide index carefully. Remind students to write down L_y = L_x + L_h - 1 first so they know when to stop shifting."
+    title: "Visualizing Time Signal vs. Frequency Spectrum",
+    subtitle: "One tangled wave on the left; crystal-clear spikes on the right",
+    sectionTag: "2.5 Fourier Transform (1h)",
+    type: "figure",
+    figureKey: "u2_fig5",
+    figureCaption: "Decomposing a mixed waveform into individual sinusoidal components.",
+    takeaway: "Same physics, two views: Left shows *when* voltage rises and falls; Right shows *which frequencies* are vibrating.",
+    speakerNotes:
+      "SAY IN CLASS: 'Point left -> right: on the left, you cannot tell by eye what frequencies are present. On the right, three crisp bars tell the maintenance engineer immediately!'"
   },
   {
     id: 40,
-    title: "Cross-Correlation & Auto-Correlation: Echo & Noise Hunting",
-    subtitle: "Sliding two signals WITHOUT flipping to measure similarity and time delay",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "formula",
-    formulaBlock: {
-      equation: "R_{xy}[\\ell] = \\sum_{n=-\\infty}^{\\infty} x[n] \\cdot y[n + \\ell] \\qquad\\text{and}\\qquad R_{xx}[\\ell] = \\sum_{n=-\\infty}^{\\infty} x[n] \\cdot x[n + \\ell]",
-      label: "Cross-Correlation & Auto-Correlation",
-      description: "Slide sequence y past x by lag l WITHOUT time-flipping. R_xy[l] spikes sharply at the exact lag where two waveforms align.",
-      symbols: [
-        { symbol: "R_{xy}[\\ell]", name: "Cross-Correlation", unit: "Energy units", description: "Measures similarity between two DIFFERENT signals (e.g., Tx pulse vs echo)" },
-        { symbol: "R_{xx}[\\ell]", name: "Auto-Correlation", unit: "Energy units", description: "Compares a signal against a shifted copy of ITSELF" },
-        { symbol: "\\ell", name: "Lag Shift Index", unit: "samples", description: "Peak lag d gives Time Delay of Arrival: TDOA = d · Ts" }
-      ]
+    title: "Four Useful Fourier Shortcuts for Engineers",
+    subtitle: "Why vibration engineers love doing math in frequency space",
+    sectionTag: "2.5 Fourier Transform (1h)",
+    type: "comparison-table",
+    comparisonTable: {
+      headers: ["Shortcut", "In Time", "In Frequency", "Why It Helps"],
+      rows: [
+        ["Adding Waves", "$a x_1(t) + b x_2(t)$", "$a X_1(\\omega) + b X_2(\\omega)$", "Sources simply add up"],
+        ["Time Delay", "$x(t - t_0)$", "$X(\\omega)e^{-j\\omega t_0}$", "Peak heights $|X(\\omega)|$ stay identical!"],
+        ["Carrier Shift", "$x(t)\\cos(\\omega_c t)$", "Shifts spectrum to $\\pm\\omega_c$", "How LVDTs & radios carry signals"],
+        ["Filtering / Machine FRF", "$x(t) * h(t)$", "$X(\\omega) \\cdot H(\\omega)$", "Hard convolution becomes easy multiplication!"]
+      ],
+      verdict: "Biggest superpower: Time convolution turns into plain multiplication X(ω) · H(ω) in frequency space!"
     },
     bullets: [
-      "**Cross-Correlation ($R_{xy}$)**: Powers ultrasonic rangefinders, radar, and acoustic leak triangulation—even when an echo is drowned in random static noise, sliding the original pulse pattern produces a sharp peak at exact travel delay $\\ell = d$!",
-      "**Auto-Correlation ($R_{xx}$)**: Random white noise never correlates with a shifted copy of itself ($R_{nn}[\\ell \\neq 0] \\approx 0$), whereas a hidden periodic tone repeats every period $N_0$, pulling repeating machine faults right out of heavy noise!"
+      "**Extra Learning**: [Watch / Read: MIT OCW Lectures 8–9](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/) · [Watch: Brian Douglas](https://www.youtube.com/user/ControlLectures) · [Read: DSP Guide Ch. 8–9](https://www.dspguide.com)"
     ],
-    takeaway: "Convolution **flips** $h[n]$ to model filter physics; Correlation **does not flip** and acts as a pattern-matching radar for time delays and hidden periodicity.",
-    speakerNotes: "Emphasize the single structural difference: convolution flips h[n]; correlation does NOT flip."
+    speakerNotes:
+      "SAY IN CLASS: 'Row 4 is why engineers use Fourier transforms every day: sliding two lists (convolution) takes lots of steps, but in frequency space you just multiply Output = Input × Filter!'"
   },
   {
     id: 41,
-    title: "Figure 2.4A: Convolution Mechanics & Cross-Correlation Delay",
-    subtitle: "Visualizing sliding weighted sums (left) and echo lag detection inside noise (right)",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "figure",
-    figureKey: "u2_fig_convolution_correlation",
-    takeaway: "Left: $h[n]=\\{0.5, 0.5\\}$ sliding past $\\{1,2,3\\}$ gives $\\{0.5, 1.5, 2.5, 1.5\\}$. Right: Cross-correlation pulls a buried echo cleanly out of random static at lag $\\ell = d$.",
-    speakerNotes: "Connect the concrete arithmetic from Worked Example 2.4 directly to the left stems, and show the radar echo peak on the right."
+    title: "2.5 Check Yourself: Fourier Transform",
+    subtitle: "Quick intuition questions (no integrals needed!)",
+    sectionTag: "2.5 Fourier Transform (1h)",
+    type: "check-understanding",
+    bullets: [
+      "**Q1.** A steel hammer bounces off a beam in $0.5\\text{ ms}$, while a soft mallet takes $5\\text{ ms}$. Which tap wakes up **higher** vibration frequencies?",
+      "**Q2.** If a recording starts $2\\text{ ms}$ later ($x(t - t_0)$), do the heights of the frequency bars $|X(\\omega)|$ change?",
+      "**Q3.** You send signal $x(t)$ through filter $h(t)$. In the frequency world, how do you combine $X(\\omega)$ and $H(\\omega)$?"
+    ],
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: The faster 0.5 ms steel hammer tap (narrow in time = wide in frequency, up to ~2000 Hz vs ~200 Hz).\nQ2: No! Peak heights stay identical; only the phase shifts.\nQ3: Plain multiplication: Y(ω) = X(ω) · H(ω).",
+    takeaway: "Discuss first, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.6: DISCRETE FOURIER TRANSFORM (1.0 HOUR)
+  // ===========================================================================
   {
     id: 42,
-    title: "FIR vs. IIR Digital Filters: Feedforward vs. Feedback",
-    subtitle: "Comparing the two fundamental architectures for digital frequency filtering",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "pros-cons",
-    prosCons: {
-      advantages: [
-        "**FIR (Finite Impulse Response)**: Feedforward only ($y[n]=\\sum b_k x[n-k]$)—**100% unconditionally stable**, cannot oscillate.",
-        "**FIR Linear Phase**: Symmetric coefficients ($b_k = b_{M-k}$) guarantee **zero waveform phase distortion** (ideal for ECG, pulses, audio).",
-        "**IIR (Infinite Impulse Response)**: Uses output feedback ($y[n] = \\sum b_k x[n-k] - \\sum a_m y[n-m]$)—achieves razor-sharp cutoff with **far fewer taps** ($N=4\\text{–}8$ vs $M=60+$)."
-      ],
-      disadvantages: [
-        "**FIR Cost**: Needs many delay taps ($M$) and more RAM/MAC cycles to achieve a steep filter cliff.",
-        "**IIR Stability Risk**: Feedback poles can drift outside the unit circle ($|z| \\ge 1$) due to coefficient rounding, causing runaway oscillation.",
-        "**IIR Non-Linear Phase**: Different frequencies experience unequal group delay, distorting sharp pulse shapes."
-      ],
-      engineeringVerdict: "Choose FIR when waveform shape/phase fidelity and guaranteed stability matter; choose IIR (via biquads) when MCU speed is tight and sharp magnitude cutoff dominates."
-    },
-    takeaway: "FIR = Feedforward, always stable, linear phase, more taps. IIR = Feedback, super fast/steep, non-linear phase, requires $|z| < 1$ pole stability.",
-    speakerNotes: "Students often confuse FIR and IIR on exams. Remind them: 'F' in FIR = Feedforward & Finite; 'I' in IIR = Infinite tail from feedback loop."
+    title: "2.6 Why This Matters: Doing Fourier on Real Computer Lists",
+    subtitle: "Computers don't have infinite continuous lines—they have N saved numbers",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "why-matters",
+    bullets: [
+      "**Continuous Integral Doesn't Fit in RAM**: A computer cannot integrate from $-\\infty$ to $+\\infty$; it holds a short list of $N$ samples (like $N = 1024$ or $2048$).",
+      "**DFT to the Rescue**: The Discrete Fourier Transform (DFT) turns that integral into a finite sum over $N$ numbers.",
+      "**Frequency Buckets (Bins)**: Instead of a smooth curve, you get $N$ frequency buckets spaced by $\\Delta f = f_s / N = 1/T$.",
+      "**Listening Longer = Sharper Pitch**: Recording for more seconds $T$ is the *only* way to separate two very close tones!"
+    ],
+    equation: "X[k] = \\sum_{n=0}^{N-1} x[n]\\,W_N^{kn} \\quad\\left(W_N = e^{-j\\frac{2\\pi}{N}}\\right), \\qquad \\Delta f = \\frac{f_s}{N} = \\frac{1}{T}",
+    takeaway: "The DFT tests $N$ saved numbers against $N$ evenly spaced frequencies, with bucket spacing $\\Delta f = 1/T$.",
+    speakerNotes:
+      "SAY IN CLASS: 'Ask students: if I play two piano keys very close in pitch, how do you tell them apart? You have to listen for a longer time T! You cannot hear the difference in a 0.01 second blink, no matter how sharp your ears are. That exact common-sense rule is Δf = 1/T!'"
   },
   {
     id: 43,
-    title: "Figure 2.4: FIR Tapped-Delay Line vs. Recursive IIR Architecture",
-    subtitle: "Comparing feedforward multiplier banks against feedback delay loops",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "figure",
-    figureKey: "u2_fig4",
-    takeaway: "Notice the absence of backward arrows in FIR (left) versus the red $-a_1$ recursive feedback loop in IIR (right).",
-    speakerNotes: "Point directly to the red feedback path on the right panel—that feedback is why an impulse makes an IIR filter ring forever."
+    title: "Worked Example 1: Frequency Resolution (2048 Samples at 8 kHz)",
+    subtitle: "How long was the recording, and how close can two vibration peaks get?",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "worked-example",
+    workedExample: {
+      problem: "Your DAQ grabs $N = 2048$ samples at a snapshot speed of $f_s = 8\\text{ kHz}$ ($8000$ samples/sec). Find: (a) how many seconds $T$ the recording lasted, and (b) the spacing $\\Delta f$ between frequency buckets.",
+      given: {
+        "Total Saved Samples (N)": "2048 samples",
+        "Snapshot Speed (fₛ)": "8000 samples/second (8 kHz)",
+        "Simple Formulas": "Time T = N ÷ fₛ   and   Spacing Δf = fₛ ÷ N = 1 ÷ T"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "How Long Did We Record? (Find T)",
+          explanation: "Divide total samples by samples per second:",
+          math: "T = \\frac{2048\\text{ samples}}{8000\\text{ samples/s}} = \\mathbf{0.256\\text{ s}}"
+        },
+        {
+          stepNumber: 2,
+          title: "How Wide Is Each Frequency Bucket? (Find Δf)",
+          explanation: "Divide $f_s$ by $N$ (notice it equals $1 / 0.256\\text{ s}$!):",
+          math: "\\Delta f = \\frac{8000}{2048} = \\frac{1}{0.256\\text{ s}} \\approx \\mathbf{3.9\\text{ Hz}} \\;\\;(3.906\\text{ Hz/bin})"
+        }
+      ],
+      finalAnswer: "Frequency resolution Δf ≈ 3.9 Hz  |  Record duration T = 0.256 s",
+      practicalInsight: "So bin k=0 is 0 Hz, bin 1 is 3.9 Hz, bin 2 is 7.8 Hz, etc. Want 1 Hz spacing? Just record for T = 1.0 full second!"
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Keep this super concrete: 2048 candies at 8000 candies per second fills 0.256 seconds! And frequency bin spacing is just 1 divided by that time: 1 / 0.256 ≈ 3.9 Hz. Every student can understand dividing samples by samples/second!'"
   },
   {
     id: 44,
-    title: "Windowing Functions Overview",
-    subtitle: "Tapering finite signal blocks cleanly for FIR design and spectral analysis",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "types",
-    typesGrid: [
-      {
-        typeName: "1. Rectangular Window",
-        description: "Abrupt boxcar cut (all weights w[n] = 1). Gives the narrowest main frequency peak but severe -13 dB sidelobe leakage.",
-        keyFeature: "Best frequency sharpness; worst adjacent sidelobe bleed",
-        example: "Short transient impact hammers or exactly synchronized cycles",
-        badge: "Boxcar"
-      },
-      {
-        typeName: "2. Hanning & Hamming Windows",
-        description: "Smooth raised-cosine tapers fading edges toward zero. Suppresses sidelobes to -31.5 dB (Hanning) or -43 dB (Hamming).",
-        keyFeature: "Optimal daily workhorse balancing peak sharpness and leakage",
-        example: "Hanning: FFT machinery vibration | Hamming: speech & FIR design",
-        badge: "Workhorse"
-      },
-      {
-        typeName: "3. Blackman-Harris Window",
-        description: "Multi-term cosine taper tapering almost flat at both ends. Crushes sidelobes below -92 dB at the cost of a wider mainlobe.",
-        keyFeature: "Ultra-high dynamic range for spotting tiny tones next to giants",
-        example: "Harmonic distortion audio racks, precision RF spectrum analyzers",
-        badge: "Ultra-Clean"
-      }
-    ],
-    takeaway: "Always trade **mainlobe width** (frequency sharpness) against **sidelobe height** (leakage suppression). Hanning is the default instrumentation choice.",
-    speakerNotes: "Preview windowing here as part of Section 2.4, and explain that we'll see its exact effect on FFT plots in Section 2.6."
+    title: "Plain-English Picture: 4-Point DFT as 4 Simple Clock Weights",
+    subtitle: "You don't need to fear e^(-j2πkn/N)—for N = 4 it's just walking around a clock!",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Four Compass Directions on a Clock: +1 (East), −j (South), −1 (West), +j (North)",
+      technicalMapping:
+        "For N = 4 points, W₄ = −j just means 'turn 90° clockwise per step!':\n• Bin k=0 (0° steps): [1, 1, 1, 1] → just adds all 4 numbers!\n• Bin k=1 (90° steps): [1, −j, −1, +j] → 1 cycle per 4 samples.\n• Bin k=2 (180° steps): [1, −1, 1, −1] → flips sign every step!\n• Bin k=3 (270° steps): [1, +j, −1, −j] → conjugate partner of k=1.",
+      whyItWorks:
+        "Instead of mysterious trig integrals, a 4-point DFT is literally multiplying your 4 numbers by 1, −1, +j, or −j and adding them up!",
+      limitsOfAnalogy:
+        "Larger blocks (like N = 1024) take smaller clock steps (360°/1024), which computers handle automatically using this exact same rule."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Draw a big plus sign (+) on the board: Right = +1, Down = -j, Left = -1, Up = +j. Tell students: for k=1 you take 1 clockwise quarter-turn each sample: (+1, -j, -1, +j). For k=2 you jump two quarter-turns each sample: (+1, -1, +1, -1). That's ALL the 4-point DFT does!'"
   },
   {
     id: 45,
-    title: "Checkpoint 2.4: Time-Domain DSP & Digital Filters",
-    subtitle: "Checking convolution length, correlation, and FIR vs. IIR behavior",
-    sectionTag: "2.4 Signal Processing Techniques",
-    type: "check-understanding",
-    quiz: {
-      question: "Which statement accurately contrasts FIR and IIR digital filters?",
-      options: [
-        "IIR filters have strictly linear phase and are unconditionally stable",
-        "FIR filters use feedback paths so a single impulse rings forever",
-        "FIR filters have zero feedback (always stable, easy linear phase), while IIR filters use feedback for steeper rolloff with fewer taps",
-        "Cross-correlation requires flipping h[n] backward just like convolution"
+    title: "Worked Example 2: 4-Point DFT of x = [1, 2, 3, 4]",
+    subtitle: "Step-by-step arithmetic using only our four clock weights",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "worked-example",
+    workedExample: {
+      problem: "Compute the 4-point DFT $X[k]$ of $x = [1,\\; 2,\\; 3,\\; 4]$ using $W_4 = -j$.",
+      given: {
+        "Input List x": "[1, 2, 3, 4]",
+        "Bin k = 0 weights": "[1,  1,  1,  1]   (DC total)",
+        "Bin k = 1 weights": "[1, -j, -1, +j]  (90° clockwise)",
+        "Bin k = 2 weights": "[1, -1,  1, -1]  (180° flip)"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Find Bin k = 0 and Bin k = 2 (Real Numbers Only!)",
+          explanation: "Multiply $x = [1, 2, 3, 4]$ by $[1,1,1,1]$ and $[1,-1,1,-1]$:",
+          math: "X[0] = 1+2+3+4 = \\mathbf{10}, \\qquad X[2] = 1-2+3-4 = \\mathbf{-2}"
+        },
+        {
+          stepNumber: 2,
+          title: "Find Bin k = 1 and Mirror Bin k = 3",
+          explanation: "Multiply $[1, 2, 3, 4]$ by $[1, -j, -1, +j]$; then flip sign of $j$ for $X[3]$:",
+          math: "X[1] = 1 - 2j - 3 + 4j = \\mathbf{-2 + 2j}, \\qquad X[3] = X^*[1] = \\mathbf{-2 - 2j}"
+        }
       ],
-      correctIndex: 2,
-      explanation: "FIR filters are purely feedforward (all poles at z=0), guaranteeing unconditional stability and exact linear phase with symmetric taps. IIR uses recursive feedback for steep low-order cutoffs, risking instability if poles reach |z| ≥ 1."
+      finalAnswer: "X = [10,  -2 + 2j,  -2,  -2 - 2j]",
+      practicalInsight: "Check k=3 by hand: 1(1) + 2(+j) + 3(-1) + 4(-j) = -2 - 2j—matches the conjugate mirror X*[1]!"
     },
-    speakerNotes: "Check comprehension of 2.4 before introducing the Fourier Transform family."
+    speakerNotes:
+      "SAY IN CLASS: 'Write [1, 2, 3, 4] on the board, line up the clock weights right underneath, multiply vertically, and add horizontally! Real numbers add with real numbers (1 - 3 = -2), and j terms add with j terms (-2j + 4j = +2j). Every single student in the room can do that arithmetic!'"
   },
-
-  // ===========================================================================
-  // MODULE 2.5: CONTINUOUS-TIME FOURIER TRANSFORM — CTFT (1.0 HOUR)
-  // ===========================================================================
   {
     id: 46,
-    title: "2.5 Fourier Transform (CTFT)",
-    subtitle: "Step 5: Putting on frequency-domain glasses—the mathematical prism",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "section-divider",
-    takeaway: "Time tells you WHEN something happened; Frequency tells you WHAT vibrations are hiding inside it.",
-    speakerNotes: "Start the Fourier Story cleanly (Sections 2.5–2.8). Remind students that time-domain graphs hide overlapping tones, just like blended ingredients."
+    title: "Visualizing the 4-Point DFT Clock & Spectrum",
+    subtitle: "Seeing the unit circle weights and the X = [10, −2+2j, −2, −2−2j] bars",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "figure",
+    figureKey: "u2_fig_dft_4pt_intuition",
+    figureCaption: "Unit-circle clock weights (top left) and exact spectrum of x = [1, 2, 3, 4].",
+    bullets: [
+      "**Extra Study**: [Watch / Read: MIT OCW Lectures 10–11](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/) · [Try: Think DSP (Ch. 7 DFT)](https://greenteapress.com/wp/think-dsp/)"
+    ],
+    takeaway: "Notice how simple real numbers `[1, 2, 3, 4]` map directly onto the 4 frequency bars on the right.",
+    speakerNotes:
+      "SAY IN CLASS: 'Point to the clock diagram first, then point to the 4 bars on the spectrum plot: X[0]=10 is tall because 1+2+3+4 is positive; X[1] and X[3] mirror each other with height √8 = 2.83.'"
   },
   {
     id: 47,
-    title: "The Fruit Smoothie & Musical Chord Analogy",
-    subtitle: "The easiest way to understand what the Fourier Transform actually does",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "analogy",
-    analogy: {
-      everydayConcept: "Un-Mixing a Fruit Smoothie & Hearing a Piano Chord",
-      technicalMapping: "A messy motor vibration wave is a blended fruit smoothie (time signal). The Fourier Transform is a magical centrifuge that spins the smoothie and separates it into exact ingredient cups: 2 scoops of 50 Hz Banana + 1 scoop of 120 Hz Strawberry!",
-      whyItWorks: "Just as your ear effortlessly hears individual C-E-G notes inside one composite piano chord, orthogonal sine and cosine waves allow the Fourier integral to measure the exact weight of each frequency independently.",
-      limitsOfAnalogy: "A real blender destroys fruit ingredients permanently, whereas the Fourier Transform is 100% mathematically reversible via the Inverse Transform (IDFT/IFT)."
-    },
-    speakerNotes: "Let this analogy sink in—students who previously found Fourier intimidating immediately grasp what 'decomposition into frequency ingredients' means."
+    title: "Spectral Leakage, Windowing & Live Spectrum Demo",
+    subtitle: "Why abrupt chop-offs smear frequency peaks—and how gentle fades clean them up",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "figure",
+    interactiveLabRef: "dsp_fft",
+    figureKey: "u2_fig6",
+    figureCaption: "Hard chop-off (Rectangular window) leaks messy skirts; gentle fade (Hann/Blackman) keeps peaks crisp.",
+    bullets: [
+      "**What is Leakage?** If a vibration gets cut mid-wave at the end of your recording block, that sudden step-jump creates fake side skirts across nearby frequency buckets.",
+      "**Easy Fix (Windowing)**: Multiply the start and end of your recording smoothly down to zero using a **Hann**, **Hamming**, or **Blackman** fade—try all 4 live below!"
+    ],
+    takeaway: "Click **Launch Interactive Demo** below, choose *Strong + weak harmonic*, and switch **Rectangular → Hann → Blackman** to watch hidden peaks pop out!",
+    speakerNotes:
+      "SAY IN CLASS: 'Think of spectral leakage like cutting off a violin song mid-note with scissors—you hear a harsh CLICK! Windowing just puts a smooth 0.1-second fade-in and fade-out at the edges so there is no click, erasing the messy skirts in the spectrum.'\nDEMO TIP: Open the live demo, pick 'Strong + weak harmonic', toggle Rectangular vs Blackman!"
   },
   {
     id: 48,
-    title: "How the Fourier Probe Works: Spinning Phasor Resonance",
-    subtitle: "Why multiplying by e^(-jωt) magically detects only one target frequency",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "concept",
+    title: "Common Mistakes in 2.6: Discrete Fourier Transform",
+    subtitle: "Four misunderstandings about frequency buckets and padding",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "misconceptions",
     bullets: [
-      "**Euler's Spinning Wheel**: $e^{-j\\omega t} = \\cos(\\omega t) - j\\sin(\\omega t)$ represents a point rotating clockwise around a circle at test frequency $\\omega$ radians/sec.",
-      "**The Resonance Test**: Multiply our mystery signal $x(t)$ by this spinning test wheel at frequency $\\omega_0$ and average over all time:",
-      "**Case 1 (Wrong Frequency)**: If $x(t)$ does NOT contain $\\omega_0$, the positive and negative lobes push equally in every direction around the circle—their sum cancels out to **ZERO**.",
-      "**Case 2 (Exact Match!)**: If $x(t)$ DOES contain $\\omega_0$, the signal pushes in lock-step with the rotating wheel—yielding a **tall spectral spike** proportional to that tone's amplitude and phase!"
+      "**'Adding trailing zeros creates sharp new detail'**: False! Zero-padding just draws smoother dots between existing buckets; you still need longer real recording time $T$ to split two close tones.",
+      "**'Doubling sampling rate fs makes frequency spacing finer'**: False! At fixed $N$, doubling $f_s$ cuts recording time $T$ in half, making $\\Delta f = f_s/N$ **twice as blurry**!",
+      "**'Reading bin number k as Hz'**: Always multiply $k \\times \\Delta f$ to convert bin index $k$ into real Hz.",
+      "**'Leaving Rectangular window on arbitrary speeds'**: Almost all real machine vibration tests need a **Hann** or **Blackman** fade."
     ],
-    takeaway: "The Fourier integral is simply a **frequency detector**: spin a test phasor $e^{-j\\omega t}$ at speed $\\omega$, multiply by $x(t)$, and see whether the product sums to non-zero.",
-    speakerNotes: "Explain why negative frequencies exist here: e^(+jωt) and e^(-jωt) are counter-clockwise and clockwise phasors whose average produces a real cosine wave: cos(ωt) = (e^(jωt)+e^(-jωt))/2!"
+    speakerNotes:
+      "SAY IN CLASS: 'Highlight #2—students almost always guess faster sampling sharpens frequency resolution. Remind them: sharper frequency needs MORE SECONDS OF RECORDING T, not faster clicking!'"
   },
   {
     id: 49,
-    title: "CTFT Forward Analysis, Inverse Synthesis & Spectra",
-    subtitle: "The mathematical prism connecting continuous time x(t) and continuous frequency X(ω)",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "formula",
-    formulaBlock: {
-      equation: "X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)\\,e^{-j\\omega t}\\,dt \\qquad\\Longleftrightarrow\\qquad x(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X(\\omega)\\,e^{+j\\omega t}\\,d\\omega",
-      label: "Continuous-Time Fourier Transform Pair (ω = 2πf)",
-      description: "X(ω) is generally complex: its Magnitude |X(ω)| reveals how strong each frequency is, and its Phase ∠X(ω) records the exact timing offset of each sine wave.",
-      symbols: [
-        { symbol: "|X(\\omega)|", name: "Magnitude Spectrum", unit: "V·s", description: "Sqrt(Re² + Im²) — gives harmonic strength / energy" },
-        { symbol: "\\angle X(\\omega)", name: "Phase Spectrum", unit: "radians", description: "atan2(Im, Re) — preserves pulse timing & waveform shape" },
-        { symbol: "e^{-j\\omega t}", name: "Complex Kernel", unit: "dimensionless", description: "Clockwise phasor probe cos(ωt) - j sin(ωt)" }
-      ]
-    },
+    title: "2.6 Check Yourself: Discrete Fourier Transform",
+    subtitle: "Test resolution and basic 4-point logic",
+    sectionTag: "2.6 Discrete Fourier Transform (1h)",
+    type: "check-understanding",
     bullets: [
-      "**Never Ignore Phase!**: A common myth is that only magnitude $|X(\\omega)|$ matters. Scramble the phase $\\angle X(\\omega)$ while keeping $|X(\\omega)|$ identical, and a sharp square wave or spoken sentence turns into unrecognizable smeared noise!"
+      "**Q1.** You want frequency buckets spaced every $\\Delta f = 2.0\\text{ Hz}$, and your DAQ clicks at $f_s = 4096\\text{ Hz}$. How many seconds $T$ must you record, and how many samples $N$ is that?",
+      "**Q2.** If $x = [2, 2, 2, 2]$ (flat constant voltage), what is $X[0]$ and what are $X[1], X[2], X[3]$?",
+      "**Q3.** A huge shaft wobble hides a tiny bearing crack nearby. Pick a better window: **Rectangular** or **Blackman**?"
     ],
-    takeaway: "CTFT preserves **100% of information**: $|X(\\omega)|$ tells you the amplitude of each ingredient, and $\\angle X(\\omega)$ tells you when each wave peaks.",
-    speakerNotes: "Show both the Forward (analysis) and Inverse (synthesis) equations side by side so students see the beautiful symmetry."
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: T = 1 / Δf = 1 / 2.0 = 0.50 seconds! Samples N = 4096 × 0.50 = 2048 samples.\nQ2: X[0] = 2+2+2+2 = 8 (DC sum), and since there is zero oscillation, X[1] = X[2] = X[3] = 0!\nQ3: Blackman, because its tiny sidelobes keep the huge peak from drowning the weak crack tone.",
+    takeaway: "Work through Q1–Q3 together, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.7: FAST FOURIER TRANSFORM (1.0 HOUR)
+  // ===========================================================================
   {
     id: 50,
-    title: "Figure 2.5: Time Waveform to Orthogonal Frequency Spectrum",
-    subtitle: "Watching a tangled multi-tone time signal separate into crisp spectral spikes",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "figure",
-    figureKey: "u2_fig5",
-    takeaway: "The composite waveform on the left looks confusing, but Fourier decomposition on the right immediately exposes 50 Hz (1.00), 150 Hz (0.50), and 250 Hz (0.25).",
-    speakerNotes: "Point out how impossible it is to read 150 Hz and 250 Hz off the left graph by eye—and how effortless it becomes on the right."
+    title: "2.7 Why This Matters: Doing the Exact Same DFT Thousands of Times Faster",
+    subtitle: "Why real-time vibration monitors would freeze without the FFT",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "why-matters",
+    bullets: [
+      "**Too Slow by Brute Force**: Calculating a $65{,}536$-point DFT directly takes over $4.29\\text{ billion}$ steps—too slow for live displays!",
+      "**Important Fact**: The **FFT is NOT a different transform**—it gives the **EXACT same answer** as the DFT, just without doing duplicate math.",
+      "**How?** By reusing mirror symmetries around the clock ($W_N^{k+N/2} = -W_N^k$).",
+      "**Real-World Result**: Cuts work from $N^2$ steps down to $N\\log_2 N$ steps—making live machine protection possible."
+    ],
+    equation: "\\text{Direct DFT: } N^2 \\text{ steps} \\qquad \\xrightarrow{\\text{Reuse Clock Symmetry}} \\qquad \\text{FFT: } N\\log_2 N \\text{ steps}",
+    takeaway: "FFT = smart algebraic shortcut for the exact same DFT.",
+    speakerNotes:
+      "SAY IN CLASS: 'One sentence removes 90% of student confusion right now: FFT is NOT new math! It produces the EXACT same numbers X[k] as the DFT—just thousands of times faster by cutting out repeated multiplications.'",
+    youtubeVideo: {
+      videoId: 'E8HeD-MUrjY',
+      title: 'The Fast Fourier Transform (FFT)',
+      channel: 'Steve Brunton',
+      topicNote: 'Why the FFT produces identical DFT results using divide-and-conquer symmetry.'
+    }
   },
   {
     id: 51,
-    title: "Essential CTFT Properties & The Pulse $\\leftrightarrow$ Sinc Dual",
-    subtitle: "Shortcuts that turn difficult time calculus into effortless frequency algebra",
-    sectionTag: "2.5 Continuous Fourier Transform (CTFT)",
-    type: "concept",
-    bullets: [
-      "**1. Rectangular Pulse $\\leftrightarrow$ Sinc Function**: A crisp finite pulse of width $T$ ($|t|\\le T/2$, height $1$) transforms into $X(\\omega) = T\\,\\frac{\\sin(\\omega T/2)}{\\omega T/2} = T\\,\\mathrm{sinc}\\!\\left(\\frac{\\omega T}{2}\\right)$ with infinite rippling sidelobes! Shorter pulses spread wider in frequency.",
-      "**2. Convolution Theorem (The Biggest Shortcut!)**: Slow time-domain convolution turns into simple multiplication in frequency: $x(t) * h(t) \\longleftrightarrow X(\\omega) \\cdot H(\\omega)$.",
-      "**3. Time Shift $\\leftrightarrow$ Phase Twist**: Delaying a signal by $t_0$ leaves magnitudes untouched and twists phase linearly: $x(t - t_0) \\longleftrightarrow e^{-j\\omega t_0} X(\\omega)$.",
-      "**4. Linearity, Modulation & Differentiation**: Scaling/adding signals scales/adds spectra; multiplying by $\\cos(\\omega_0 t)$ shifts spectra to $\\pm\\omega_0$; $\\frac{dx}{dt} \\longleftrightarrow j\\omega X(\\omega)$."
-    ],
-    takeaway: "The Convolution Theorem ($x*h \\leftrightarrow X \\cdot H$) is why engineers love the Fourier domain: messy differential equations and integrals turn into plain multiplication!",
-    speakerNotes: "Write out the Rect pulse integral result briefly on the board: integral from -T/2 to T/2 of e^(-jωt) dt gives 2sin(ωT/2)/ω = T sinc(ωT/2). Also highlight that shorter time T means wider frequency spread!"
+    title: "Plain-English Picture: Phone Book Search vs. Splitting in Half",
+    subtitle: "Why divide-and-conquer slashes millions of steps down to thousands",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "analogy",
+    analogy: {
+      everydayConcept: "Finding a Name in a 1,000-Page Book by Splitting in Half Each Time",
+      technicalMapping:
+        "Direct DFT compares every sample with every frequency one by one (N × N = N² steps). The Radix-2 FFT splits the list into Even positions (0, 2, 4...) and Odd positions (1, 3, 5...) again and again until only pairs remain (log₂ N splits). Each pair does ONE multiply and reuses it with (+) and (−)!",
+      whyItWorks:
+        "Even and odd pairs share the exact same clock weights with opposite signs on the far side of the circle (W_N^{k+N/2} = -W_N^k).",
+      limitsOfAnalogy:
+        "Splitting cleanly in half requires block lengths N that are powers of 2 (e.g. 256, 512, 1024, 4096)—easily solved by adding trailing zeros if needed."
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Ask students: if 1000 people walk into a room, shaking hands with every person takes 1,000,000 handshakes (N²). Dividing into small teams halves the work repeatedly! That is why FFT prefers N = 512, 1024, 2048, 4096 (powers of 2).'"
   },
-
-  // ===========================================================================
-  // MODULE 2.6: DISCRETE FOURIER TRANSFORM — DFT (1.5 HOURS)
-  // ===========================================================================
   {
     id: 52,
-    title: "2.6 Discrete Fourier Transform (DFT)",
-    subtitle: "Step 6: Adapting Fourier's continuous integral so finite computers can calculate spectra",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "section-divider",
-    takeaway: "Computers cannot integrate from -∞ to +∞. The DFT replaces infinite integrals with finite N-point sums over discrete frequency bins.",
-    speakerNotes: "Introduce Section 2.6 (1.5 Hours). Emphasize why we need DFT after CTFT: computers have finite RAM and finite time."
+    title: "Inside the Radix-2 Butterfly Diagram",
+    subtitle: "One multiply feeds two opposite frequency buckets (+ and −)",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "figure",
+    figureKey: "u2_fig7",
+    figureCaption: "Cooley-Tukey Radix-2 butterfly splitting Even & Odd paths to cut duplicate multiplications.",
+    equation: "X[k] = E[k] + W_N^k\\,O[k], \\qquad X[k + N/2] = E[k] - W_N^k\\,O[k]",
+    bullets: [
+      "**Two for the Price of One**: Compute $W_N^k O[k]$ just once—**add** it to $E[k]$ for the top bin, **subtract** it from $E[k]$ for the bottom bin!"
+    ],
+    takeaway: "Notice the crossed X-wires shaped like butterfly wings—one calculation serves two outputs.",
+    speakerNotes:
+      "SAY IN CLASS: 'Point at one X-shaped butterfly in the figure: E[k] comes in the top wire, O[k] comes in the bottom wire. You multiply O[k] once, then one branch adds (+) and the other subtracts (-). That tiny trick saves half the work at EVERY stage!'"
   },
   {
     id: 53,
-    title: "The Computer's Dilemma & The Twiddle Clock-Hand $W_N$",
-    subtitle: "Turning continuous integrals into simple matrix rotations",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "concept",
-    bullets: [
-      "**Why CTFT Crashes on a Computer**: CTFT demands an unbroken continuous function $x(t)$ over $t \\in (-\\infty, +\\infty)$ and produces infinitely many frequency points $\\omega$. A microcontroller only has $N$ discrete samples stored in RAM!",
-      "**The DFT Solution**: Sample time at $N$ points $x[0], x[1], \\dots, x[N-1]$ and test only $N$ evenly spaced harmonic frequencies $k = 0, 1, \\dots, N-1$.",
-      "**Meet the Twiddle Factor $W_N$**: Define one fundamental clock-step angle $W_N = e^{-j\\frac{2\\pi}{N}}$ ($1/N$-th of a full circle clockwise). Raising it to power $k \\cdot n$ simply steps the clock hand $k$ notches per sample!"
-    ],
-    equation: "W_N = e^{-j\\frac{2\\pi}{N}} = \\cos\\!\\left(\\frac{2\\pi}{N}\\right) - j\\sin\\!\\left(\\frac{2\\pi}{N}\\right)",
-    takeaway: "Never fear $e^{-j\\frac{2\\pi}{N}kn}$: it is just a unit-length clock hand $W_N$ stepping clockwise around a circle!",
-    speakerNotes: "Draw a 4-hour clock for N=4: step 0 = 12 o'clock (+1), step 1 = 3 o'clock (-j), step 2 = 6 o'clock (-1), step 3 = 9 o'clock (+j). Students love this visual!"
+    title: "Worked Example: How Much Faster Is FFT? ($N^2$ vs. $N\\log_2 N$)",
+    subtitle: "Comparing speedups for N = 1024 and N = 65,536 samples",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "worked-example",
+    workedExample: {
+      problem: "Compare direct DFT operations ($N^2$) against FFT operations ($N\\log_2 N$) and find the approximate speedup for (a) $N = 1024$ and (b) $N = 65{,}536$.",
+      given: {
+        "N = 1024 = 2¹⁰": "so log₂(1024) = 10",
+        "N = 65,536 = 2¹⁶": "so log₂(65,536) = 16",
+        "Speedup Formula": "N² ÷ (N log₂ N)  =  N ÷ log₂ N"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Case A: N = 1024 Samples",
+          explanation: "Divide $1024$ by $\\log_2(1024) = 10$:",
+          math: "N^2 = 1{,}048{,}576 \\text{ vs. } N\\log_2 N = 10{,}240 \\implies \\text{Speedup} = \\frac{1024}{10} = 102.4\\times \\;(\\approx \\mathbf{100\\times\\text{ faster}})"
+        },
+        {
+          stepNumber: 2,
+          title: "Case B: N = 65,536 Samples",
+          explanation: "Divide $65{,}536$ by $\\log_2(65{,}536) = 16$:",
+          math: "N^2 \\approx 4.29\\times 10^9 \\text{ vs. } N\\log_2 N \\approx 1.05\\times 10^6 \\implies \\text{Speedup} = \\frac{65536}{16} = 4096\\times \\;(\\approx \\mathbf{4000\\times\\text{ faster}})"
+        }
+      ],
+      finalAnswer: "N = 1024 → ~100× faster (102.4×)  |  N = 65,536 → ~4000× faster (4096×)",
+      practicalInsight: "Counting only butterfly multiplies ((N/2)log₂ N) makes FFT 2× faster still—turning a 1-hour calculation into under 0.5 seconds!"
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Look at that ratio N / log2(N)! At 1024 points it is already ~100 times faster. At 65,536 points it is ~4,000 times faster! Imagine waiting 1 hour vs waiting 0.9 seconds—that is why the FFT runs inside every smartphone and vibration analyzer.'"
   },
   {
     id: 54,
-    title: "The DFT Equation & Real Physical Frequency Axis",
-    subtitle: "Computing spectral bins X[k] and mapping index k back to real Hertz",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "formula",
-    formulaBlock: {
-      equation: "X[k] = \\sum_{n=0}^{N-1} x[n]\\,W_N^{kn} = \\sum_{n=0}^{N-1} x[n]\\,e^{-j\\frac{2\\pi}{N}kn}, \\qquad f_k = k \\cdot \\Delta f = k \\cdot \\frac{f_s}{N}",
-      label: "N-Point DFT & Rayleigh Frequency Resolution",
-      description: "Each bin index k corresponds to a physical frequency f_k = k·(fs/N). True Rayleigh frequency resolution Δf depends ONLY on total observation time T_record = N/fs!",
-      symbols: [
-        { symbol: "k", name: "Frequency Bin Index", unit: "0, 1, ..., N-1", description: "k = 0 is DC average; k = N/2 is Nyquist frequency fs/2" },
-        { symbol: "\\Delta f", name: "Frequency Bin Spacing", unit: "Hz/bin", description: "Δf = fs / N = 1 / T_record (longer recording = sharper Δf)" },
-        { symbol: "X[k]", name: "Complex Spectral Bin", unit: "amplitude·N", description: "Divide |X[k]| by N (DC) or N/2 (single-sided AC) to read Volts" }
-      ]
-    },
+    title: "Real-World Turbine Case Study & Interactive FFT Workbench",
+    subtitle: "Putting signals, sampling, conditioning, windowing, and FFT all together",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "figure",
+    interactiveLabRef: "dsp_fft",
+    figureKey: "u2_fig_case_study",
+    figureCaption: "12,000 RPM turbine DAQ pipeline: pre-filter → 20 kS/s 16-bit ADC → Hann window → 4096-pt FFT.",
     bullets: [
-      "**Critical Insight**: Want sharper frequency resolution (smaller $\\Delta f$) to separate $50\\text{ Hz}$ from $50.5\\text{ Hz}$? Increasing sampling rate $f_s$ alone does NOT help! You must record for a **longer duration $T_{\\text{record}}$** ($\\Delta f = 1/T_{\\text{record}}$)."
+      "**Try Live Below**: Click *Launch Interactive Demo* to add two sine waves and inspect their FFT peaks in real time.",
+      "**Extra Learning**: [Read: DSP Guide Ch. 12 (FFT)](https://www.dspguide.com) · [Try: Think DSP](https://greenteapress.com/wp/think-dsp/) · [Watch: Brian Douglas](https://www.youtube.com/user/ControlLectures)"
     ],
-    takeaway: "Memorize $\\Delta f = \\frac{f_s}{N} = \\frac{1}{T_{\\text{record}}}$: **recording time** sets true frequency sharpness, while **sampling rate** sets maximum frequency range ($f_s/2$).",
-    speakerNotes: "Drill that distinction: fs/2 = bandwidth ceiling; 1/T_record = sharpness between adjacent peaks."
+    takeaway: "Every step from 2.1 to 2.7 chains into one real machine health monitor.",
+    speakerNotes:
+      "SAY IN CLASS: 'Show students how everything they learned connects into one pipeline: Turbine vibrates -> Butterworth pre-filter stops high-frequency aliasing -> 16-bit ADC captures clean numbers -> Hann window + 4096-pt FFT reveals exact shaft & blade peaks!'"
   },
   {
     id: 55,
-    title: "Figure 2.6A: Twiddle Clock-Hand $W_4^k$ & 4-Point DFT Spectrum",
-    subtitle: "Visualizing unit-circle rotations and seeing how x[n] = {1, 0, 2, 1} maps to 4 spectral bins",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "figure",
-    figureKey: "u2_fig_dft_4pt_intuition",
-    takeaway: "Because real input sequences have conjugate symmetry ($X[N-k] = X[k]^*$), only bins $k = 0$ through $N/2$ hold unique frequency amplitudes.",
-    speakerNotes: "Use the left unit circle diagram as a cheat-sheet right before we do the 4-point DFT calculation by hand on the very next slide."
+    title: "2.7 Check Yourself: Fast Fourier Transform",
+    subtitle: "Check core idea and quick scaling math",
+    sectionTag: "2.7 Fast Fourier Transform (1h)",
+    type: "check-understanding",
+    bullets: [
+      "**Q1.** True or False: 'The FFT trades away a bit of accuracy to run faster than the DFT.'",
+      "**Q2.** Using $N^2$ vs. $N\\log_2 N$, roughly how many times faster is an FFT when $N = 4096$ ($2^{12}$)?",
+      "**Q3.** You have $N = 3000$ samples. How can you make a power-of-2 Radix-2 FFT accept them?"
+    ],
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: False! FFT gives the exact same mathematical DFT result.\nQ2: 4096 / log2(4096) = 4096 / 12 ≈ 341× faster.\nQ3: Multiply by your smooth window first, then append zeros (zero-pad) from 3000 up to 4096!",
+    takeaway: "Discuss first, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // SECTION 2.8: INVERSE FOURIER TRANSFORM (0.5 HOUR)
+  // ===========================================================================
   {
     id: 56,
-    title: "Worked Example 2.6: Computing a 4-Point DFT by Hand",
-    subtitle: "Demystifying the DFT sum with concrete numbers (direct syllabus exam problem)",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "worked-example",
-    workedExample: {
-      problem: "Compute the complete 4-point Discrete Fourier Transform $X[k]$ ($k = 0, 1, 2, 3$) of the discrete sequence $x[n] = \\{1, 0, 2, 1\\}$ using the twiddle factor $W_4 = e^{-j2\\pi/4} = -j$.",
-      given: {
-        "Sequence x[n]": "x[0]=1, x[1]=0, x[2]=2, x[3]=1",
-        "Twiddle Base (N=4)": "W4⁰=1, W4¹=-j, W4²=-1, W4³=+j"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Bin k = 0 (DC Component)",
-          explanation: "All weights $W_4^0 = 1$ simply sum the input sequence:",
-          math: "X[0] = 1(1) + 0(1) + 2(1) + 1(1) = \\mathbf{4}"
-        },
-        {
-          stepNumber: 2,
-          title: "Bin k = 1 (Fundamental Clockwise Step)",
-          explanation: "Use weights $W_4^0=1, W_4^1=-j, W_4^2=-1, W_4^3=+j$:",
-          math: "X[1] = 1(1) + 0(-j) + 2(-1) + 1(+j) = \\mathbf{-1 + j} \\quad (|X[1]| = \\sqrt{2})"
-        },
-        {
-          stepNumber: 3,
-          title: "Bin k = 2 (Nyquist Alternating Bin)",
-          explanation: "Use weights $W_4^{2n} = \\{1, -1, 1, -1\\}$:",
-          math: "X[2] = 1(1) + 0(-1) + 2(1) + 1(-1) = \\mathbf{2}"
-        },
-        {
-          stepNumber: 4,
-          title: "Bin k = 3 (Conjugate Symmetric Bin)",
-          explanation: "Use weights $W_4^{3n} = \\{1, +j, -1, -j\\}$:",
-          math: "X[3] = 1(1) + 0(+j) + 2(-1) + 1(-j) = \\mathbf{-1 - j} = X[1]^*"
-        }
-      ],
-      finalAnswer: "X[k] = {4, -1 + j, 2, -1 - j}",
-      practicalInsight: "Notice that X[0] = 4 is simply the sum of all samples (4× average DC value = 1.0), and X[3] is the exact complex conjugate of X[1]!"
-    },
-    speakerNotes: "Walk through each bin slowly. Remind students that once they memorize {1, -j, -1, +j}, any 4-point DFT takes less than 60 seconds!"
+    title: "2.8 Why This Matters: Rebuilding Clean Signals After Editing Frequencies",
+    subtitle: "Why we ever want to travel backward from frequency back to time",
+    sectionTag: "2.8 Inverse Fourier Transform (0.5h)",
+    type: "why-matters",
+    bullets: [
+      "**Why Go Backward?** Suppose your microphone or strain gauge picks up a piercing 50 Hz electrical buzz alongside real data.",
+      "**Step 1 (Forward FFT)**: Convert the recording into frequency buckets $X[k]$.",
+      "**Step 2 (Erase the Buzz)**: Set the 50 Hz bucket (and its mirror twin $N-k$) to **zero**.",
+      "**Step 3 (Inverse FFT / IDFT)**: Rebuild the cleaned sound or strain trace back in time—buzz completely gone!"
+    ],
+    equation: "\\text{Noisy } x[n] \\xrightarrow{\\text{FFT}} X[k] \\xrightarrow{\\text{Zero Bad Bin}} X_{\\text{clean}}[k] \\xrightarrow{\\text{IDFT / IFFT}} \\text{Clean } x_{\\text{clean}}[n]",
+    takeaway: "IDFT turns the Fourier Transform into a two-way street: analyze in frequency, edit out noise, and rebuild back in time.",
+    speakerNotes:
+      "SAY IN CLASS: 'Students often ask: once I look at my FFT plot, why do I need the Inverse transform? Tell them: imagine editing a photograph's colors and wanting to save the repaired photo, OR erasing a 50 Hz buzz from a strain recording so you can still read peak forces over time. Without IDFT/IFFT, you are stuck in frequency land!'"
   },
   {
     id: 57,
-    title: "Spectral Leakage, Picket-Fence Effect & Zero-Padding",
-    subtitle: "Three real-world DFT quirks—and how windowing solves leakage",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "concept",
-    bullets: [
-      "**1. Spectral Leakage**: If your finite buffer $T_{\\text{record}}$ cuts off a sine wave mid-cycle, wrapping it around creates a sharp cliff discontinuity. That sudden jump splatters energy across neighboring bins (sidelobes up to $-13\\text{ dB}$ high!), burying nearby weak harmonics.",
-      "**2. Picket-Fence Effect (Scalloping Loss)**: A DFT only peeks at fixed discrete bins $f_k = k\\Delta f$ (like looking through gaps in a picket fence). If a true tone sits halfway between two bins, a Rectangular window under-reports its amplitude by up to **$-3.92\\text{ dB}$ ($\approx 36\\%$ error)**!",
-      "**3. Zero-Padding**: Appending zeros to double $N$ shrinks the plot spacing $f_s/N_{\\text{pad}}$ (band-limited **sinc interpolation**), reducing picket-fence error—**BUT it adds ZERO new information and does NOT improve true Rayleigh resolution ($\\Delta f = 1/T_{\\text{real}}$)**!"
-    ],
-    takeaway: "To fight **spectral leakage**, taper the time window edges smoothly to zero using a **Hanning window** ($w[n] = 0.5 - 0.5\\cos(2\\pi n/(N-1))$).",
-    speakerNotes: "Draw a sine wave cut mid-cycle and repeated periodically to show the sharp vertical jump—students immediately see why a cliff creates high-frequency sidelobes."
+    title: "IDFT Formula, Parseval Energy & Worked Verification (x[0] = 1)",
+    subtitle: "Only two tiny changes from forward DFT: change −j to +j, and divide by N",
+    sectionTag: "2.8 Inverse Fourier Transform (0.5h)",
+    type: "worked-example",
+    workedExample: {
+      problem: "Using $x[n] = \\frac{1}{N}\\sum_{k=0}^{N-1} X[k] e^{+j\\frac{2\\pi}{N}kn}$, recover $x[0]$ from our 4-point DFT $X = [10,\\; -2+2j,\\; -2,\\; -2-2j]$ and confirm Parseval energy.",
+      given: {
+        "Saved Spectrum X[k] (N = 4)": "[10,  -2 + 2j,  -2,  -2 - 2j]",
+        "Rule for n = 0": "e^(+j · 0) = 1  for every bucket k (just add & divide by 4!)",
+        "Parseval's Law": "Energy in time  =  (1/N) × Energy in frequency"
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: "Add All Four Buckets and Divide by N = 4",
+          explanation: "Notice $+2j$ and $-2j$ cancel each other to zero:",
+          math: "x[0] = \\frac{1}{4}\\big(10 + (-2+2j) + (-2) + (-2-2j)\\big) = \\frac{4}{4} = \\mathbf{1}"
+        },
+        {
+          stepNumber: 2,
+          title: "Check Parseval Energy Conservation",
+          explanation: "Total squared height in time equals total squared spectrum divided by $N=4$:",
+          math: "1^2+2^2+3^2+4^2 = \\mathbf{30}, \\qquad \\frac{1}{4}(10^2 + 8 + 4 + 8) = \\frac{120}{4} = \\mathbf{30}"
+        }
+      ],
+      finalAnswer: "x[0] = 1 recovered identically; Parseval energy = 30 matches in both worlds!",
+      practicalInsight: "Further practice: [Read: DSP Guide Ch. 8](https://www.dspguide.com) · [Try: Think DSP](https://greenteapress.com/wp/think-dsp/) · [Watch / Read: MIT OCW Lectures 10–11](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/)"
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Look how easy the IDFT check at n=0 is: e^0 is always 1, so you literally just add up all the frequency buckets and divide by N! Notice 10 - 2 - 2 - 2 = 4, divided by 4 equals 1—the exact first number of [1, 2, 3, 4]! And Parseval just says energy is never lost when you switch between time and frequency.'"
   },
   {
     id: 58,
-    title: "Figure 2.6: Spectral Leakage vs. Hanning Window Suppression",
-    subtitle: "How smooth cosine tapering drops sidelobes from -13 dB down to -32 dB",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
-    type: "figure",
-    figureKey: "u2_fig6",
-    takeaway: "Hanning windowing trades a slightly wider central peak for massive sidelobe cleanup ($-13\\text{ dB} \\to -32\\text{ dB}$), letting weak bearing defects stand out clearly.",
-    speakerNotes: "Compare the red messy sidelobes against the clean green Hanning response."
+    title: "Common Mistakes in 2.8: Inverse Fourier Transform",
+    subtitle: "Three simple slips when rebuilding a time signal",
+    sectionTag: "2.8 Inverse Fourier Transform (0.5h)",
+    type: "misconceptions",
+    bullets: [
+      "**Forgetting to Divide by $N$**: Skipping $1/N$ makes the rebuilt wave $N$ times too tall ($x[0]=4$ instead of $1$).",
+      "**Using $-j$ Instead of $+j$**: Forgetting to flip $-j$ to $+j$ flips your rebuilt wave backward in time!",
+      "**Zeroing Bin $k$ Without Mirror Bin $N - k$**: If you delete frequency $X[k]$ without deleting its partner $X[N-k]$, the IFFT returns imaginary numbers instead of clean real volts."
+    ],
+    speakerNotes:
+      "SAY IN CLASS: 'Warn students about Mistake #3: real waveforms ALWAYS come in mirror pairs k and N-k. Whenever you erase a bad frequency peak at k=5 in a 64-point FFT, always erase its mirror twin at 64-5=59 too!'"
   },
   {
     id: 59,
-    title: "Checkpoint 2.5–2.6: Fourier Properties, DFT & Leakage",
-    subtitle: "Testing intuition on resolution, zero-padding, and phase",
-    sectionTag: "2.6 Discrete Fourier Transform (DFT)",
+    title: "2.8 Check Yourself: Inverse Fourier Transform",
+    subtitle: "Quick mental check on scaling and symmetry",
+    sectionTag: "2.8 Inverse Fourier Transform (0.5h)",
     type: "check-understanding",
-    quiz: {
-      question: "Two bearing vibration peaks sit just $0.5\\text{ Hz}$ apart ($100.0\\text{ Hz}$ and $100.5\\text{ Hz}$). Currently you capture $0.5\\text{ s}$ of data ($\\Delta f = 2\\text{ Hz}$) at $f_s = 2000\\text{ Hz}$. How do you separate the two peaks cleanly?",
-      options: [
-        "Append 3,000 zeros (zero-padding) to the 0.5 s recording",
-        "Increase the sampling rate to $f_s = 8000\\text{ Hz}$ for the same $0.5\\text{ s}$",
-        "Record for a longer duration $T_{\\text{record}} \\ge 2.0\\text{ s}$ so $\\Delta f = 1/T \\le 0.5\\text{ Hz}$",
-        "Switch from Hanning window to Rectangular window without changing $T$"
-      ],
-      correctIndex: 2,
-      explanation: "True physical frequency resolution depends strictly on real recording time: $\\Delta f = 1 / T_{\\text{record}}$. Zero-padding only interpolates a smooth curve between coarse bins, and raising $f_s$ only extends the upper frequency limit $f_s/2$."
-    },
-    speakerNotes: "This is the #1 real-world FFT misconception. Make sure everyone sees why Option C is the only physical fix!"
+    bullets: [
+      "**Q1.** What happens to your rebuilt signal if you forget the $1/N$ factor in an $N = 1024$ IDFT?",
+      "**Q2.** You zero bin $k = 10$ inside a $128$-point real spectrum before running IFFT. What other bin must you zero?",
+      "**Q3.** If time-domain energy $\\sum |x[n]|^2 = 50$ for $N=4$, what does $\\sum |X[k]|^2$ equal?"
+    ],
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: Every voltage value comes out 1024× too large!\nQ2: Mirror bin 128 - 10 = 118.\nQ3: By Parseval's Theorem, Σ|X[k]|² = N × 50 = 4 × 50 = 200.",
+    takeaway: "Verify all three, then click Reveal Answers."
   },
 
   // ===========================================================================
-  // MODULE 2.7: FAST FOURIER TRANSFORM — FFT (1.5 HOURS)
+  // SECTION 2.9: PROCESSING AND PRESENTATION OF DATA (0.5 HOUR)
   // ===========================================================================
   {
     id: 60,
-    title: "2.7 Fast Fourier Transform (FFT)",
-    subtitle: "Step 7: The divide-and-conquer trick that makes real-time spectral analyzers possible",
-    sectionTag: "2.7 Fast Fourier Transform (FFT)",
-    type: "section-divider",
-    takeaway: "The FFT is NOT a different transform or an approximation—it computes the EXACT same DFT hundreds of times faster.",
-    speakerNotes: "Introduce Section 2.7 (1.5 Hours). Emphasize right up front: FFT = Exact DFT, zero accuracy sacrificed!"
+    title: "2.9 Why This Matters: Making Plots People Actually Read Correctly",
+    subtitle: "Even right math misleads engineers if axes, scales, or changing speeds are plotted poorly",
+    sectionTag: "2.9 Presentation of Data (0.5h)",
+    type: "why-matters",
+    bullets: [
+      "**Linear Plots Hide Small Faults**: A giant 50 Hz peak squashes an early bearing defect ($100\\times$ smaller) flat against the bottom axis.",
+      "**Changing Speeds Blur One FFT**: A spinning-up motor smears across a regular FFT so you can't tell *when* resonance struck.",
+      "**Single FFTs Look Spiky**: One noisy snapshot jumps up and down randomly; averaging blocks smooths the noise floor.",
+      "**Three Gold Standards**: **dB scale**, **Welch averaged PSD**, and **STFT Spectrograms** solve all three problems!"
+    ],
+    equation: "\\mathrm{Mag}_{\\text{dB}} = 20\\log_{10}\\!\\left(\\frac{|X[k]|}{V_{\\text{ref}}}\\right), \\qquad \\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}",
+    takeaway: "Great engineers don't just compute FFTs—they label Hz axes clearly and pick the right plot for steady vs. changing speeds.",
+    speakerNotes:
+      "SAY IN CLASS: 'Think of presenting DSP data like taking a photo: even with a great camera, bad zoom or blurry shutter hides what matters. Section 2.9 teaches three simple plotting habits every mechanical engineer should use.'"
   },
   {
     id: 61,
-    title: "The $N^2$ Bottleneck & Cooley-Tukey Divide-and-Conquer",
-    subtitle: "Why direct DFT stalls on big arrays—and how twiddle symmetry cuts work exponentially",
-    sectionTag: "2.7 Fast Fourier Transform (FFT)",
-    type: "concept",
+    title: "dB Scale, Welch PSD & STFT Spectrograms",
+    subtitle: "Microscope zoom for weak peaks + 'Sheet Music' for speeding-up machines",
+    sectionTag: "2.9 Presentation of Data (0.5h)",
+    type: "figure",
+    figureKey: "u2_fig8",
+    figureCaption: "STFT Spectrogram reading like musical sheet notes as a motor ramps up in frequency over time.",
     bullets: [
-      "**The $N^2$ Wall**: Direct DFT computes $N$ output bins, each requiring $N$ multiplications = **$N^2$ operations**. For $N = 4096$, that is **$16{,}777{,}216$ complex multiplications** per frame—far too slow for live telemetry!",
-      "**Divide-and-Conquer (DIT)**: Cooley and Tukey split the $N$-point array into **Even indices** ($x[0], x[2], \\dots$) and **Odd indices** ($x[1], x[3], \\dots$), computing two half-size $N/2$ DFTs ($E[k]$ and $O[k]$).",
-      "**The Secret Twiddle Symmetry**: Using $W_N^{k + N/2} = -W_N^k$ (opposite side of the circle!) and periodicity $W_N^{k + N} = W_N^k$, multiplying $W_N^k \\cdot O[k]$ ONCE solves **BOTH** bin $k$ (by adding) and bin $k + N/2$ (by subtracting)!"
+      "**Always Show Hz + dB**: Label x-axis in real **Hz** ($k\\cdot f_s/N$), never raw bin numbers, and use **dB ($20\\log_{10}$)** so weak $-40\\text{ dB}$ faults stand out clearly.",
+      "**Welch PSD (Steady Machines)**: Averages overlapping windowed FFT chunks to calm random jitter.",
+      "**STFT Spectrogram (Speeding-Up Machines)**: Plots Time (x) × Frequency (y) × Color Strength—like sheet music! Wide windows give crisp frequency ($\\Delta f$); short windows give crisp timing ($\\Delta t$)."
     ],
-    takeaway: "Because $W_N^{k + N/2} = -W_N^k$, every multiplication does double duty—splitting $N$ repeatedly in half cuts complexity from $N^2$ down to $\\frac{N}{2}\\log_2 N$!",
-    speakerNotes: "Show students on the unit circle why adding N/2 around the circle flips the sign to -1 (180 degrees opposite)."
+    takeaway: "Use **Welch PSD (dB)** when speed is steady; use an **STFT Spectrogram** when machine speed ramps up or down.",
+    speakerNotes:
+      "SAY IN CLASS: 'Point to the heatmap on screen: tell students this is literally musical sheet music for a motor! Left-to-right is time in seconds, bottom-to-top is pitch/frequency in Hz, and bright red means loud vibration. Notice the line slopes upward as the motor speeds up! Remind them of the simple trade-off: longer window = sharper Hz line, blurrier timing.'"
   },
   {
     id: 62,
-    title: "Radix-2 Butterfly & Complexity Speedup Math",
-    subtitle: "Inside the core building block—and why bit-reversal keeps RAM tidy",
-    sectionTag: "2.7 Fast Fourier Transform (FFT)",
-    type: "formula",
-    formulaBlock: {
-      equation: "\\begin{aligned} X[k] &= E[k] + W_N^k\\,O[k] \\\\ X[k + N/2] &= E[k] - W_N^k\\,O[k] \\end{aligned} \\qquad\\qquad \\text{Speedup} = \\frac{N^2}{\\frac{N}{2}\\log_2 N} = \\frac{2N}{\\log_2 N}",
-      label: "Radix-2 Butterfly Equations & Complexity Speedup",
-      description: "An N-point Radix-2 FFT requires log2(N) stages, with N/2 butterfly pairs per stage. Pre-sorting inputs in bit-reversal order lets outputs emerge sequentially in-place.",
-      symbols: [
-        { symbol: "E[k],\\, O[k]", name: "Even & Odd Sub-DFTs", unit: "complex", description: "Half-length (N/2) transforms computed recursively" },
-        { symbol: "C_{\\text{FFT}}", name: "FFT Multiplications", unit: "ops", description: "(N/2)·log2(N) total complex multiplications" },
-        { symbol: "\\log_2 N", name: "Butterfly Stages", unit: "stages", description: "e.g. 10 stages for N=1024; 12 stages for N=4096" }
-      ]
-    },
+    title: "2.9 Check Yourself: Processing & Presentation of Data",
+    subtitle: "Pick the right plot and check decibel intuition",
+    sectionTag: "2.9 Presentation of Data (0.5h)",
+    type: "check-understanding",
     bullets: [
-      "**Bit-Reversal Ordering ($N=8$ example)**: Splitting even/odd 3 times orders indices `0, 4, 2, 6, 1, 5, 3, 7`—simply flipping the 3 binary bits (`001` $\\leftrightarrow$ `100`) so every butterfly overwrites RAM in-place!",
-      "**Speedup Check ($N = 4096$)**: Direct DFT $= 4096^2 = 16{,}777{,}216$ vs. FFT $= 2048 \\times 12 = 24{,}576$ multiplications $\\implies$ **$682.7\\times$ faster ($99.85\\%$ computation saved)**!"
+      "**Q1.** A gas turbine accelerates from $0$ to $12{,}000\\text{ RPM}$ in $15\\text{ s}$. Would you show one big FFT or an **STFT spectrogram**?",
+      "**Q2.** Shaft vibration is $1.00\\text{ V}$, and a tiny gear tooth crack is $0.01\\text{ V}$ ($100\\times$ smaller). How many $\\text{dB}$ below the shaft peak is the crack?",
+      "**Q3.** If you make your STFT time window $2\\times$ wider to sharpen frequency lines, what happens to your timing sharpness $\\Delta t$?"
     ],
-    takeaway: "At $N = 4096$, the Radix-2 FFT eliminates **$99.85\\%$** of complex multiplications while producing the exact same answer down to machine precision.",
-    speakerNotes: "Note that the SVG Table u2_fig7 shows total butterfly arithmetic ops (N log2 N = 49,152, 341.3x), while pure complex multiplications is (N/2) log2 N = 24,576 (682.7x). Clarify both conventions so students match any textbook!"
+    speakerNotes:
+      "ANSWERS TO SHARE IN CLASS:\nQ1: STFT Spectrogram! Because frequency climbs with RPM over those 15 seconds, a spectrogram tracks exactly when resonance happens.\nQ2: 20 log10(0.01 / 1.00) = -40 dB! (Easy rule: 10× smaller = -20 dB; 100× smaller = -40 dB; 1000× smaller = -60 dB.)\nQ3: Timing sharpness Δt gets 2× wider (less precise in time), due to Δt·Δf ≥ 1/(4π).",
+    takeaway: "Discuss answers, then click Reveal Answers."
   },
+
+  // ===========================================================================
+  // CLOSING REFERENCE: FORMULA SHEET & CURATED RESOURCES
+  // ===========================================================================
   {
     id: 63,
-    title: "Figure 2.7: Radix-2 Butterfly Flow Graph & Speedup Benchmarks",
-    subtitle: "Tracing the 2-point butterfly unit, bit-reversal ordering, and exponential time savings",
-    sectionTag: "2.7 Fast Fourier Transform (FFT)",
-    type: "figure",
-    figureKey: "u2_fig7",
-    takeaway: "Notice how Node A and Node B combine in a single 'X'-shaped butterfly crossing to overwrite their own RAM registers with zero wasted memory.",
-    speakerNotes: "Point to the 'X' crossing lines on the left—that visual crossing is why Cooley and Tukey named it a 'butterfly'."
+    title: "Formula Sheet — Part 1: Capture & Filtering (2.1 – 2.4)",
+    subtitle: "Every symbol defined simply for quick exam and lab revision",
+    sectionTag: "Formula Sheet",
+    type: "review",
+    bullets: [
+      "**Energy & Power (2.1)**: $E = \\int_{-\\infty}^{\\infty}|x(t)|^2 dt, \\quad P = \\lim_{T\\to\\infty}\\frac{1}{T}\\int_{-T/2}^{T/2}|x(t)|^2 dt$",
+      "**Even & Odd Split (2.1)**: $x_e(t) = \\frac{1}{2}[x(t)+x(-t)], \\quad x_o(t) = \\frac{1}{2}[x(t)-x(-t)]$",
+      "**Nyquist & Aliasing (2.2)**: $f_s > 2f_{\\max}\\;(f_N = f_s/2), \\quad f_{\\text{alias}} = |f_0 - m\\cdot f_s|$",
+      "**ADC Step & SNR (2.2)**: $\\Delta V = \\frac{V_{\\text{FSR}}}{2^N}, \\quad \\sigma_q = \\frac{\\Delta V}{\\sqrt{12}}, \\quad \\mathrm{SNR} = 6.02N + 1.76\\text{ dB}$",
+      "**CMRR & Convolution (2.3–2.4)**: $\\mathrm{CMRR}_{\\text{dB}} = 20\\log_{10}(A_d/A_{\\text{cm}}), \\quad y[n] = \\sum_k x[k]h[n-k]$"
+    ],
+    takeaway: "Always write units next to answers: Hz ($f$), seconds ($T$), Volts/mV ($\\Delta V$), and dB ($\\mathrm{SNR}$).",
+    speakerNotes:
+      "SAY IN CLASS: 'Use Part 1 and Part 2 as a 2-page cheat sheet while solving the 8 practice questions at the end of the textbook.'"
   },
   {
     id: 64,
-    title: "Checkpoint 2.7: Cooley-Tukey FFT Mastery",
-    subtitle: "Quick check on FFT accuracy and computational scaling",
-    sectionTag: "2.7 Fast Fourier Transform (FFT)",
-    type: "check-understanding",
-    quiz: {
-      question: "An engineer switches a vibration analyzer from a direct DFT to a 1024-point Radix-2 FFT. Which statement is true?",
-      options: [
-        "The FFT sacrifices ~5% spectral accuracy in exchange for faster execution",
-        "The FFT produces exact mathematically identical bins to DFT while cutting complex multiplications from $1{,}048{,}576$ to $5{,}120$ ($204.8\\times$ speedup)",
-        "The FFT doubles the frequency resolution $\\Delta f$ automatically",
-        "Bit-reversal scrambles the final frequency bin output order"
-      ],
-      correctIndex: 1,
-      explanation: "FFT is an exact factorization of the DFT matrix ($1024^2 = 1{,}048{,}576$ vs $(1024/2)\\log_2(1024) = 512 \\times 10 = 5{,}120$, ratio $= 204.8\\times$). Bit-reversal pre-sorts inputs so outputs emerge in natural frequency order $0, 1, \\dots, N-1$."
-    },
-    speakerNotes: "Verify everyone gets 512 × 10 = 5,120 complex multiplications and 204.8x speedup."
-  },
-
-  // ===========================================================================
-  // MODULE 2.8: INVERSE FOURIER TRANSFORM — IDFT (0.5 HOUR)
-  // ===========================================================================
-  {
-    id: 65,
-    title: "2.8 Inverse DFT & Parseval's Theorem",
-    subtitle: "Step 8: Returning safely from the frequency domain back to real time—with zero energy lost",
-    sectionTag: "2.8 Inverse DFT & Parseval's Theorem",
-    type: "section-divider",
-    takeaway: "The Inverse DFT turns edited frequency spectra back into real-world audio, waveforms, or filtered sensor signals.",
-    speakerNotes: "Introduce Section 2.8 (0.5 Hour). Connect back to our Fruit Smoothie analogy: IDFT puts the unmixed fruit cups back together—minus any rotten ingredients (50 Hz noise) we threw away!"
-  },
-  {
-    id: 66,
-    title: "IDFT Synthesis & Parseval's Energy Conservation Theorem",
-    subtitle: "Why we flip the sign to +j, divide by N, and preserve total energy across domains",
-    sectionTag: "2.8 Inverse DFT & Parseval's Theorem",
-    type: "formula",
-    formulaBlock: {
-      equation: "x[n] = \\frac{1}{N}\\sum_{k=0}^{N-1} X[k]\\,e^{+j\\frac{2\\pi}{N}kn} \\qquad\\text{and}\\qquad \\sum_{n=0}^{N-1} |x[n]|^2 = \\frac{1}{N}\\sum_{k=0}^{N-1} |X[k]|^2",
-      label: "IDFT Synthesis & Parseval's Energy Identity",
-      description: "IDFT spins the twiddle factor backward (+j, conjugate W_N^{-kn}) and divides by 1/N so amplitude scales back cleanly. Parseval guarantees energy in time equals normalized energy in frequency.",
-      symbols: [
-        { symbol: "1/N", name: "Normalization Factor", unit: "scale", description: "Essential scaling step; forgetting it inflates x[n] by N×" },
-        { symbol: "W_N^{-kn}", name: "Conjugate Twiddle", unit: "e^{+j2πkn/N}", description: "Counter-clockwise phasor undoing forward rotation" },
-        { symbol: "E", name: "Conserved Signal Energy", unit: "sum squared", description: "Allows computing RMS & energy directly from FFT bins!" }
-      ]
-    },
-    bullets: [
-      "**Surgical Noise Removal**: Run FFT $\\to$ zero out $50\\text{ Hz}$ power-hum bins ($X[k]=0$) $\\to$ run IDFT $\\to$ clean ECG heart waveform emerges!",
-      "**MP3 & Audio Compression**: Run FFT $\\to$ discard tiny inaudible high-frequency bins $\\to$ transmit 10x smaller file $\\to$ receiver runs IDFT to play back crisp music."
-    ],
-    takeaway: "The only differences between Forward DFT and Inverse DFT are the **opposite exponent sign ($+j$)** and the mandatory **$1/N$ scaling factor**.",
-    speakerNotes: "Highlight the 1/N factor—forgetting 1/N in exams or Python scripts is a classic pitfall listed in syllabus 2.8."
-  },
-  {
-    id: 67,
-    title: "Worked Example 2.8: Reconstructing $x[n]$ via IDFT & Parseval",
-    subtitle: "Proving exact lossless reconstruction from our earlier 4-point DFT spectrum",
-    sectionTag: "2.8 Inverse DFT & Parseval's Theorem",
-    type: "worked-example",
-    workedExample: {
-      problem: "Using the 4-point spectrum $X[k] = \\{4, -1+j, 2, -1-j\\}$ obtained in Example 2.6, (a) reconstruct time sample $x[1]$ and $x[2]$ via IDFT ($W_4^{-1} = +j$), and (b) verify Parseval's energy theorem.",
-      given: {
-        "Spectrum X[k]": "{4, -1+j, 2, -1-j} (N = 4)",
-        "IDFT Twiddle Base": "W4^(-1) = +j, W4^(-2) = -1, W4^(-3) = -j"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Reconstruct Sample x[1]",
-          explanation: "Multiply $X[k]$ by $\\{1, +j, -1, -j\\}$ and divide by $N=4$:",
-          math: "x[1] = \\frac{1}{4}\\bigl[4(1) + (-1+j)(j) + 2(-1) + (-1-j)(-j)\\bigr] = \\frac{1}{4}[4 - j - 1 - 2 + j - 1] = \\mathbf{0}"
-        },
-        {
-          stepNumber: 2,
-          title: "Reconstruct Sample x[2]",
-          explanation: "Multiply $X[k]$ by $\\{1, -1, 1, -1\\}$ and divide by $N=4$:",
-          math: "x[2] = \\frac{1}{4}\\bigl[4(1) + (-1+j)(-1) + 2(1) + (-1-j)(-1)\\bigr] = \\frac{1}{4}[4 + 1 - j + 2 + 1 + j] = \\frac{8}{4} = \\mathbf{2}"
-        },
-        {
-          stepNumber: 3,
-          title: "Verify Parseval's Energy Conservation",
-          explanation: "Compute time-domain energy of $x[n]=\\{1,0,2,1\\}$ vs. $\\frac{1}{N}\\sum |X[k]|^2$:",
-          math: "\\sum |x[n]|^2 = 1^2+0^2+2^2+1^2 = \\mathbf{6} \\quad\\overset{?}{=}\\quad \\frac{4^2 + (\\sqrt{2})^2 + 2^2 + (\\sqrt{2})^2}{4} = \\frac{16+2+4+2}{4} = \\mathbf{6}\\;\\checkmark"
-        }
-      ],
-      finalAnswer: "x[1] = 0, x[2] = 2 (Exact recovery of {1, 0, 2, 1}); Energy = 6 in both domains!",
-      practicalInsight: "Parseval lets vibration engineers compute total RMS vibration velocity directly from a range of FFT bins without converting back to the time domain."
-    },
-    speakerNotes: "Doing the round-trip back to x[n] = {1, 0, 2, 1} removes any mystery—students see with their own eyes that DFT + IDFT is 100% exact."
-  },
-
-  // ===========================================================================
-  // MODULE 2.9: PROCESSING AND PRESENTATION OF DATA (0.5 HOUR)
-  // ===========================================================================
-  {
-    id: 68,
-    title: "2.9 Processing & Presentation of Data",
-    subtitle: "Step 9: Turning raw complex FFT numbers into calibrated engineering plots, PSDs & spectrograms",
-    sectionTag: "2.9 Processing & Presentation of Data",
-    type: "section-divider",
-    takeaway: "Raw FFT arrays mean nothing to an operator until calibrated in physical Hz, scaled in Decibels or PSD, or mapped across time in an STFT spectrogram.",
-    speakerNotes: "Introduce the final syllabus section 2.9 (0.5 Hour). Stress engineering communication: plotting raw bin index k=0..1023 without converting to Hz or dB fails lab standards."
-  },
-  {
-    id: 69,
-    title: "Decibel (dB) Scaling & Welch's Averaged PSD",
-    subtitle: "Revealing tiny fault spikes next to giant tones—and smoothing noisy spectra",
-    sectionTag: "2.9 Processing & Presentation of Data",
-    type: "formula",
-    formulaBlock: {
-      equation: "\\text{Mag}_{\\text{dB}}[k] = 20 \\log_{10}\\!\\left(\\frac{|X[k]|}{V_{\\text{ref}}}\\right) \\qquad\\text{and}\\qquad \\widehat{P}_{\\text{Welch}}(f) = \\frac{1}{K}\\sum_{m=1}^{K} \\frac{|\\mathrm{FFT}(w \\cdot x_m)|^2}{f_s \\sum w^2}",
-      label: "Logarithmic dB Magnitude & Welch Power Spectral Density",
-      description: "Decibels compress 10,000:1 amplitude ratios onto one readable plot. Welch's method splits long records into K overlapping windowed segments and averages them to crush random noise variance.",
-      symbols: [
-        { symbol: "20\\log_{10}", name: "Amplitude Decibels", unit: "dB", description: "Every -20 dB is 10× smaller voltage; -60 dB is 1,000× smaller" },
-        { symbol: "\\widehat{P}_{\\text{Welch}}", name: "Welch Averaged PSD", unit: "V²/Hz", description: "Power normalized per Hz; variance drops by ~1/K vs single Periodogram" },
-        { symbol: "K", name: "Overlapping Segments", unit: "blocks", description: "Typically 50% overlap with Hanning windows" }
-      ]
-    },
-    bullets: [
-      "**Periodogram vs. Welch's PSD**: A raw single-shot **Periodogram** ($|X[k]|^2/N$) is noisy and spiky—taking more samples never reduces its variance! **Welch's Method** averages $K$ overlapping windowed blocks so steady noise flattens out and real weak bearing tones pop cleanly above the floor."
-    ],
-    takeaway: "Always label physical units (**Hz**, **dB** or **V²/Hz**), state the **window type**, and use **Welch averaging** for noisy industrial signals.",
-    speakerNotes: "Contrast the jagged single Periodogram with smooth Welch PSD—great exam contrast question from 2.9!"
-  },
-  {
-    id: 70,
-    title: "STFT Spectrograms & The Heisenberg-Gabor Limit",
-    subtitle: "Tracking frequencies that change over time—and the unavoidable time-frequency trade-off",
-    sectionTag: "2.9 Processing & Presentation of Data",
-    type: "concept",
-    bullets: [
-      "**When a Single FFT Fails**: Suppose a turbine ramps up from $100\\text{ Hz}$ to $3000\\text{ Hz}$ over 10 seconds (non-stationary chirp). Running ONE global FFT smears every frequency together and erases **WHEN** each frequency occurred!",
-      "**Short-Time Fourier Transform (STFT)**: Slide a short window $w(t - \\tau)$ step-by-step across time, computing an FFT inside each slice. Stacking those slices forms a **2D Spectrogram**: Time on X, Frequency on Y, Intensity as Color.",
-      "**The Heisenberg-Gabor Uncertainty Limit**: You cannot have infinite sharpness in BOTH time and frequency simultaneously:"
-    ],
-    equation: "\\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}",
-    takeaway: "**Narrow Window** = razor-sharp timing ($\\Delta t$ small), blurry frequency bins. **Wide Window** = crisp frequency peaks ($\\Delta f$ small), smeared timing.",
-    speakerNotes: "Relate Δt·Δf ≥ 1/(4π) to a camera shutter: fast shutter freezes motion (sharp time) but lets in blurry low-light detail; slow shutter captures crisp detail but blurs motion."
-  },
-  {
-    id: 71,
-    title: "Figure 2.8: STFT Spectrogram & Heisenberg-Gabor Limit",
-    subtitle: "Watching a motor run-up chirp evolve across time and frequency simultaneously",
-    sectionTag: "2.9 Processing & Presentation of Data",
-    type: "figure",
-    figureKey: "u2_fig8",
-    takeaway: "A spectrogram instantly separates steady tones (horizontal yellow line at 1 kHz) from accelerating machine run-up chirps (diagonal heat ramp).",
-    speakerNotes: "Point out the two distinct signatures in the dark spectrogram box: stationary tone vs non-stationary run-up chirp."
-  },
-  {
-    id: 72,
-    title: "Checkpoint 2.8–2.9: IDFT, Welch PSD & Spectrograms",
-    subtitle: "Verifying energy conservation, noise averaging, and time-frequency resolution",
-    sectionTag: "2.9 Processing & Presentation of Data",
-    type: "check-understanding",
-    quiz: {
-      question: "Why does an engineer use Welch's averaged PSD instead of a single full-length Periodogram when analyzing random vibration noise, and what happens in an STFT if the window is made too short?",
-      options: [
-        "Welch doubles frequency resolution Δf; a short STFT window sharpens Δf",
-        "Welch averages overlapping blocks to cut random spectral variance; a short STFT window gives crisp time localization Δt but blurs frequency Δf",
-        "Welch eliminates aliasing after sampling; a short window drops 1/N scaling",
-        "Periodogram has zero variance; Welch converts time signals to analog"
-      ],
-      correctIndex: 1,
-      explanation: "Welch's method divides the signal into overlapping windowed blocks and averages their periodograms, drastically lowering noise variance. By the Heisenberg-Gabor limit $\\Delta t \\cdot \\Delta f \\ge 1/(4\\pi)$, shortening a window improves $\\Delta t$ at the direct expense of coarser $\\Delta f$."
-    },
-    speakerNotes: "Great check tying together Welch variance reduction and the Heisenberg-Gabor trade-off."
-  },
-
-  // ===========================================================================
-  // MODULE 2.10: COMPLETE END-TO-END SOLVED CASE STUDIES
-  // ===========================================================================
-  {
-    id: 73,
-    title: "2.10 End-to-End Case Study",
-    subtitle: "Bringing all 9 sections together on a real Workshop Electric Motor Health Monitor",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "section-divider",
-    takeaway: "Follow 2 real physical quantities (75°C heat + 50 Hz vibration) step-by-step from raw sensor voltage to conditioning, 12-bit ADC, RAM arrays, and FFT alarm display.",
-    speakerNotes: "Walk students proudly into the full capstone example: every concept from Sections 2.1–2.9 will now click into place inside one concrete machine!"
-  },
-  {
-    id: 74,
-    title: "Step 1: The Workshop Motor & Two Physical Measurands",
-    subtitle: "Defining what we want to monitor—and the hidden factory interference",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**Target Machine**: A $5\\text{ HP}$ 3-phase industrial induction motor spinning at $3{,}000\\text{ RPM}$ ($50.0\\text{ Hz}$).",
-      "**Measurand 1 — Casing Temperature**: Running steadily at **$T = 75.0^\\circ\\text{C}$** (Quasi-static DC Power signal; danger limit $80^\\circ\\text{C}$).",
-      "**Measurand 2 — Shaft Vibration**: $1.50\\text{ m/s}^2$ peak oscillation at **$f_0 = 50.0\\text{ Hz}$** (Periodic AC waveform).",
-      "**The Industrial Enemy**: A nearby arc welder injects **$10\\text{ kHz}$ high-frequency EMI noise** into the accelerometer cable—threatening catastrophic aliasing!"
-    ],
-    takeaway: "We must monitor both a slow DC signal ($75^\\circ\\text{C}$) and a clean $50\\text{ Hz}$ vibration wave while blocking $10\\text{ kHz}$ EMI.",
-    speakerNotes: "Make sure students note the two contrasting signal types from Section 2.1: quasi-static DC vs 50 Hz periodic AC."
-  },
-  {
-    id: 75,
-    title: "Step 2: Analog Sensors Convert Physics into Voltage",
-    subtitle: "LM35 temperature IC + Piezoelectric accelerometer transduction math",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**Channel 1 — LM35 Temperature Sensor** (Sensitivity $S_T = 10.0\\text{ mV}/^\\circ\\text{C}$):",
-      "$$V_{\\text{temp}} = 75.0^\\circ\\text{C} \\times 10.0\\text{ mV}/^\\circ\\text{C} = \\mathbf{0.750\\text{ V DC}}$$",
-      "**Channel 2 — Piezoelectric Accelerometer** (Sensitivity $S_a = 100\\text{ mV}/(\\text{m/s}^2)$):",
-      "$$v_{\\text{vib}}(t) = 0.150\\sin(100\\pi t)\\text{ V} + v_{\\text{noise}}(10\\text{ kHz})$$",
-      "**Two Hardware Problems Revealed**: (1) Negative voltage swings ($-0.150\\text{ V}$) will clip inside a unipolar $0\\text{–}5\\text{ V}$ ADC; (2) $10\\text{ kHz}$ noise will alias down if sampled at $1\\text{ kS/s}$!"
-    ],
-    takeaway: "Raw sensor voltages cannot go straight into a $0\\text{–}5\\text{ V}$ ADC: bipolar swings clip at $0\\text{ V}$ and $10\\text{ kHz}$ noise causes aliasing.",
-    speakerNotes: "Show how Section 2.2 and 2.3 immediately explain WHY Step 3 (Conditioning) is mandatory."
-  },
-  {
-    id: 76,
-    title: "Step 2 Graph: Raw Analog Sensor Waveforms",
-    subtitle: "Clean 0.750 V DC temperature signal vs. 50 Hz vibration buried in 10 kHz welder noise",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_case_step2_graph",
-    takeaway: "Channel 1 is flat DC ($0.750\\text{ V}$); Channel 2 shows the smooth $50\\text{ Hz}$ dashed wave fuzzily covered by $10\\text{ kHz}$ EMI spikes.",
-    speakerNotes: "Point out the jittery blue noise trace riding on top of the clean dashed 50 Hz sine wave."
-  },
-  {
-    id: 77,
-    title: "Step 3: Signal Conditioning (AA-LPF + +2.5 V Level Shift)",
-    subtitle: "Applying Section 2.3 hardware shields before digitization",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**1. Anti-Aliasing Low-Pass Filter**: Use a 4th-order **Butterworth LPF** ($f_c = 200\\text{ Hz}$, flat passband at $50\\text{ Hz}$, $-80\\text{ dB/decade}$ rolloff). At $10\\text{ kHz}$ ($50\\times f_c$), noise is crushed by **$40 \\log_{10}(50^2) \\approx 136\\text{ dB}$** ideally ($>72\\text{ dB}$ in practice)!",
-      "**2. Op-Amp DC Level Shifter**: Add a clean $+2.500\\text{ V}$ bias so bipolar $\\pm 0.150\\text{ V}$ swings safely at mid-rail:",
-      "$$v_{\\text{ADC}}(t) = 2.500 + 0.150\\sin(100\\pi t)\\text{ V} \\in [2.350\\text{ V},\\; 2.650\\text{ V}]$$",
-      "**Result**: Zero negative clipping, zero $10\\text{ kHz}$ aliasing, and a pristine $50\\text{ Hz}$ wave ready for the ADC!"
-    ],
-    takeaway: "Hardware Butterworth filtering erases $10\\text{ kHz}$ EMI before sampling, while a $+2.500\\text{ V}$ DC shift centers the AC wave inside $[0, 5\\text{ V}]$.",
-    speakerNotes: "Connect this directly to Section 2.3: Butterworth was chosen specifically because we care about flat 50 Hz FFT amplitude accuracy."
-  },
-  {
-    id: 78,
-    title: "Step 3 Graph: Butterworth Attenuation & Level-Shifted Output",
-    subtitle: "Hardware Bode rolloff above 200 Hz (left) and clean centered 2.50 V sine wave (right)",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_case_step3_graph",
-    takeaway: "Notice how the ragged 10 kHz fuzz from Step 2 has vanished completely, leaving a pure purple sinusoid centered at 2.500 V.",
-    speakerNotes: "Point out the >72 dB rejection badge at 10 kHz on the left and safe [2.35 V, 2.65 V] swing on the right."
-  },
-  {
-    id: 79,
-    title: "Step 4: 12-Bit ADC Sampling & Integer Quantization",
-    subtitle: "Converting continuous Volts into exact 12-bit integer codes inside [0, 4095]",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**Sampling Clock ($10\\times$ Margin)**: Pick $f_s = 1000\\text{ S/s}$ ($T_s = 1.0\\text{ ms}$). Nyquist limit $f_N = 500\\text{ Hz} \\gg 50\\text{ Hz}$, giving 20 clean points per motor cycle.",
-      "**12-Bit LSB Resolution ($0\\text{–}5.0\\text{ V}$ Span)**:",
-      "$$\\Delta V = \\frac{5.000\\text{ V}}{2^{12}} = \\frac{5.000}{4096} = \\mathbf{1.2207\\text{ mV/code}}$$",
-      "**Exact Integer Codes Written to RAM**:",
-      "• Temperature ($0.750\\text{ V}$): $D_{\\text{temp}} = \\mathrm{round}(0.750 / 0.0012207) = \\mathbf{614}$ (`0010 0110 0110`)",
-      "• Vibration Bias ($2.500\\text{ V}$): $D_0 = \\mathbf{2048}$ | Peak ($2.650\\text{ V}$): $D_{\\max} = \\mathbf{2171}$ | Min ($2.350\\text{ V}$): $D_{\\min} = \\mathbf{1925}$"
-    ],
-    takeaway: "Every voltage sample becomes an integer code ($614$ for temperature; $1925\\text{–}2171$ for vibration) spaced by $1.221\\text{ mV}$.",
-    speakerNotes: "Verify on the board that 2171 - 2048 = +123 codes, and 123 * 1.2207 mV = 150.1 mV -> 1.50 m/s²!"
-  },
-  {
-    id: 80,
-    title: "Step 4 Graph: 12-Bit Sampling Grid & Quantization Staircase",
-    subtitle: "20 discrete samples per 50 Hz cycle (left) and integer code assignments (right)",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_case_step4_graph",
-    takeaway: "Time is sliced every 1.0 ms (left) and voltage is snapped to integer steps of 1.221 mV (right).",
-    speakerNotes: "Show students the red temperature code badge (614) alongside the amber vibration code peaks (1925 to 2171)."
-  },
-  {
-    id: 81,
-    title: "Step 5: Computer RAM DMA Buffer & On-Disk CSV Logging",
-    subtitle: "Storing integer streams with zero CPU drag and scaling back to engineering units",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**DMA Circular Ring Buffer in RAM**: ADC hardware drops each 12-bit code straight into 16-bit memory arrays without interrupting the CPU: `uint16_t temp_buf[1000];` and `uint16_t vib_buf[1000];`.",
-      "**Software Calibration to Physical Units**:",
-      "$$T = \\frac{614 \\times 1.2207\\text{ mV}}{10.0\\text{ mV}/^\\circ\\text{C}} = \\mathbf{74.95^\\circ\\text{C}}, \\qquad a_{\\text{vib}} = \\frac{(D - 2048) \\times 1.2207\\text{ mV}}{100\\text{ mV}/(\\text{m/s}^2)}$$",
-      "**Time-Stamped CSV Disk Logging**: Flushing 2 channels $\\times 1000\\text{ S/s} \\times 2\\text{ bytes} = 4.0\\text{ KB/s}$ ($345.6\\text{ MB/day}$) logs structured rows like `14:00:00.005, 614, 74.95, 2171, +1.500`."
-    ],
-    takeaway: "DMA circular buffers guarantee zero dropped samples while software converts raw integers back into calibrated $^{\\circ}\\text{C}$ and $\\text{m/s}^2$ logs.",
-    speakerNotes: "Point out the tiny 0.05 °C difference between 75.00 °C and 74.95 °C—that is real 12-bit quantization rounding error in action!"
-  },
-  {
-    id: 82,
-    title: "Step 5 Graph: RAM DMA Ring Buffer & Timestamped CSV Log",
-    subtitle: "Embedded circular pointer architecture (left) and structured disk archive (right)",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_case_step5_graph",
-    takeaway: "Notice how DSP software reads 1024 points smoothly behind the ADC DMA write pointer, storing timestamped physical readings to disk.",
-    speakerNotes: "Point out row [PK] (+1.500 at code 2171) and row [MN] (-1.500 at code 1925) in the dark terminal log."
-  },
-  {
-    id: 83,
-    title: "Step 6: Real-Time 1024-Point FFT & Automated Fault Alarms",
-    subtitle: "Turning RAM arrays into operator clarity and predictive maintenance alerts",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "concept",
-    bullets: [
-      "**Live Time Oscilloscope**: Shows the clean reconstructed $50\\text{ Hz}$ waveform ($\\pm 1.50\\text{ m/s}^2$) and digital temperature gauge ($74.95^\\circ\\text{C}$).",
-      "**Real-Time 1024-Point FFT**: Apply a Hanning window to $N = 1024$ samples ($T = 1.024\\text{ s}$) and run a Radix-2 FFT:",
-      "$$\\Delta f = \\frac{f_s}{N} = \\frac{1000\\text{ Hz}}{1024} = \\mathbf{0.9766\\text{ Hz/bin}} \\implies \\text{Bin } k=51 \\text{ sits at } 49.8\\text{ Hz} \\approx 50.0\\text{ Hz}$$",
-      "**Predictive Fault Alarms**: A healthy motor shows only one clean spike at $50\\text{ Hz}$ ($1.50\\text{ m/s}^2 < 2.0\\text{ m/s}^2$ ISO limit). Early bearing wear immediately pops new harmonic peaks ($2\\times, 3\\times$, cage tones) long before failure!"
-    ],
-    takeaway: "FFT turns raw numbers into predictive diagnostics: a $50\\text{ Hz}$ peak at bin $k = 51$ confirms healthy operation, while new side spikes trigger maintenance early.",
-    speakerNotes: "Tie the whole story together: from 75°C and 50 Hz vibration on a real motor all the way to bin k=51 on the monitor!"
-  },
-  {
-    id: 84,
-    title: "Step 6 Graph: Live Dashboard & 1024-Point FFT Diagnostics",
-    subtitle: "Temperature gauge, reconstructed 50 Hz oscilloscope, and calibrated FFT alarm display",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_case_step6_graph",
-    takeaway: "Clean 50 Hz peak at bin 51 sits well below the 2.00 m/s² red ISO alarm threshold, confirming healthy motor operation.",
-    speakerNotes: "Walk through top gauge -> top oscilloscope -> bottom FFT spectrum."
-  },
-  {
-    id: 85,
-    title: "Industrial Scaling: 12,000 RPM Gas Turbine 16-Bit DAQ Pipeline",
-    subtitle: "Applying the exact same 6-step architecture at 20 kS/s with 4,096-pt FFT and 16-bit resolution",
-    sectionTag: "2.10 End-to-End Case Study",
-    type: "figure",
-    figureKey: "u2_fig_case_study",
-    takeaway: "Scaling up to aerospace turbines simply scales the numbers using the exact same rules: 6th-order 5 kHz Butterworth AA-LPF, 20 kS/s S/H ($t_a < 1.59\\text{ ns}$), 16-bit ADC ($\\Delta V = 305.2\\,\\mu\\text{V}$), and 4,096-pt FFT ($\\Delta f = 4.88\\text{ Hz}$, $341\\times$ speedup).",
-    speakerNotes: "Show students that once they understand the simple 50 Hz workshop motor, industrial 12,000 RPM gas turbines use the exact same 6 steps at higher fs and bit depth!"
-  },
-
-  // ===========================================================================
-  // MODULE 2.11: EXAM MASTERY, WORKED PROBLEM & FORMULA REFERENCE
-  // ===========================================================================
-  {
-    id: 86,
-    title: "Comprehensive Exam Design Problem (All Formulas Combined)",
-    subtitle: "Solving a complete 5-part Pokhara University DAQ specification problem",
-    sectionTag: "2.11 Exam Review & Mastery",
-    type: "worked-example",
-    workedExample: {
-      problem: "An industrial DAQ monitors a machine signal bandlimited to $f_{\\max} = 400\\text{ Hz}$ using $f_s = 1024\\text{ Hz}$, a $12\\text{-bit}$ ADC spanning $0\\text{–}5.0\\text{ V}$, and an $N = 1024\\text{-point}$ FFT buffer. Find: (a) Nyquist frequency & aliasing check, (b) LSB step $\\Delta V$ and RMS quantization noise, (c) FFT bin spacing $\\Delta f$, and (d) FFT multiplication speedup.",
-      given: {
-        "Max Bandwidth (f_max)": "400 Hz",
-        "Sampling Clock (f_s)": "1024 S/s",
-        "ADC Bit Depth & Span": "12 bits, V_FSR = 5.000 V",
-        "FFT Buffer Size (N)": "1024 samples"
-      },
-      steps: [
-        {
-          stepNumber: 1,
-          title: "Nyquist Limit & Aliasing Verification",
-          explanation: "Half the sampling rate must exceed $f_{\\max}$:",
-          math: "f_N = \\frac{f_s}{2} = \\frac{1024}{2} = \\mathbf{512\\text{ Hz}} > 400\\text{ Hz} \\quad (\\text{PASS: Safe Guard Band})"
-        },
-        {
-          stepNumber: 2,
-          title: "Voltage Resolution (LSB) & RMS Quantization Noise",
-          explanation: "Divide full-scale span by $2^{12} = 4096$, then divide by $\\sqrt{12}$:",
-          math: "\\Delta V = \\frac{5.000\\text{ V}}{4096} = \\mathbf{1.2207\\text{ mV}}, \\qquad \\sigma_q = \\frac{1.2207\\text{ mV}}{\\sqrt{12}} = \\mathbf{352.4\\,\\mu\\text{V}}"
-        },
-        {
-          stepNumber: 3,
-          title: "FFT Frequency Bin Resolution",
-          explanation: "Divide sampling frequency by buffer size $N$ (equivalently $1/T_{\\text{record}}$):",
-          math: "\\Delta f = \\frac{f_s}{N} = \\frac{1024\\text{ Hz}}{1024} = \\mathbf{1.000\\text{ Hz/bin}}"
-        },
-        {
-          stepNumber: 4,
-          title: "Radix-2 FFT Speedup Factor",
-          explanation: "Compare $N^2$ direct DFT multiplications against $\\frac{N}{2}\\log_2 N$:",
-          math: "\\text{Speedup} = \\frac{1024^2}{(1024/2) \\times 10} = \\frac{1{,}048{,}576}{5{,}120} = \\mathbf{204.8\\times\\text{ faster}}"
-        }
-      ],
-      finalAnswer: "f_N = 512 Hz (Valid), ΔV = 1.221 mV, σq = 352.4 μV, Δf = 1.000 Hz, Speedup = 204.8×",
-      practicalInsight: "Notice how choosing powers of 2 (fs = 1024 Hz, N = 1024) yields an exact integer 1.000 Hz/bin spacing!"
-    },
-    speakerNotes: "Walk through each step—this mirrors standard Pokhara University 8-to-10-mark numerical exam questions."
-  },
-  {
-    id: 87,
-    title: "Top 6 Classic DSP & DAQ Misconceptions",
-    subtitle: "Avoiding the most common exam traps and real-world engineering failures",
-    sectionTag: "2.11 Exam Review & Mastery",
-    type: "misconceptions",
-    bullets: [
-      "Software Can Remove Aliasing: False! Once an ADC samples a signal faster than fs/2, folded ghosts become mathematically indistinguishable from real low frequencies. Hardware anti-aliasing LPF MUST come BEFORE the ADC.",
-      "Discrete-Time Signals Are Always Digital: False! Discrete-time refers only to the time axis (sampled every Ts). A Sample-and-Hold capacitor holds discrete-time analog voltages until ADC quantization rounds them into binary bits.",
-      "Zero-Padding Improves True Frequency Resolution: False! Zero-padding interpolates smooth points between coarse bins (like smoothing a jagged graph), but true Rayleigh resolution Δf = 1 / T_real depends strictly on actual recording duration.",
-      "Sampling Faster Gives Sharper FFT Peaks: False! Raising fs while keeping N fixed WIDENS bin spacing (Δf = fs / N). You need longer recording time T_record (larger N/fs) to separate closely spaced tones.",
-      "The FFT Is an Approximate Shortcut for DFT: False! Cooley-Tukey Radix-2 FFT computes the exact mathematical DFT down to floating-point rounding precision—just using divide-and-conquer symmetry.",
-      "Phase Information Is Optional in Fourier Analysis: False! Magnitude |X(ω)| gives frequency strength, while Phase ∠X(ω) encodes waveform timing. Scrambling phase destroys pulse shapes and intelligibility."
-    ],
-    speakerNotes: "Review all 6 pitfalls carefully—they directly summarize the misconception list across Syllabus Sections 2.1–2.9."
-  },
-  {
-    id: 88,
-    title: "Master Formula Reference Sheet (Sections 2.1–2.9)",
-    subtitle: "Complete mathematical summary for Unit II: Digital Signal Processing & DAQ",
-    sectionTag: "2.11 Exam Review & Mastery",
+    title: "Formula Sheet — Part 2: Fourier & Plotting (2.5 – 2.9)",
+    subtitle: "Continuous, discrete, fast, inverse, and data presentation equations",
+    sectionTag: "Formula Sheet",
     type: "review",
     bullets: [
-      "**Energy & Power Signals (2.1)**: $E = \\int_{-\\infty}^{\\infty}|x(t)|^2 dt, \\quad P = \\lim_{T\\to\\infty}\\frac{1}{T}\\int_{-T/2}^{T/2}|x(t)|^2 dt$",
-      "**Even & Odd Decomposition (2.1)**: $x_e(t) = \\frac{1}{2}[x(t)+x(-t)], \\quad x_o(t) = \\frac{1}{2}[x(t)-x(-t)]$",
-      "**Nyquist & Aliasing (2.2)**: $f_s \\ge 2f_{\\max}\\;(f_N = f_s/2), \\quad f_{\\text{alias}} = |f_0 - m\\cdot f_s|$",
-      "**Aperture Jitter & Quantization (2.2)**: $\\Delta t_j < \\frac{1}{2\\pi f_{\\max} 2^N}, \\quad \\Delta V = \\frac{V_{\\text{FSR}}}{2^N}, \\quad \\sigma_q = \\frac{\\Delta V}{\\sqrt{12}}, \\quad \\mathrm{SQNR} = 6.02N + 1.76\\text{ dB}$",
-      "**Differential Amplifier CMRR (2.3)**: $\\mathrm{CMRR}_{\\text{dB}} = 20\\log_{10}(A_d / A_{cm})$",
-      "**Discrete Convolution & Correlation (2.4)**: $y[n] = \\sum_{k} x[k]h[n-k], \\quad R_{xy}[\\ell] = \\sum_{n} x[n]y[n+\\ell]$",
-      "**Continuous Fourier Transform (2.5)**: $X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)e^{-j\\omega t}dt \\;\\Longleftrightarrow\\; x(t)*h(t) \\leftrightarrow X(\\omega)H(\\omega)$",
-      "**Discrete Fourier & Resolution (2.6)**: $X[k] = \\sum_{n=0}^{N-1} x[n]W_N^{kn}\\;(W_N=e^{-j2\\pi/N}), \\quad \\Delta f = \\frac{f_s}{N} = \\frac{1}{T_{\\text{record}}}$",
-      "**Radix-2 FFT & Speedup (2.7)**: $X[k] = E[k] + W_N^k O[k], \\quad C_{\\text{FFT}} = \\frac{N}{2}\\log_2 N \\;\\text{vs.}\\; N^2$",
-      "**IDFT & Parseval's Theorem (2.8)**: $x[n] = \\frac{1}{N}\\sum_{k=0}^{N-1} X[k]e^{+j\\frac{2\\pi}{N}kn}, \\quad \\sum |x[n]|^2 = \\frac{1}{N}\\sum |X[k]|^2$",
-      "**Presentation & STFT Limit (2.9)**: $\\mathrm{Mag}_{\\text{dB}} = 20\\log_{10}(|X|/V_{\\text{ref}}), \\quad \\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}$"
+      "**CTFT Pair (2.5)**: $X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)e^{-j\\omega t}dt, \\quad x(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} X(\\omega)e^{j\\omega t}d\\omega$",
+      "**DFT & Spacing (2.6)**: $X[k] = \\sum_{n=0}^{N-1} x[n]e^{-j\\frac{2\\pi}{N}kn}, \\quad \\Delta f = \\frac{f_s}{N} = \\frac{1}{T}$",
+      "**FFT Butterfly & Speed (2.7)**: $X[k] = E[k] \\pm W_N^k O[k], \\quad N^2 \\text{ vs. } N\\log_2 N$",
+      "**IDFT & Parseval (2.8)**: $x[n] = \\frac{1}{N}\\sum_{k=0}^{N-1} X[k]e^{+j\\frac{2\\pi}{N}kn}, \\quad \\sum |x[n]|^2 = \\frac{1}{N}\\sum |X[k]|^2$",
+      "**dB & Gabor Limit (2.9)**: $\\mathrm{Mag}_{\\text{dB}} = 20\\log_{10}(|X[k]|/V_{\\text{ref}}), \\quad \\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}$"
     ],
-    takeaway: "Every single syllabus topic from 2.1 through 2.9 connects seamlessly into one unified engineering pipeline from physical sensor to frequency-domain intelligence.",
-    speakerNotes: "Conclude the unit by congratulating students on mastering the entire DSP pipeline from first principles."
+    takeaway: "Listening longer ($T$) sharpens $\\Delta f$; using FFT cuts compute time without changing the answer.",
+    speakerNotes:
+      "SAY IN CLASS: 'Remind students that the forward DFT has -j and NO 1/N; the inverse IDFT has +j and DOES divide by 1/N!'"
+  },
+  {
+    id: 65,
+    title: "Curated Learning Resources (Watch, Read & Try)",
+    subtitle: "Recommended free guides, videos, and Python notebooks (all open in new tab)",
+    sectionTag: "Resources",
+    type: "comparison-table",
+    comparisonTable: {
+      headers: ["Resource", "Use it for", "Sections"],
+      rows: [
+        [
+          "[Read: The Scientist & Engineer's Guide to DSP](https://www.dspguide.com)",
+          "Friendly, intuitive free textbook for sampling, filters, convolution, DFT & FFT",
+          "2.1 – 2.8"
+        ],
+        [
+          "[Try: Think DSP by Allen B. Downey](https://greenteapress.com/wp/think-dsp/)",
+          "Hands-on Python & Jupyter notebooks for spectra, filtering, correlation & windows",
+          "2.4 – 2.8"
+        ],
+        [
+          "[Watch: 3Blue1Brown — But what is the Fourier Transform?](https://www.youtube.com/watch?v=spUNpyF58BY)",
+          "Best visual explanation of frequency winding before starting the CTFT math",
+          "2.5 (Start)"
+        ],
+        [
+          "[Watch: Brian Douglas DSP & Control Videos](https://www.youtube.com/user/ControlLectures)",
+          "Clear visual mini-lectures on frequency response and transforms",
+          "2.5 – 2.8"
+        ],
+        [
+          "[Read: NI Data Acquisition Resources](https://www.ni.com/en/shop/data-acquisition.html)",
+          "Practical engineering guides on sampling, aliasing & signal conditioning",
+          "2.2 – 2.3"
+        ],
+        [
+          "[Watch / Read: MIT OCW Signals & Systems (RES.6-007)](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/)",
+          "Pick only Lectures 2–3 (Signals), 8–9 (CTFT), 10–11 (DTFT/DFT) & 16 (Sampling)",
+          "2.1, 2.5 – 2.8"
+        ]
+      ],
+      verdict: "If a topic feels tough, start by watching 3Blue1Brown (2.5), reading DSP Guide (plain English), and playing with Think DSP!"
+    },
+    speakerNotes:
+      "SAY IN CLASS: 'Tell students to bookmark this slide! For MIT OCW RES.6-007, emphasize picking just Lectures 2–3, 8–9, 10–11, and 16 rather than watching all 26 lectures.'"
   }
 ];
 
 export const LECTURE_PY_SOURCE_UNIT2 = `#!/usr/bin/env python3
 """
 lecture_unit2.py - Vector SVG Asset Generator for Unit II: Digital Signal Processing (10 hrs)
+Course: MEC 232 — Instrumentation & Measurement (BE Mechanical, IOE Pulchowk)
 Author: Er. Saroj Chalise
-Reference Format: https://chalisesaroj.github.io/slide/
-
-Generates all high-fidelity vector figures for Unit II progressive classroom projection:
-- Pure white canvas background (#ffffff)
-- Times New Roman academic serif typography (>= 20px)
-- 16:9 widescreen canvas (viewBox="0 0 1600 900")
-- Full coverage of Sections 2.1 through 2.9 + Motor & Turbine Case Studies
 """
 
 import os
@@ -1661,27 +1388,26 @@ plt.rcParams['svg.fonttype'] = 'none'
 ASSETS = [
     "u2_fig1_signal_taxonomy.svg",
     "u2_fig2_sampling_and_aliasing.svg",
+    "u2_fig11_adc_bit_depth_comparison.svg",
     "u2_fig3_dsp_signal_chain.svg",
     "u2_fig3c_analog_filter_comparison.svg",
-    "u2_fig4_fir_vs_iir_filters.svg",
-    "u2_fig4a_convolution_and_correlation.svg",
-    "u2_fig5_fourier_decomposition.svg",
-    "u2_fig6_dft_leakage_and_windowing.svg",
-    "u2_fig6a_dft_twiddle_clock_and_bins.svg",
-    "u2_fig7_fft_butterfly_dit.svg",
-    "u2_fig8_stft_spectrogram_presentation.svg",
     "u2_fig9_dewesoft_daq_architecture.svg",
-    "u2_fig10_sensor_conditioning_matrix.svg",
-    "u2_fig11_adc_bit_depth_comparison.svg",
+    "u2_fig4a_convolution_and_correlation.svg",
+    "u2_fig4_fir_vs_iir_filters.svg",
+    "u2_fig5_fourier_decomposition.svg",
+    "u2_fig6a_dft_twiddle_clock_and_bins.svg",
+    "u2_fig6_dft_leakage_and_windowing.svg",
+    "u2_fig7_fft_butterfly_dit.svg",
     "u2_fig12_end_to_end_case_study.svg",
+    "u2_fig8_stft_spectrogram_presentation.svg",
 ]
 
 print(f"Configured {len(ASSETS)} 16:9 Vector SVGs for Unit II in {FIGURES_DIR}/.")
 `;
 
 export const LECTURE_QMD_SOURCE_UNIT2 = `---
-title: "Unit II: Digital Signal Processing & Data Acquisition"
-subtitle: "10-Hour Progressive Learning Lecture Suite (Sections 2.1–2.9)"
+title: "Unit II: Digital Signal Processing"
+subtitle: "From Shaking Machines to Clear Computer Numbers — Made Simple (10 Hours)"
 author: "Er. Saroj Chalise"
 format:
   revealjs:
@@ -1696,86 +1422,179 @@ format:
     chalkboard: true
 ---
 
-# 2.1 Types of Signals (1.0 Hour) {.center}
+## The Whole Story in 60 Seconds
 
-## Infinite Nature vs. Finite Computers
+- A machine shakes smoothly; a computer only holds lists of whole numbers.
+- **Snapshots ($f_s$)** slice time; **ADC bits ($N$)** round voltage heights like a ruler.
+- **Conditioning** boosts tiny signals and washes away 50 Hz hum before sampling.
+- **Fourier / FFT** acts like tasting a smoothie to name each vibration ingredient inside.
 
-- **Signal**: Any physical disturbance varying across time or space that carries information.
-- **Discrete-time vs. Digital**: Discrete-time slices the time axis ($x[n]$); Digital quantizes amplitude into $N$-bit levels.
-- **Even & Odd Decomposition**: $x_e(t) = \\frac{1}{2}[x(t)+x(-t)]$, $x_o(t) = \\frac{1}{2}[x(t)-x(-t)]$.
-- **Energy vs. Power**: Transient pulses have finite $E < \\infty, P=0$; steady/periodic signals ($u(t), \\sin\\omega t$) have $E=\\infty, 0 < P < \\infty$.
+## Unit II Learning Outcomes
 
-![](figures_unit2/u2_fig1_signal_taxonomy.svg){width="100%" fig-align="center"}
+- Know common types of engineering signals (**2.1**).
+- Acquire & characterize digital signals safely (**2.2**).
+- Apply signal conditioning before digitizing (**2.3**).
+- Process signals using averaging, filters, convolution, correlation & Fourier transforms (**2.4–2.8**).
+- Present and interpret processed plots accurately (**2.9**).
 
-# 2.2 Acquisition & Digital Properties (1.5 Hours) {.center}
+## 10-Hour Time Plan
 
-## Sampling, Aliasing, Aperture Jitter & Quantization
+| Section | Topic | Hours |
+|---|---|---|
+| 2.1 | Types of signals | 1.0 h |
+| 2.2 | Acquisition & properties of digital signals | 2.0 h |
+| 2.3 | Signal conditioning | 1.5 h |
+| 2.4 | Signal processing techniques | 1.5 h |
+| 2.5 | Fourier transform | 1.0 h |
+| 2.6 | Discrete Fourier transform | 1.0 h |
+| 2.7 | Fast Fourier transform | 1.0 h |
+| 2.8 | Inverse Fourier transform | 0.5 h |
+| 2.9 | Processing and presentation of data | 0.5 h |
 
-- **Nyquist-Shannon**: $f_s \\ge 2 f_{\\max}$ ($f_N = f_s/2$). Undersampling folds $f_0$ into $f_{\\text{alias}} = |f_0 - m f_s|$.
-- **Aperture Jitter**: $\\Delta t_j < \\frac{1}{2\\pi f_{\\max} 2^N}$ for $<1\\text{ LSB}$ error.
-- **Quantization**: $\\Delta V = V_{\\text{FSR}}/2^N$, $\\sigma_q = \\Delta V/\\sqrt{12}$, $\\mathrm{SQNR} = 6.02N + 1.76\\text{ dB}$.
+# 2.1 Types of Signals (1.0 h)
 
-![](figures_unit2/u2_fig2_sampling_and_aliasing.svg){width="100%" fig-align="center"}
+## Why This Matters & Everyday Analogy
 
-![](figures_unit2/u2_fig11_adc_bit_depth_comparison.svg){width="100%" fig-align="center"}
+- Thermometer = slow drift; Motor = repeating loop; Hammer tap = one flash.
+- **Analog** = smooth pencil line; **Discrete-Time** = dots every $T_s$; **Digital** = dots rounded to whole ruler marks.
+- **Energy signals** fade out ($E < \\infty, P = 0$); **Power signals** run continuously ($E = \\infty, 0 < P < \\infty$).
 
-# 2.3 Signal Conditioning (1.0 Hour) {.center}
+![Signal taxonomy diagram](figures_unit2/u2_fig1_signal_taxonomy.svg){fig-alt="Signal taxonomy diagram"}
 
-## Analog Front-End, CMRR, Filter Families & Isolation
+::: {.notes}
+SAY IN CLASS: Analog is a smooth pencil drawing; Digital is dots rounded into whole numbers so Excel/Python can save them.
+:::
 
-- **Instrumentation Amp**: Rejects common-mode 50 Hz hum via $\\mathrm{CMRR}_{\\text{dB}} = 20\\log_{10}(A_d/A_{cm})$.
-- **Analog Anti-Aliasing Filters**: **Butterworth** (flat passband), **Chebyshev** (steepest cutoff, ripple), **Bessel** (linear phase / pulse fidelity).
-- **Buffering & Isolation**: Voltage followers prevent source loading; optocouplers/capacitive/magnetic barriers stop $>1\\text{ kV}$ ground loops.
+## 2.1 Check Yourself
 
-![](figures_unit2/u2_fig3c_analog_filter_comparison.svg){width="100%" fig-align="center"}
+- Is a voltage snapshot frozen every $1\\text{ ms}$ (before rounding) analog, discrete-time, or digital? {.fragment}
+- Classify a hammer tap vs. a steady 50 Hz motor as Energy or Power. {.fragment}
 
-![](figures_unit2/u2_fig9_dewesoft_daq_architecture.svg){width="100%" fig-align="center"}
+::: {.notes}
+Answers: Discrete-time; Hammer = Energy, 50 Hz motor = Power.
+:::
 
-# 2.4 Signal Processing Techniques (1.5 Hours) {.center}
+# 2.2 Digital Acquisition (2.0 h)
 
-## LTI Systems, Convolution, Correlation, FIR/IIR & Windows
+## Why This Matters: Slow Cameras & Coarse Rulers
 
-- **Discrete Convolution**: $y[n] = x[n]*h[n] = \\sum x[k]h[n-k]$ (flip, shift, multiply, add; length $L_x+L_h-1$).
-- **Correlation**: $R_{xy}[\\ell] = \\sum x[n]y[n+\\ell]$ (no flip; detects echoes, TDOA, and buried tones).
-- **FIR vs. IIR**: FIR = feedforward, always stable, linear phase; IIR = recursive feedback, steep cutoff, $|z|<1$ stability rule.
-- **Windows**: Rectangular, Hanning, Hamming, Blackman-Harris.
+- **Aliasing**: Clicking snapshots too slowly turns fast gear tones into fake slow waves (like backward movie wheels).
+- **Quantization**: Too few ADC bits turn tiny sensor changes into flat staircase steps.
 
-![](figures_unit2/u2_fig4a_convolution_and_correlation.svg){width="100%" fig-align="center"}
+## Nyquist, Aliasing & Worked Example
 
-![](figures_unit2/u2_fig4_fir_vs_iir_filters.svg){width="100%" fig-align="center"}
+- Rule: $f_s > 2 f_{\\max}$ ($f_N = f_s/2$). Use $5\\times\\text{–}10\\times f_{\\max}$ in practice.
+- **Example**: $700\\text{ Hz}$ sampled at $1000\\text{ Hz}$ appears at $|700 - 1000| = \\mathbf{300\\text{ Hz}}$.
 
-# 2.5–2.6 Continuous & Discrete Fourier Transform (2.5 Hours) {.center}
+![Nyquist sampling and aliasing diagram](figures_unit2/u2_fig2_sampling_and_aliasing.svg){fig-alt="Sampling and aliasing diagram"}
 
-## From Smoothie Analogy to Twiddle Factors & Leakage
+## ADC Ruler Steps & Worked Comparison
 
-- **CTFT**: $X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)e^{-j\\omega t}dt$; Rect pulse $\\leftrightarrow$ Sinc; Time Convolution $\\leftrightarrow$ Frequency Multiplication.
-- **DFT**: $X[k] = \\sum_{n=0}^{N-1} x[n]W_N^{kn}$ with $W_N = e^{-j2\\pi/N}$ and bin spacing $\\Delta f = f_s/N = 1/T_{\\text{record}}$.
-- **Leakage & Zero-Padding**: Smooth Hanning tapers crush sidelobes ($-13\\text{ dB} \\to -32\\text{ dB}$); zero-padding interpolates without improving true $\\Delta f$.
+- $\\Delta V = V_{\\text{FSR}}/2^N$, $\\sigma_q = \\Delta V/\\sqrt{12}$, ideal $\\mathrm{SNR} = 6.02N + 1.76\\text{ dB}$.
+- **12-bit, 5 V**: $\\Delta V \\approx \\mathbf{1.22\\text{ mV}}$, ideal $\\mathrm{SNR} \\approx \\mathbf{74\\text{ dB}}$.
+- **10-bit, 3.3 V**: $\\Delta V \\approx \\mathbf{3.22\\text{ mV}}$, ideal $\\mathrm{SNR} = \\mathbf{61.96\\text{ dB}}$.
 
-![](figures_unit2/u2_fig6a_dft_twiddle_clock_and_bins.svg){width="100%" fig-align="center"}
+![ADC bit depth comparison](figures_unit2/u2_fig11_adc_bit_depth_comparison.svg){fig-alt="ADC bit depth comparison"}
 
-![](figures_unit2/u2_fig6_dft_leakage_and_windowing.svg){width="100%" fig-align="center"}
+## Common Mistakes & Check Yourself (2.2)
 
-# 2.7–2.9 FFT, IDFT & Data Presentation (2.5 Hours) {.center}
+- Thinking Python can remove aliasing after sampling; sampling at literally $2 f_{\\max}$.
+- Check: Where does an 1800 Hz tone fold if sampled at 2000 Hz? {.fragment}
 
-## Fast Algorithms, Synthesis, Welch PSD & STFT
+::: {.notes}
+Answer: |1800 - 2000| = 200 Hz. Read NI DAQ Resources and MIT OCW Lecture 16.
+:::
 
-- **Radix-2 FFT**: Exploits $W_N^{k+N/2} = -W_N^k$ to slash operations from $N^2$ to $\\frac{N}{2}\\log_2 N$ ($682.7\\times$ faster at $N=4096$).
-- **IDFT & Parseval**: $x[n] = \\frac{1}{N}\\sum X[k]e^{+j\\frac{2\\pi}{N}kn}$ and $\\sum |x[n]|^2 = \\frac{1}{N}\\sum |X[k]|^2$.
-- **Presentation**: $20\\log_{10}(|X|/V_{\\text{ref}})$ dB scale, Welch averaged PSD, and STFT Spectrograms governed by $\\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}$.
+# 2.3 Signal Conditioning (1.5 h)
 
-![](figures_unit2/u2_fig7_fft_butterfly_dit.svg){width="100%" fig-align="center"}
+## Boost, Cancel 50 Hz Hum & Filter Before ADC
 
-![](figures_unit2/u2_fig8_stft_spectrogram_presentation.svg){width="100%" fig-align="center"}
+- **Twisted wires + High CMRR** ($20\\log_{10}(A_d/A_{\\text{cm}})$) subtract out shared 50 Hz mains noise.
+- **Analog Pre-Filters**: **Butterworth** (flat height), **Chebyshev** (steep wall), **Bessel** (clean pulse shape).
+- **Galvanic Isolation**: Optical/magnetic gap protects PCs from heavy ground surges.
 
-# 2.10 End-to-End Case Study {.center}
+![Analog anti-aliasing filter comparison](figures_unit2/u2_fig3c_analog_filter_comparison.svg){fig-alt="Analog filter comparison"}
 
-## Workshop Motor Monitor & Turbine Scaling
+## 2.3 Check Yourself
 
-- **Sensors**: LM35 ($0.750\\text{ V DC}$) + Accelerometer ($0.150\\sin(100\\pi t)\\text{ V} + 10\\text{ kHz}$ EMI).
-- **Conditioning**: $200\\text{ Hz}$ 4th-order Butterworth LPF + $+2.500\\text{ V}$ level shift.
-- **12-Bit ADC**: $f_s=1000\\text{ S/s}$, $\\Delta V = 1.221\\text{ mV}$, $D_{\\text{temp}}=614$, $D_{\\text{vib}}\\in[1925, 2171]$.
-- **Diagnostics**: DMA RAM buffer + 1024-pt FFT peak at Bin $51$ ($49.8\\text{ Hz}$).
+- Which filter saves sharp hammer-impact shapes without ringing? {.fragment}
 
-![](figures_unit2/u2_fig12_end_to_end_case_study.svg){width="100%" fig-align="center"}
+::: {.notes}
+Answer: Bessel filter.
+:::
+
+# 2.4 Signal Processing Techniques (1.5 h)
+
+## Averaging, Convolution, Correlation & Filters
+
+- **Averaging $M$ samples** shrinks random noise by $\\sqrt{M}$.
+- **Convolution** ($y[n]=\\sum x[k]h[n-k]$): $x=[1,2,3],\\;h=[1,1] \\implies y = \\mathbf{[1, 3, 5, 3]}$.
+- **Correlation** slides without flipping to locate echo delays.
+- **FIR vs. IIR** & **Windows** (Rectangular, Hann, Hamming, Blackman).
+
+![Convolution and cross-correlation diagram](figures_unit2/u2_fig4a_convolution_and_correlation.svg){fig-alt="Convolution and correlation diagram"}
+
+## Common Mistakes & Check Yourself (2.4)
+
+- Skipping the flip in convolution, dropping the $L_x+L_h-1$ tail, assuming IIR never blows up.
+- Check: Averaging 25 noisy readings shrinks noise by what factor? {.fragment}
+
+::: {.notes}
+Answer: √25 = 5x smaller noise. Try Think DSP labs.
+:::
+
+# 2.5 Fourier Transform (1.0 h)
+
+## Why This Matters: Un-Blending the Smoothie
+
+- **Watch first**: [3Blue1Brown — But what is the Fourier Transform?](https://www.youtube.com/watch?v=spUNpyF58BY)
+- **CTFT**: $X(\\omega) = \\int_{-\\infty}^{\\infty} x(t)e^{-j\\omega t}dt$; Time convolution $\\leftrightarrow$ Frequency multiplication.
+
+![Fourier decomposition diagram](figures_unit2/u2_fig5_fourier_decomposition.svg){fig-alt="Fourier decomposition diagram"}
+
+# 2.6 Discrete Fourier Transform (1.0 h)
+
+## DFT, Listening Time & 4-Point Clock Example
+
+- **Resolution**: $N = 2048$ @ $8\\text{ kHz} \\implies T = \\mathbf{0.256\\text{ s}},\\; \\Delta f \\approx \\mathbf{3.9\\text{ Hz}}$.
+- **4-pt DFT**: $x=[1,2,3,4]$ with clock $[1,-j,-1,+j] \\implies X = \\mathbf{[10,\\; -2+2j,\\; -2,\\; -2-2j]}$.
+- **Windowing** (Hann/Blackman) fades edges to stop spectral leakage; watch out for zero-padding myths!
+
+![4-point DFT clock weights and spectrum](figures_unit2/u2_fig6a_dft_twiddle_clock_and_bins.svg){fig-alt="4-point DFT diagram"}
+
+# 2.7 Fast Fourier Transform (1.0 h)
+
+## Smart Symmetry Speedup (Same Answer, Way Faster)
+
+- Butterfly reuses one multiply with $+\\text{ and }-$ signs.
+- **Speed ($N^2$ vs. $N\\log_2 N$)**: $N=1024 \\implies \\approx \\mathbf{100\\times}$ faster; $N=65536 \\implies \\approx \\mathbf{4000\\times}$ faster.
+
+![FFT Radix-2 butterfly diagram](figures_unit2/u2_fig7_fft_butterfly_dit.svg){fig-alt="FFT butterfly diagram"}
+
+# 2.8 Inverse Fourier Transform (0.5 h)
+
+## Rebuilding Signals & Common Mistakes
+
+- **IDFT**: $x[n] = \\frac{1}{N}\\sum X[k]e^{+j2\\pi kn/N}$ recovers $x[0] = \\mathbf{1}$ and preserves Parseval energy ($30=30$).
+- **Common Mistakes**: Forgetting $1/N$, keeping $-j$, or forgetting conjugate mirror bin $N-k$.
+
+# 2.9 Data Presentation (0.5 h)
+
+## dB Scale, Welch PSD & STFT Spectrograms
+
+- Plot real **Hz** axes and **dB** ($20\\log_{10}$) so tiny bearing faults appear clearly.
+- Use **Welch PSD** for steady speeds; use **STFT spectrograms** for ramping speeds ($\\Delta t\\cdot\\Delta f \\ge \\frac{1}{4\\pi}$).
+
+![STFT spectrogram diagram](figures_unit2/u2_fig8_stft_spectrogram_presentation.svg){fig-alt="STFT spectrogram diagram"}
+
+## Resources
+
+| Resource | Use it for | Sections |
+|---|---|---|
+| [Read: DSP Guide (dspguide.com)](https://www.dspguide.com) | Intuitive free DSP textbook | 2.1–2.8 |
+| [Try: Think DSP](https://greenteapress.com/wp/think-dsp/) | Python & Jupyter labs | 2.4–2.8 |
+| [Watch: 3Blue1Brown](https://www.youtube.com/watch?v=spUNpyF58BY) | Visual Fourier winding hook | 2.5 |
+| [Watch: Brian Douglas](https://www.youtube.com/user/ControlLectures) | Control & DSP lectures | 2.5–2.8 |
+| [Read: NI DAQ Resources](https://www.ni.com/en/shop/data-acquisition.html) | Sampling & conditioning guides | 2.2–2.3 |
+| [Watch/Read: MIT OCW RES.6-007](https://ocw.mit.edu/courses/res-6-007-signals-and-systems-spring-2011/) | Lectures 2–3, 8–9, 10–11, 16 | 2.1, 2.5–2.8 |
 `;

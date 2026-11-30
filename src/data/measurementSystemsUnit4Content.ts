@@ -141,7 +141,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "$$\\frac{V_{\\text{out}}}{V_{\\text{ex}}} = GF \\cdot \\epsilon_{\\text{axial}} \\cdot (1 + \\nu)$$",
       "**Inherent Benefits**: Cancels off-axis side loads, eliminates temperature drift, and provides rated output typically around $2.0\\,\\text{mV/V}$ at full load."
     ],
-    speakerNotes: "Stress why 4-gauge full bridges are the universal industrial standard for load cells: they provide $4\\times$ output sensitivity while passively canceling ambient temperature expansion and bending moments."
+    speakerNotes: "Stress why 4-gauge full bridges are the universal industrial standard for load cells: they provide $4\\times$ output sensitivity while passively canceling ambient temperature expansion and bending moments.",
+    youtubeVideo: {
+      videoId: 'xFgHG12t-ug',
+      title: 'Load Cell Explained, Types and How It Works',
+      channel: 'RealPars',
+      topicNote: 'Industrial load cell construction, strain gauge bridge placement, and mV/V output.'
+    }
   },
   {
     id: 10,
@@ -277,7 +283,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "$$v = C_p \\cdot \\sqrt{\\frac{2\\,(P_{\\text{total}} - P_{\\text{static}})}{\\rho}} = C_p \\cdot \\sqrt{\\frac{2\\,\\Delta P}{\\rho}}$$",
       "**Calibration Factor ($C_p$)**: For well-designed commercial probes, $C_p \\approx 0.995 \\pm 0.005$. Yaw and pitch misalignment within $\\pm 10^\\circ$ induces $< 1\\%$ velocity error."
     ],
-    speakerNotes: "Walk through the derivation carefully. Make sure students realize that the differential pressure transmitter measures dynamic pressure $q = 0.5 \\rho v^2$, and velocity is non-linearly proportional to the square root of differential pressure."
+    speakerNotes: "Walk through the derivation carefully. Make sure students realize that the differential pressure transmitter measures dynamic pressure $q = 0.5 \\rho v^2$, and velocity is non-linearly proportional to the square root of differential pressure.",
+    youtubeVideo: {
+      videoId: 'wBXqF2Z3L7g',
+      title: 'WORKING OF A PITOT TUBE',
+      channel: 'Engineering Streamlined',
+      topicNote: '3D animation of stagnation port, static port, and Bernoulli velocity measurement.'
+    }
   },
   {
     id: 19,
@@ -295,7 +307,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "• **Flow Nozzle**: Smooth rounded inlet with abrupt exit. $C_d \\approx 0.96$. Moderate permanent head loss ($30-50\\%$).",
       "• **Sharp-Edged Orifice Plate**: Thin plate with circular orifice. $C_d \\approx 0.60-0.62$. Inexpensive to manufacture, but causes high permanent head loss ($60-80\\%$)."
     ],
-    speakerNotes: "Explain the economic trade-off: an orifice plate costs a few hundred dollars, while a Venturi meter costs thousands. However, in continuous pipeline pumping, the permanent pressure loss of an orifice plate consumes thousands of dollars of pumping electricity annually."
+    speakerNotes: "Explain the economic trade-off: an orifice plate costs a few hundred dollars, while a Venturi meter costs thousands. However, in continuous pipeline pumping, the permanent pressure loss of an orifice plate consumes thousands of dollars of pumping electricity annually.",
+    youtubeVideo: {
+      videoId: 'gAvjTK43DVo',
+      title: 'What is a Venturimeter ,its working and application explained with 3d animation',
+      channel: 'Engineer Know',
+      topicNote: 'Venturi converging-diverging throat pressure drop and permanent head loss behavior.'
+    }
   },
   {
     id: 20,
@@ -338,7 +356,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "• **Knife-Edge (Foucault Cutoff)**: Placed at the focal point to block deflected rays. Deflections toward the knife edge appear darker; deflections away appear brighter.",
       "**Result**: Shock waves ($Ma > 1$) and supersonic expansion fans appear with razor-sharp contrast on camera screens."
     ],
-    speakerNotes: "Clarify to students that Schlieren images do NOT measure density directly; they measure the *first spatial derivative* of density $\\frac{\\partial \\rho}{\\partial y}$."
+    speakerNotes: "Clarify to students that Schlieren images do NOT measure density directly; they measure the *first spatial derivative* of density $\\frac{\\partial \\rho}{\\partial y}$.",
+    youtubeVideo: {
+      videoId: '4tgOyU34D44',
+      title: 'How To See Air Currents',
+      channel: 'Veritasium',
+      topicNote: 'Live Schlieren mirror & knife-edge optical setup revealing invisible convective plumes & shock waves.'
+    }
   },
   {
     id: 23,
@@ -398,7 +422,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "• Connecting 3 wires places one lead resistance in the RTD bridge arm and an identical lead resistance in the adjacent reference arm, *perfectly canceling lead resistance drift* at bridge equilibrium!",
       "**Self-Heating Error**: Excitation current must be limited to $I \\le 1\\,\\text{mA}$ to keep internal $I^2 R$ dissipation below $0.1\\,\\text{mW}$."
     ],
-    speakerNotes: "Emphasize why RTDs are the gold standard for precision process engineering: repeatability is unmatched ($\\pm 0.05\\,^\\circ\\text{C}$), but excitation current must be strictly kept below 1 mA to prevent self-heating."
+    speakerNotes: "Emphasize why RTDs are the gold standard for precision process engineering: repeatability is unmatched ($\\pm 0.05\\,^\\circ\\text{C}$), but excitation current must be strictly kept below 1 mA to prevent self-heating.",
+    youtubeVideo: {
+      videoId: '7nsIJ5fOLJ8',
+      title: 'RTD Sensor Explained, How an RTD Works',
+      channel: 'RealPars',
+      topicNote: 'PT100 resistance-temperature response and why 3-wire/4-wire lead compensation matters.'
+    }
   },
   {
     id: 27,
@@ -416,7 +446,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "• **Type J (Iron-Constantan)**: $51\\,\\mu\\text{V}/^\\circ\\text{C}$, range $-40^\\circ\\text{C}$ to $+750^\\circ\\text{C}$. High sensitivity, oxidizing atmospheres.",
       "• **Type T (Copper-Constantan)**: $40\\,\\mu\\text{V}/^\\circ\\text{C}$, range $-200^\\circ\\text{C}$ to $+350^\\circ\\text{C}$. Excellent stability in cryogenic/sub-zero regimes."
     ],
-    speakerNotes: "Highlight a common student exam blunder: thermocouples do NOT measure absolute hot junction temperature directly. Without cold junction compensation, reading fluctuates with room temperature!"
+    speakerNotes: "Highlight a common student exam blunder: thermocouples do NOT measure absolute hot junction temperature directly. Without cold junction compensation, reading fluctuates with room temperature!",
+    youtubeVideo: {
+      videoId: 'mNoI62URtAk',
+      title: 'Thermocouple Explained, How It Works',
+      channel: 'RealPars',
+      topicNote: 'Seebeck dissimilar-metal junction physics, Type K/J/T behavior, and cold junction reference.'
+    }
   },
   {
     id: 28,
@@ -474,7 +510,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       "$$f_d = \\frac{2 \\cdot v_{\\text{target}} \\cdot f_0 \\cdot \\cos(\\theta)}{c}$$",
       "Measures target velocity $v_{\\text{target}}$ directly from frequency shift $f_d$."
     ],
-    speakerNotes: "Highlight why ultrasonic sensors are widely used for tank liquid level monitoring: they sit safely outside corrosive chemicals and liquids, bouncing acoustic pulses off the fluid surface."
+    speakerNotes: "Highlight why ultrasonic sensors are widely used for tank liquid level monitoring: they sit safely outside corrosive chemicals and liquids, bouncing acoustic pulses off the fluid surface.",
+    youtubeVideo: {
+      videoId: 'JRKlR4YgMHw',
+      title: 'How an Ultrasonic Flow Meter Works',
+      channel: 'RealPars',
+      topicNote: 'Acoustic transit-time and Doppler ultrasonic measurement principles in industrial pipes.'
+    }
   },
   {
     id: 32,

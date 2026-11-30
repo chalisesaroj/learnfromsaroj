@@ -15,9 +15,9 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   const parts = useMemo(() => {
     if (!text) return [];
 
-    // Regex to split by display math ($$...$$), inline math ($...$ or \(...\)), and markdown bold (**...**)
-    const regex = /(\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$|\\\(.+?\\\)|(?:\*\*[^*]+?\*\*))/g;
-    const tokens: Array<{ type: 'text' | 'math' | 'bold'; content: string; display?: boolean }> = [];
+    // Regex to split by display math ($$...$$), inline math ($...$ or \(...\)), markdown links ([label](url)), and markdown bold (**...**)
+    const regex = /(\$\$[\s\S]*?\$\$|\$[^\$\n]+?\$|\\\(.+?\\\)|\[[^\]\n]+?\]\(https?:\/\/[^\s)]+\)|(?:\*\*[^*]+?\*\*))/g;
+    const tokens: Array<{ type: 'text' | 'math' | 'bold' | 'link'; content: string; url?: string; display?: boolean }> = [];
 
     let lastIndex = 0;
     let match: RegExpExecArray | null;
@@ -49,6 +49,17 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
           content: raw.slice(2, -2).trim(),
           display: false
         });
+      } else if (raw.startsWith('[') && raw.includes('](http')) {
+        const linkMatch = raw.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+        if (linkMatch) {
+          tokens.push({
+            type: 'link',
+            content: linkMatch[1],
+            url: linkMatch[2]
+          });
+        } else {
+          tokens.push({ type: 'text', content: raw });
+        }
       } else if (raw.startsWith('**') && raw.endsWith('**')) {
         tokens.push({
           type: 'bold',
@@ -72,6 +83,21 @@ export const FormattedMathText: React.FC<FormattedMathTextProps> = ({
   return (
     <span className={`inline-block-math leading-relaxed ${className}`}>
       {parts.map((p, idx) => {
+        if (p.type === 'link' && p.url) {
+          return (
+            <a
+              key={idx}
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-indigo-700 dark:text-cyan-400 underline underline-offset-2 font-semibold hover:text-indigo-900 dark:hover:text-cyan-300 transition-colors"
+            >
+              {p.content}
+            </a>
+          );
+        }
+
         if (p.type === 'bold') {
           return (
             <strong key={idx} className="font-bold text-slate-900 dark:text-white">

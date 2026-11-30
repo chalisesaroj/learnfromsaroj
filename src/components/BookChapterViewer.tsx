@@ -5,6 +5,9 @@ import { FormattedMathText } from './FormattedMathText';
 import { MathRenderer } from './MathRenderer';
 import { exportChapterToPdf } from '../utils/pdfExport';
 import { TEXTBOOK_UNIT1_CHAPTER } from '../data/textbookUnit1';
+import { TEXTBOOK_UNIT2_CHAPTER } from '../data/textbookUnit2';
+import { TEXTBOOK_UNIT3_CHAPTER } from '../data/textbookUnit3';
+import { DspInteractiveDemos } from './DspInteractiveDemos';
 import {
   BookOpen,
   FileDown,
@@ -55,8 +58,10 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
   } | null>(null);
 
   const isUnit1 = chapter.id === 'unit1';
+  const isUnit2 = chapter.id === 'unit2';
+  const isUnit3 = chapter.id === 'unit3';
 
-  // Group slides by section tag for non-Unit 1 chapters
+  // Group slides by section tag for non-Unit 1/Unit 2 chapters
   const sectionGroups = useMemo(() => {
     if (isUnit1) {
       return TEXTBOOK_UNIT1_CHAPTER.sections.map((sec) => ({
@@ -70,6 +75,96 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
         slides: [] as SlideData[],
         syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
       }));
+    }
+
+    if (isUnit2) {
+      return [
+        ...TEXTBOOK_UNIT2_CHAPTER.sections.map((sec) => ({
+          tag: `Section ${sec.number}`,
+          id: `sec-${sec.number.replace('.', '-')}`,
+          number: sec.number,
+          title: `${sec.number} ${sec.title}`,
+          hours: sec.hours,
+          abstract: sec.whyItMatters,
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        })),
+        {
+          tag: 'Formula Sheet',
+          id: 'sec-2-formulas',
+          number: 'Ref',
+          title: 'Formula Sheet (2.1–2.9)',
+          hours: 'Quick Ref',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        },
+        {
+          tag: 'Practice Questions',
+          id: 'sec-2-practice',
+          number: '8 Qs',
+          title: 'Practice Questions & Answers',
+          hours: 'Review',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        },
+        {
+          tag: 'Resources',
+          id: 'sec-2-resources',
+          number: 'Links',
+          title: 'Curated Learning Resources',
+          hours: 'Watch/Read/Try',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        }
+      ];
+    }
+
+    if (isUnit3) {
+      return [
+        ...TEXTBOOK_UNIT3_CHAPTER.sections.map((sec) => ({
+          tag: `Section ${sec.number}`,
+          id: `sec-${sec.number.replace('.', '-')}`,
+          number: sec.number,
+          title: `${sec.number} ${sec.title}`,
+          hours: sec.hours,
+          abstract: sec.whyItMatters,
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        })),
+        {
+          tag: 'Demos & Plan',
+          id: 'sec-3-demos',
+          number: 'Class',
+          title: '5 Classroom Demos & 6-Hr Plan',
+          hours: 'Teaching',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        },
+        {
+          tag: 'Formula Sheet',
+          id: 'sec-3-formulas',
+          number: 'Ref',
+          title: 'Formula Sheet (3.1–3.4)',
+          hours: 'Quick Ref',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        },
+        {
+          tag: 'Practice Quiz',
+          id: 'sec-3-practice',
+          number: '8 Qs',
+          title: 'Quiz & Practice Questions',
+          hours: 'Self-Test',
+          abstract: '',
+          slides: [] as SlideData[],
+          syllabusInfo: undefined as (typeof chapter.syllabusSections)[0] | undefined
+        }
+      ];
     }
 
     const groups: {
@@ -118,7 +213,7 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
     });
 
     return groups;
-  }, [chapter, isUnit1]);
+  }, [chapter, isUnit1, isUnit2, isUnit3]);
 
   // Set default active section
   useEffect(() => {
@@ -227,8 +322,10 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
   // Aggregate statistics
   const totalFormulas = useMemo(() => {
     if (isUnit1) return 10;
+    if (isUnit2) return TEXTBOOK_UNIT2_CHAPTER.formulaSheet.length;
+    if (isUnit3) return TEXTBOOK_UNIT3_CHAPTER.formulaSheet.length;
     return chapter.slides.filter((s) => s.type === 'formula' || s.formulaBlock || s.equation).length;
-  }, [chapter, isUnit1]);
+  }, [chapter, isUnit1, isUnit2, isUnit3]);
 
   const totalFigures = useMemo(() => {
     return Object.keys(chapter.figures || {}).length;
@@ -502,8 +599,44 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
                     <span>Chapter Abstract & Scope</span>
                   </div>
                   <p className={`text-slate-700 dark:text-slate-300 ${fontClasses}`}>
-                    {isUnit1 ? TEXTBOOK_UNIT1_CHAPTER.overview : chapter.summary}
+                    {isUnit1
+                      ? TEXTBOOK_UNIT1_CHAPTER.overview
+                      : isUnit2
+                      ? TEXTBOOK_UNIT2_CHAPTER.overview
+                      : isUnit3
+                      ? TEXTBOOK_UNIT3_CHAPTER.overview
+                      : chapter.summary}
                   </p>
+                  {isUnit2 && (
+                    <div className="pt-2 space-y-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                        Unit II Syllabus Learning Outcomes
+                      </div>
+                      <ul className="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+                        {TEXTBOOK_UNIT2_CHAPTER.learningOutcomes.map((lo, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>{lo}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {isUnit3 && (
+                    <div className="pt-2 space-y-1.5 border-t border-slate-200/70 dark:border-slate-700/60">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                        Unit III Learning Outcomes &amp; 5-Step Story
+                      </div>
+                      <ul className="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs text-slate-700 dark:text-slate-300">
+                        {TEXTBOOK_UNIT3_CHAPTER.learningOutcomes.map((lo, i) => (
+                          <li key={i} className="flex items-start gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>{lo}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-center text-xs">
                     <div className="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-700/60">
                       <div className="font-extrabold text-slate-900 dark:text-white text-base">
@@ -823,9 +956,683 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
                   </section>
                 );
               })
+            ) : isUnit2 ? (
+              // =========================================================
+              // CASE 1B: UNIT 2 - STUDENT-FOCUSSED DSP TEXTBOOK CHAPTER
+              // =========================================================
+              <>
+                {TEXTBOOK_UNIT2_CHAPTER.sections.map((sec, secIdx) => {
+                  const secId = `sec-${sec.number.replace('.', '-')}`;
+                  return (
+                    <section
+                      key={secIdx}
+                      id={secId}
+                      className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-7 scroll-mt-24 transition-all duration-200`}
+                    >
+                      {/* Section Header */}
+                      <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
+                            Section {sec.number}
+                          </span>
+                          <span className="text-xs text-slate-500 flex items-center gap-1 font-mono">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>{sec.hours}</span>
+                          </span>
+                        </div>
+                        <h2 className={`text-xl sm:text-2xl font-bold tracking-tight ${themeStyles.headingText}`}>
+                          {sec.number} {sec.title}
+                        </h2>
+                      </div>
+
+                      {/* Why this matters Hook */}
+                      <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                          <Sparkles className="w-4 h-4" />
+                          <span>Why this matters</span>
+                        </div>
+                        <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                          <FormattedMathText text={sec.whyItMatters} />
+                        </p>
+                      </div>
+
+                      {/* Short Plain-English Paragraphs */}
+                      <div className="space-y-4">
+                        {sec.paragraphs.map((p, pIdx) => (
+                          <p key={pIdx} className={`${fontClasses} text-left leading-relaxed ${themeStyles.bodyText}`}>
+                            <FormattedMathText text={p} />
+                          </p>
+                        ))}
+                      </div>
+
+                      {/* Equations with Defined Symbols */}
+                      {sec.equations.length > 0 && (
+                        <div className="space-y-4 py-1">
+                          {sec.equations.map((eq, eqIdx) => (
+                            <MathRenderer
+                              key={eqIdx}
+                              math={eq.tex}
+                              display
+                              label={eq.label}
+                              description={eq.meaning}
+                              symbols={eq.symbols}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Vector Diagram with Alt Text */}
+                      {sec.figureRef && chapter.figures?.[sec.figureRef] && (
+                        <div className="my-4 space-y-2">
+                          <div className="p-2 sm:p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm relative group overflow-hidden">
+                            <div
+                              role="img"
+                              aria-label={sec.figureCaption || chapter.figures[sec.figureRef].title}
+                              className="w-full aspect-[16/9] max-h-[540px] flex items-center justify-center overflow-hidden cursor-zoom-in [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
+                              onClick={() =>
+                                setSelectedZoomFigure({
+                                  key: sec.figureRef!,
+                                  caption: sec.figureCaption || chapter.figures[sec.figureRef!].title,
+                                  svgContent: chapter.figures[sec.figureRef!].svgContent
+                                })
+                              }
+                              dangerouslySetInnerHTML={{
+                                __html: chapter.figures[sec.figureRef].svgContent
+                              }}
+                            />
+                          </div>
+                          <p className="text-xs sm:text-sm font-semibold text-center text-slate-600 dark:text-slate-400">
+                            {sec.figureCaption || chapter.figures[sec.figureRef].title}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Callout 1: Key Idea */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/75 dark:bg-indigo-950/35 border-l-4 border-indigo-600 border-y border-r border-indigo-200 dark:border-indigo-900/60 space-y-1.5">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                          <Lightbulb className="w-4 h-4 text-amber-500" />
+                          <span>Key idea</span>
+                        </div>
+                        <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                          <FormattedMathText text={sec.keyIdea} />
+                        </p>
+                      </div>
+
+                      {/* Callout 2: Worked Examples */}
+                      {sec.workedExamples.map((ex, exIdx) => (
+                        <div
+                          key={exIdx}
+                          className="p-5 sm:p-6 rounded-2xl bg-emerald-50/45 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 space-y-4"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 pb-2 border-b border-emerald-200/60 dark:border-emerald-800/50">
+                            <GraduationCap className="w-4 h-4" />
+                            <span>Worked example: {ex.title}</span>
+                          </div>
+                          <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
+                            <FormattedMathText text={ex.problem} />
+                          </p>
+                          <div className="space-y-3">
+                            {ex.steps.map((st, sIdx) => (
+                              <div
+                                key={sIdx}
+                                className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5"
+                              >
+                                <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
+                                  Step {sIdx + 1}: {st.label}
+                                </div>
+                                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                  <FormattedMathText text={st.detail} />
+                                </p>
+                                {st.math && <MathRenderer math={st.math} display />}
+                              </div>
+                            ))}
+                          </div>
+                          <div className="p-3 rounded-xl bg-emerald-100/70 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <span className="font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Answer:</span>
+                            <span className="font-mono font-bold text-emerald-900 dark:text-emerald-200">
+                              <FormattedMathText text={ex.finalAnswer} />
+                            </span>
+                          </div>
+                          {ex.mechanicalNote && (
+                            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 italic">
+                              <strong>Mechanical connection:</strong> <FormattedMathText text={ex.mechanicalNote} />
+                            </p>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Callout 3: Common Mistake */}
+                      {sec.commonMistake && (
+                        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/25 border-l-4 border-rose-500 border-y border-r border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                            <AlertTriangle className="w-4 h-4" />
+                            <span>Common mistake: {sec.commonMistake.title}</span>
+                          </div>
+                          <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <FormattedMathText text={sec.commonMistake.explanation} />
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Callout 4: Try It Yourself (+ Interactive Workbench when attached) */}
+                      <div className="p-4 sm:p-5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/60 space-y-3">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                          <HelpCircle className="w-4 h-4" />
+                          <span>Try it yourself</span>
+                        </div>
+                        <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                          <FormattedMathText text={sec.tryItYourself.prompt} />
+                        </p>
+                        {sec.tryItYourself.interactiveDemo && (
+                          <div className="pt-1">
+                            <DspInteractiveDemos initialDemo={sec.tryItYourself.interactiveDemo} compact />
+                          </div>
+                        )}
+                        {sec.resourceLinks && sec.resourceLinks.length > 0 && (
+                          <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                            {sec.resourceLinks.map((rl, rIdx) => (
+                              <span
+                                key={rIdx}
+                                className="px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900 border border-sky-200 dark:border-sky-800"
+                              >
+                                <FormattedMathText text={rl} />
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* End-of-Section Summary Table */}
+                      <div className="space-y-2 pt-2">
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          Section {sec.number} Summary Table
+                        </div>
+                        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                              <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                                {sec.summaryTable.headers.map((h, hIdx) => (
+                                  <th key={hIdx} className="px-4 py-2.5 font-bold">
+                                    <FormattedMathText text={h} />
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                              {sec.summaryTable.rows.map((row, rIdx) => (
+                                <tr key={rIdx}>
+                                  {row.map((cell, cIdx) => (
+                                    <td
+                                      key={cIdx}
+                                      className={`px-4 py-2.5 align-top ${
+                                        cIdx === 0
+                                          ? 'font-semibold text-slate-900 dark:text-white'
+                                          : 'text-slate-700 dark:text-slate-300'
+                                      }`}
+                                    >
+                                      <FormattedMathText text={cell} />
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </section>
+                  );
+                })}
+
+                {/* Closing: Formula Sheet */}
+                <section
+                  id="sec-2-formulas"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-5 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Quick Reference
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Unit II Formula Sheet (Sections 2.1 – 2.9)
+                    </h2>
+                  </div>
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                          <th className="px-3 py-2.5 font-bold">Sec</th>
+                          <th className="px-3 py-2.5 font-bold">Topic</th>
+                          <th className="px-3 py-2.5 font-bold">Formula</th>
+                          <th className="px-3 py-2.5 font-bold">Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                        {TEXTBOOK_UNIT2_CHAPTER.formulaSheet.map((row, idx) => (
+                          <tr key={idx}>
+                            <td className="px-3 py-2.5 font-mono font-bold text-indigo-600 dark:text-indigo-400">{row.section}</td>
+                            <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">{row.topic}</td>
+                            <td className="px-3 py-2.5">
+                              <MathRenderer math={row.tex} display={false} />
+                            </td>
+                            <td className="px-3 py-2.5 text-slate-600 dark:text-slate-400">{row.notes}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {/* Closing: 8 Practice Questions with Final Answers */}
+                <section
+                  id="sec-2-practice"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-5 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                      Self-Test
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Practice Questions &amp; Final Answers (8 Problems)
+                    </h2>
+                  </div>
+                  <div className="space-y-4">
+                    {TEXTBOOK_UNIT2_CHAPTER.practiceQuestions.map((pq) => (
+                      <div
+                        key={pq.number}
+                        className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            {pq.number}
+                          </span>
+                          <div className="space-y-1.5 flex-1">
+                            <div className="text-xs font-mono text-slate-500">Section {pq.section}</div>
+                            <p className="text-sm sm:text-base font-medium text-slate-900 dark:text-white">
+                              <FormattedMathText text={pq.question} />
+                            </p>
+                            <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+                              <strong className="mr-1.5">Final Answer:</strong>
+                              <FormattedMathText text={pq.finalAnswer} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Closing: Curated Resources Table */}
+                <section
+                  id="sec-2-resources"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-5 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                      Further Study
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Resources (Watch, Read &amp; Try)
+                    </h2>
+                  </div>
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                          <th className="px-4 py-3 font-bold">Resource</th>
+                          <th className="px-4 py-3 font-bold">Use it for</th>
+                          <th className="px-4 py-3 font-bold">Sections</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                        {TEXTBOOK_UNIT2_CHAPTER.resources.map((res, idx) => (
+                          <tr key={idx}>
+                            <td className="px-4 py-3 font-semibold">
+                              <FormattedMathText text={res.resource} />
+                            </td>
+                            <td className="px-4 py-3 text-slate-700 dark:text-slate-300">{res.useItFor}</td>
+                            <td className="px-4 py-3 font-mono text-indigo-600 dark:text-indigo-400 whitespace-nowrap">{res.sections}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            ) : isUnit3 ? (
+              // =========================================================
+              // CASE 1C: UNIT 3 - STUDENT-FOCUSSED STRAIN GAUGE TEXTBOOK
+              // =========================================================
+              <>
+                {TEXTBOOK_UNIT3_CHAPTER.sections.map((sec, secIdx) => {
+                  const secId = `sec-${sec.number.replace('.', '-')}`;
+                  return (
+                    <section
+                      key={secIdx}
+                      id={secId}
+                      className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-7 scroll-mt-24 transition-all duration-200`}
+                    >
+                      <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800">
+                            Section {sec.number}
+                          </span>
+                          <span className="text-xs text-slate-500 flex items-center gap-1 font-mono">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>{sec.hours}</span>
+                          </span>
+                        </div>
+                        <h2 className={`text-xl sm:text-2xl font-bold tracking-tight ${themeStyles.headingText}`}>
+                          {sec.number} {sec.title}
+                        </h2>
+                      </div>
+
+                      <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-900/50 space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                          <Sparkles className="w-4 h-4" />
+                          <span>Why this matters</span>
+                        </div>
+                        <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                          <FormattedMathText text={sec.whyItMatters} />
+                        </p>
+                      </div>
+
+                      <div className="space-y-4">
+                        {sec.paragraphs.map((p, pIdx) => (
+                          <p key={pIdx} className={`${fontClasses} text-left leading-relaxed ${themeStyles.bodyText}`}>
+                            <FormattedMathText text={p} />
+                          </p>
+                        ))}
+                      </div>
+
+                      {sec.equations.length > 0 && (
+                        <div className="space-y-4 py-1">
+                          {sec.equations.map((eq, eqIdx) => (
+                            <MathRenderer
+                              key={eqIdx}
+                              math={eq.tex}
+                              display
+                              label={eq.label}
+                              description={eq.meaning}
+                              symbols={eq.symbols}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {sec.figureRef && chapter.figures?.[sec.figureRef] && (
+                        <div className="my-4 space-y-2">
+                          <div className="p-2 sm:p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm relative group overflow-hidden">
+                            <div
+                              role="img"
+                              aria-label={sec.figureCaption || chapter.figures[sec.figureRef].title}
+                              className="w-full aspect-[16/9] max-h-[540px] flex items-center justify-center overflow-hidden cursor-zoom-in [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
+                              onClick={() =>
+                                setSelectedZoomFigure({
+                                  key: sec.figureRef!,
+                                  caption: sec.figureCaption || chapter.figures[sec.figureRef!].title,
+                                  svgContent: chapter.figures[sec.figureRef!].svgContent
+                                })
+                              }
+                              dangerouslySetInnerHTML={{
+                                __html: chapter.figures[sec.figureRef].svgContent
+                              }}
+                            />
+                          </div>
+                          <p className="text-xs sm:text-sm font-semibold text-center text-slate-600 dark:text-slate-400">
+                            {sec.figureCaption || chapter.figures[sec.figureRef].title}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/75 dark:bg-indigo-950/35 border-l-4 border-indigo-600 border-y border-r border-indigo-200 dark:border-indigo-900/60 space-y-1.5">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                          <Lightbulb className="w-4 h-4 text-amber-500" />
+                          <span>Key idea</span>
+                        </div>
+                        <p className="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+                          <FormattedMathText text={sec.keyIdea} />
+                        </p>
+                      </div>
+
+                      {sec.workedExamples.map((ex, exIdx) => (
+                        <div
+                          key={exIdx}
+                          className="p-5 sm:p-6 rounded-2xl bg-emerald-50/45 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/60 space-y-4"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 pb-2 border-b border-emerald-200/60 dark:border-emerald-800/50">
+                            <GraduationCap className="w-4 h-4" />
+                            <span>Worked example: {ex.title}</span>
+                          </div>
+                          <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white leading-relaxed">
+                            <FormattedMathText text={ex.problem} />
+                          </p>
+                          <div className="space-y-3">
+                            {ex.steps.map((st, sIdx) => (
+                              <div
+                                key={sIdx}
+                                className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-1.5"
+                              >
+                                <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
+                                  Step {sIdx + 1}: {st.label}
+                                </div>
+                                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                  <FormattedMathText text={st.detail} />
+                                </p>
+                                {st.math && <MathRenderer math={st.math} display />}
+                              </div>
+                            ))}
+                          </div>
+                          <div className="p-3 rounded-xl bg-emerald-100/70 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                            <span className="font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">Answer:</span>
+                            <span className="font-mono font-bold text-emerald-900 dark:text-emerald-200">
+                              <FormattedMathText text={ex.finalAnswer} />
+                            </span>
+                          </div>
+                          {ex.engineeringNote && (
+                            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 italic">
+                              <strong>Engineering insight:</strong> <FormattedMathText text={ex.engineeringNote} />
+                            </p>
+                          )}
+                        </div>
+                      ))}
+
+                      {sec.commonMistake && (
+                        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/25 border-l-4 border-rose-500 border-y border-r border-rose-200 dark:border-rose-900/60 space-y-1.5">
+                          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+                            <AlertTriangle className="w-4 h-4" />
+                            <span>Common mistake: {sec.commonMistake.title}</span>
+                          </div>
+                          <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <FormattedMathText text={sec.commonMistake.explanation} />
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="p-4 sm:p-5 rounded-2xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-900/60 space-y-2">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                          <HelpCircle className="w-4 h-4" />
+                          <span>Try it yourself</span>
+                        </div>
+                        <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                          <FormattedMathText text={sec.tryItYourself.prompt} />
+                        </p>
+                        {sec.tryItYourself.propTip && (
+                          <div className="text-xs font-semibold text-sky-800 dark:text-sky-300">
+                            {sec.tryItYourself.propTip}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 pt-2">
+                        <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                          Section {sec.number} Summary Table
+                        </div>
+                        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                              <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                                {sec.summaryTable.headers.map((h, hIdx) => (
+                                  <th key={hIdx} className="px-4 py-2.5 font-bold">
+                                    <FormattedMathText text={h} />
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                              {sec.summaryTable.rows.map((row, rIdx) => (
+                                <tr key={rIdx}>
+                                  {row.map((cell, cIdx) => (
+                                    <td
+                                      key={cIdx}
+                                      className={`px-4 py-2.5 align-top ${
+                                        cIdx === 0
+                                          ? 'font-semibold text-slate-900 dark:text-white'
+                                          : 'text-slate-700 dark:text-slate-300'
+                                      }`}
+                                    >
+                                      <FormattedMathText text={cell} />
+                                    </td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </section>
+                  );
+                })}
+
+                {/* Classroom Demonstrations & 6-Hour Lecture Plan */}
+                <section
+                  id="sec-3-demos"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-6 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      Classroom Execution
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Five 10-Minute Classroom Demos &amp; 6-Hour Teaching Schedule
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {TEXTBOOK_UNIT3_CHAPTER.classroomDemos.map((demo, dIdx) => (
+                      <div
+                        key={dIdx}
+                        className="p-4 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 space-y-1.5"
+                      >
+                        <div className="font-bold text-sm text-amber-900 dark:text-amber-200">{demo.title}</div>
+                        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{demo.activity}</p>
+                        <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">{demo.lesson}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                          <th className="px-4 py-2.5 font-bold">Session</th>
+                          <th className="px-4 py-2.5 font-bold">Topics Covered</th>
+                          <th className="px-4 py-2.5 font-bold">Time</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                        {TEXTBOOK_UNIT3_CHAPTER.lecturePlan.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            <td className="px-4 py-2.5 font-bold text-indigo-600 dark:text-indigo-400">{row.session}</td>
+                            <td className="px-4 py-2.5 text-slate-700 dark:text-slate-300">{row.topics}</td>
+                            <td className="px-4 py-2.5 font-mono font-semibold text-slate-900 dark:text-white">{row.time}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {/* Formula Sheet */}
+                <section
+                  id="sec-3-formulas"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-5 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      Quick Reference
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Unit III Formula Sheet (Sections 3.1 – 3.4)
+                    </h2>
+                  </div>
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead>
+                        <tr className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+                          <th className="px-3 py-2.5 font-bold">Sec</th>
+                          <th className="px-3 py-2.5 font-bold">Topic</th>
+                          <th className="px-3 py-2.5 font-bold">Formula</th>
+                          <th className="px-3 py-2.5 font-bold">Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-950">
+                        {TEXTBOOK_UNIT3_CHAPTER.formulaSheet.map((row, idx) => (
+                          <tr key={idx}>
+                            <td className="px-3 py-2.5 font-mono font-bold text-indigo-600 dark:text-indigo-400">{row.section}</td>
+                            <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">{row.topic}</td>
+                            <td className="px-3 py-2.5">
+                              <MathRenderer math={row.tex} display={false} />
+                            </td>
+                            <td className="px-3 py-2.5 text-slate-600 dark:text-slate-400">{row.notes}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {/* 8 Practice Questions with Final Answers */}
+                <section
+                  id="sec-3-practice"
+                  className={`p-6 sm:p-10 rounded-3xl border ${themeStyles.paperBg} space-y-5 scroll-mt-24`}
+                >
+                  <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <span className="text-xs font-mono font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                      Self-Test
+                    </span>
+                    <h2 className={`text-xl sm:text-2xl font-bold mt-1 ${themeStyles.headingText}`}>
+                      Classroom Quiz &amp; Practice Questions (8 Problems)
+                    </h2>
+                  </div>
+                  <div className="space-y-4">
+                    {TEXTBOOK_UNIT3_CHAPTER.practiceQuestions.map((pq) => (
+                      <div
+                        key={pq.number}
+                        className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-2"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                            {pq.number}
+                          </span>
+                          <div className="space-y-1.5 flex-1">
+                            <div className="text-xs font-mono text-slate-500">Section {pq.section}</div>
+                            <p className="text-sm sm:text-base font-medium text-slate-900 dark:text-white">
+                              <FormattedMathText text={pq.question} />
+                            </p>
+                            <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+                              <strong className="mr-1.5">Final Answer:</strong>
+                              <FormattedMathText text={pq.finalAnswer} />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
             ) : (
               // =========================================================
-              // CASE 2: GENERAL CHAPTERS (UNITS 2-5)
+              // CASE 2: GENERAL CHAPTERS (UNITS 4-5)
               // =========================================================
               sectionGroups.map((group, gIdx) => {
                 const secId = group.id;
@@ -954,6 +1761,8 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
                               <div className="my-6 space-y-2">
                                 <div className="p-2 sm:p-4 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm relative group overflow-hidden">
                                   <div
+                                    role="img"
+                                    aria-label={chapter.figures[slide.figureKey!].title || slide.figureCaption || 'Technical Diagram'}
                                     className="w-full aspect-[16/9] max-h-[580px] flex items-center justify-center overflow-hidden cursor-zoom-in [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
                                     onClick={() =>
                                       setSelectedZoomFigure({

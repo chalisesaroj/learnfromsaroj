@@ -5,6 +5,7 @@ import { TEXTBOOK_UNIT1_CHAPTER } from '../data/textbookUnit1';
 import { exportChapterToPdf } from '../utils/pdfExport';
 import { exportChapterToPptx } from '../utils/pptxExport';
 import { exportTutorialToPdf } from '../utils/tutorialPdfExport';
+import { resolvePublicAssetUrl } from '../utils/assetUrl';
 import {
   Presentation,
   BookOpen,
@@ -69,7 +70,7 @@ export const ChapterDirectoryHub: React.FC<ChapterDirectoryHubProps> = ({
     const staticFile = STATIC_PPTX_MAP[ch.id];
     if (staticFile) {
       const link = document.createElement('a');
-      link.href = staticFile;
+      link.href = resolvePublicAssetUrl(staticFile);
       link.download = staticFile;
       document.body.appendChild(link);
       link.click();
@@ -277,7 +278,7 @@ export const ChapterDirectoryHub: React.FC<ChapterDirectoryHubProps> = ({
 
                     {htmlDeckPath && (
                       <a
-                        href={htmlDeckPath}
+                        href={resolvePublicAssetUrl(htmlDeckPath)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"

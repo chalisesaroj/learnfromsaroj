@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { MathRenderer } from './MathRenderer';
+import { DspInteractiveDemos } from './DspInteractiveDemos';
 import {
   Sliders,
   Cpu,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const InteractiveSimulations: React.FC = () => {
-  const [activeLab, setActiveLab] = useState<'adc' | 'calibration' | 'loading' | 'uncertainty' | 'strain_bridge' | 'flow_thermal' | 'system_dynamics'>('adc');
+  const [activeLab, setActiveLab] = useState<'adc' | 'calibration' | 'loading' | 'uncertainty' | 'dsp_lab' | 'strain_bridge' | 'flow_thermal' | 'system_dynamics'>('adc');
 
   // Lab 1: ADC State
   const [adcBits, setAdcBits] = useState(4); // 3 to 16
@@ -540,6 +541,16 @@ export const InteractiveSimulations: React.FC = () => {
             }`}
           >
             7. Dynamic Response (Unit V)
+          </button>
+          <button
+            onClick={() => setActiveLab('dsp_lab')}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              activeLab === 'dsp_lab'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+            }`}
+          >
+            8. DSP: Sampling, Quantization &amp; FFT (Unit II)
           </button>
         </div>
       </div>
@@ -2488,6 +2499,13 @@ export const InteractiveSimulations: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* LAB 8: UNIT II DSP & SAMPLING WORKBENCH */}
+      {/* ========================================================================= */}
+      {activeLab === 'dsp_lab' && (
+        <DspInteractiveDemos initialDemo="sampling" />
       )}
     </div>
   );

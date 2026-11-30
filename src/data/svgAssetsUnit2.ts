@@ -2959,7 +2959,7 @@ export const SVG_FIGURES_UNIT2: Record<string, SvgAsset> = {
     id: "u2_fig_dft_4pt_intuition",
     filename: "u2_fig6a_dft_twiddle_clock_and_bins.svg",
     title: "Figure 2.6A: DFT Intuition — Twiddle Clock-Hand W4^k & 4-Point Spectral Bins",
-    description: "Complex unit circle phasor angles for N=4 (W4^0=+1, W4^1=-j, W4^2=-1, W4^3=+j) alongside the exact 4-point DFT magnitude spectrum of x[n] = {1, 0, 2, 1}.",
+    description: "Complex unit circle phasor angles for N=4 (W4^0=+1, W4^1=-j, W4^2=-1, W4^3=+j) alongside the exact 4-point DFT magnitude spectrum of x[n] = [1, 2, 3, 4].",
     topicRef: "2.6 Discrete Fourier Transform",
     svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
   <rect width="1600" height="900" fill="#ffffff"/>
@@ -3027,22 +3027,22 @@ export const SVG_FIGURES_UNIT2: Record<string, SvgAsset> = {
     <rect width="745" height="735" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
     <rect width="745" height="54" rx="10" fill="#dcfce7" stroke="#bbf7d0" stroke-width="1"/>
     <text x="25" y="36" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#15803d">
-      B. Example: x[n] = {1, 0, 2, 1} → 4-Point DFT Bins
+      B. Example: x[n] = [1, 2, 3, 4] → 4-Point DFT Bins
     </text>
 
     <!-- Time Input Plot -->
     <g transform="translate(25, 72)">
       <rect width="695" height="205" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-      <text x="20" y="34" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#1e40af">Time Sequence x[n] = {1, 0, 2, 1}</text>
+      <text x="20" y="34" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#1e40af">Time Sequence x[n] = [1, 2, 3, 4]</text>
       <line x1="70" y1="152" x2="630" y2="152" stroke="#0f172a" stroke-width="2"/>
-      <line x1="160" y1="152" x2="160" y2="106" stroke="#2563eb" stroke-width="5"/><circle cx="160" cy="106" r="7" fill="#2563eb"/>
-      <line x1="300" y1="152" x2="300" y2="152" stroke="#2563eb" stroke-width="5"/><circle cx="300" cy="152" r="7" fill="#2563eb"/>
-      <line x1="440" y1="152" x2="440" y2="60" stroke="#2563eb" stroke-width="5"/><circle cx="440" cy="60" r="7" fill="#2563eb"/>
-      <line x1="580" y1="152" x2="580" y2="106" stroke="#2563eb" stroke-width="5"/><circle cx="580" cy="106" r="7" fill="#2563eb"/>
+      <line x1="160" y1="152" x2="160" y2="128" stroke="#2563eb" stroke-width="5"/><circle cx="160" cy="128" r="7" fill="#2563eb"/>
+      <line x1="300" y1="152" x2="300" y2="104" stroke="#2563eb" stroke-width="5"/><circle cx="300" cy="104" r="7" fill="#2563eb"/>
+      <line x1="440" y1="152" x2="440" y2="80" stroke="#2563eb" stroke-width="5"/><circle cx="440" cy="80" r="7" fill="#2563eb"/>
+      <line x1="580" y1="152" x2="580" y2="56" stroke="#2563eb" stroke-width="5"/><circle cx="580" cy="56" r="7" fill="#2563eb"/>
       <text x="160" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[0] = 1</text>
-      <text x="300" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[1] = 0</text>
-      <text x="440" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[2] = 2</text>
-      <text x="580" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[3] = 1</text>
+      <text x="300" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[1] = 2</text>
+      <text x="440" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[2] = 3</text>
+      <text x="580" y="182" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">x[3] = 4</text>
     </g>
 
     <!-- DFT Magnitude Spectrum Plot -->
@@ -3051,33 +3051,33 @@ export const SVG_FIGURES_UNIT2: Record<string, SvgAsset> = {
       <text x="20" y="34" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#15803d">DFT Magnitude |X[k]| (4 Frequency Bins)</text>
       <line x1="70" y1="178" x2="630" y2="178" stroke="#0f172a" stroke-width="2.5"/>
 
-      <!-- Bin 0: 4.0 -->
+      <!-- Bin 0: 10.0 -->
       <line x1="160" y1="178" x2="160" y2="62" stroke="#059669" stroke-width="6"/><circle cx="160" cy="62" r="7" fill="#059669"/>
-      <text x="160" y="50" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">|X[0]| = 4</text>
+      <text x="160" y="50" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">|X[0]| = 10</text>
       <text x="160" y="208" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">k = 0 (DC)</text>
 
-      <!-- Bin 1: sqrt(2) = 1.414 -->
-      <line x1="300" y1="178" x2="300" y2="137" stroke="#059669" stroke-width="6"/><circle cx="300" cy="137" r="7" fill="#059669"/>
-      <text x="300" y="122" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">1.414</text>
+      <!-- Bin 1: 2*sqrt(2) = 2.83 -->
+      <line x1="300" y1="178" x2="300" y2="145" stroke="#059669" stroke-width="6"/><circle cx="300" cy="145" r="7" fill="#059669"/>
+      <text x="300" y="130" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">2.83 (|-2+2j|)</text>
       <text x="300" y="208" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">k = 1</text>
 
       <!-- Bin 2: 2.0 -->
-      <line x1="440" y1="178" x2="440" y2="120" stroke="#059669" stroke-width="6"/><circle cx="440" cy="120" r="7" fill="#059669"/>
-      <text x="440" y="105" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">|X[2]| = 2</text>
+      <line x1="440" y1="178" x2="440" y2="155" stroke="#059669" stroke-width="6"/><circle cx="440" cy="155" r="7" fill="#059669"/>
+      <text x="440" y="140" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">|X[2]| = 2</text>
       <text x="440" y="208" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0f172a" text-anchor="middle">k = 2 (Nyq)</text>
 
-      <!-- Bin 3: sqrt(2) = 1.414 -->
-      <line x1="580" y1="178" x2="580" y2="137" stroke="#7c3aed" stroke-width="6"/><circle cx="580" cy="137" r="7" fill="#7c3aed"/>
-      <text x="580" y="122" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#6d28d9" text-anchor="middle">1.414</text>
+      <!-- Bin 3: 2*sqrt(2) = 2.83 -->
+      <line x1="580" y1="178" x2="580" y2="145" stroke="#7c3aed" stroke-width="6"/><circle cx="580" cy="145" r="7" fill="#7c3aed"/>
+      <text x="580" y="130" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#6d28d9" text-anchor="middle">2.83 (|-2-2j|)</text>
       <text x="580" y="208" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#6d28d9" text-anchor="middle">k = 3 (Conj)</text>
     </g>
 
     <g transform="translate(25, 540)">
       <rect width="695" height="175" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
       <text x="20" y="34" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#0f172a">Conjugate Symmetry for Real Signals:</text>
-      <text x="20" y="70" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• X[1] = -1 + j   and   X[3] = -1 - j  (Exact conjugate pair!)</text>
-      <text x="20" y="106" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• Only bins k = 0 to N/2 carry unique frequency info</text>
-      <text x="20" y="142" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d">• Parseval Check: 1²+0²+2²+1² = 6 = (16+2+4+2)/4 ✓</text>
+      <text x="20" y="70" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• X[1] = -2 + 2j  and  X[3] = -2 - 2j (Exact conjugate pair!)</text>
+      <text x="20" y="106" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• IDFT Check: x[0] = (10 + (-2+2j) + (-2) + (-2-2j)) / 4 = 1</text>
+      <text x="20" y="142" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d">• Parseval Check: 1²+2²+3²+4² = 30 = (100+8+4+8)/4 ✓</text>
     </g>
   </g>
 </svg>`

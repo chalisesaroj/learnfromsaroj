@@ -110,6 +110,14 @@ export interface FormulaBlock {
   derivationContext?: string;
 }
 
+export interface YoutubeVideoEmbed {
+  videoId: string;
+  title: string;
+  channel?: string;
+  topicNote?: string;
+  startSeconds?: number;
+}
+
 export interface SlideData {
   id: number;
   title: string;
@@ -123,6 +131,7 @@ export interface SlideData {
   figureCaption?: string;
   imageUrl?: string; // High-resolution photo asset (e.g. macro strain gauge, bridge, load cell)
   imageCaption?: string;
+  youtubeVideo?: YoutubeVideoEmbed; // Embedded related YouTube educational video
 
   // Text & Structure
   bullets?: string[];

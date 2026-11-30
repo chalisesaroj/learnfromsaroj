@@ -454,6 +454,178 @@ export const SVG_FIGURES_UNIT3: Record<string, SvgAsset> = {
 </svg>`
   },
 
+  u3_fig_ballast_wheatstone_circuits: {
+    id: 'u3_fig_ballast_wheatstone_circuits',
+    filename: 'u3_fig_ballast_wheatstone_circuits.svg',
+    title: 'Figure 3.3: Labelled Circuit Diagrams — Ballast Circuit vs. Wheatstone Bridge',
+    topicRef: '3.3 Circuit Configurations',
+    description:
+      'Side-by-side labelled circuit diagrams of a series Ballast (voltage divider) strain circuit and a four-arm Wheatstone Bridge defining supply voltage Vs and output voltage V0.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <defs>
+    <marker id="arrowBlueBW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrowDarkBW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a" />
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#ffffff" />
+  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <!-- Header -->
+  <rect x="45" y="40" width="1510" height="72" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" />
+  <text x="70" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="700" fill="#0f172a">
+    Labelled Circuit Diagrams: Ballast Circuit &amp; Wheatstone Bridge
+  </text>
+  <text x="1530" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1d4ed8" text-anchor="end">
+    Unit III · Section 3.3
+  </text>
+
+  <!-- ====================================================================== -->
+  <!-- LEFT CARD: BALLAST CIRCUIT -->
+  <!-- ====================================================================== -->
+  <rect x="45" y="130" width="735" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="65" y="146" width="695" height="48" rx="6" fill="#eff6ff" />
+  <text x="412" y="178" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="700" fill="#1e3a8a" text-anchor="middle">
+    A. Ballast (Voltage-Divider) Circuit
+  </text>
+
+  <!-- +Vs Terminal & Current I -->
+  <circle cx="275" cy="235" r="7" fill="#1d4ed8" />
+  <text x="275" y="218" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="700" fill="#1d4ed8" text-anchor="middle">+Vs (DC Supply)</text>
+  <line x1="275" y1="235" x2="275" y2="290" stroke="#0f172a" stroke-width="3" />
+  <line x1="242" y1="245" x2="242" y2="282" stroke="#0f172a" stroke-width="2.5" marker-end="url(#arrowDarkBW)" />
+  <text x="224" y="272" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="700" fill="#0f172a" text-anchor="end">I</text>
+
+  <!-- Fixed Ballast Resistor Rb -->
+  <rect x="250" y="290" width="50" height="98" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="3" />
+  <text x="318" y="335" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#0f172a">Rb</text>
+  <text x="318" y="365" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#475569">(Fixed Ballast Resistor)</text>
+
+  <!-- Node A between Rb and Rg -->
+  <line x1="275" y1="388" x2="275" y2="495" stroke="#0f172a" stroke-width="3" />
+  <circle cx="275" cy="440" r="8" fill="#dc2626" />
+  <text x="252" y="447" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="end">Node A</text>
+
+  <!-- Active Strain Gauge Rg = R0 + ΔR -->
+  <rect x="250" y="495" width="50" height="98" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="3" />
+  <line x1="235" y1="600" x2="315" y2="488" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlueBW)" />
+  <text x="322" y="534" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#1d4ed8">Rg = R₀ + ΔR</text>
+  <text x="322" y="564" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#1e40af">(Active Strain Gauge)</text>
+
+  <!-- Bottom Return & GND -->
+  <line x1="275" y1="593" x2="275" y2="652" stroke="#0f172a" stroke-width="3" />
+  <circle cx="275" cy="622" r="7" fill="#0f172a" />
+  <line x1="245" y1="652" x2="305" y2="652" stroke="#0f172a" stroke-width="3" />
+  <line x1="256" y1="662" x2="294" y2="662" stroke="#0f172a" stroke-width="3" />
+  <line x1="266" y1="672" x2="284" y2="672" stroke="#0f172a" stroke-width="3" />
+  <text x="225" y="665" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#334155" text-anchor="end">GND (0 V)</text>
+
+  <!-- Output Terminals V0 across Rg -->
+  <line x1="275" y1="440" x2="575" y2="440" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,4" />
+  <circle cx="575" cy="440" r="7" fill="#ffffff" stroke="#dc2626" stroke-width="3" />
+  <text x="595" y="448" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#dc2626">+</text>
+
+  <line x1="275" y1="622" x2="575" y2="622" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="6,4" />
+  <circle cx="575" cy="622" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="3" />
+  <text x="595" y="629" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#0f172a">−</text>
+
+  <!-- Output Voltmeter Circle V0 -->
+  <line x1="635" y1="440" x2="635" y2="495" stroke="#dc2626" stroke-width="2.5" />
+  <line x1="635" y1="567" x2="635" y2="622" stroke="#0f172a" stroke-width="2.5" />
+  <circle cx="635" cy="531" r="36" fill="#fef2f2" stroke="#dc2626" stroke-width="3" />
+  <text x="635" y="539" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#b91c1c" text-anchor="middle">V₀</text>
+  <text x="684" y="528" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" font-weight="700" fill="#b91c1c">Output</text>
+  <text x="684" y="554" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="18" fill="#475569">across Rg</text>
+
+  <!-- Bottom Equations Strip (Left) -->
+  <rect x="70" y="700" width="685" height="135" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="92" y="736" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#0f172a">
+    Key Series Divider Relations:
+  </text>
+  <text x="92" y="774" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1d4ed8">
+    I = Vs / (Rb + Rg)        and        V₀ = I · Rg = Vs · [ Rg / (Rb + Rg) ]
+  </text>
+  <text x="92" y="812" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#991b1b" font-weight="600">
+    Resting DC voltage V₀,rest = Vs / 2 (when Rb = R₀) — large DC offset!
+  </text>
+
+  <!-- ====================================================================== -->
+  <!-- RIGHT CARD: WHEATSTONE BRIDGE CIRCUIT -->
+  <!-- ====================================================================== -->
+  <rect x="805" y="130" width="750" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <rect x="825" y="146" width="710" height="48" rx="6" fill="#ecfdf5" />
+  <text x="1180" y="178" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="700" fill="#065f46" text-anchor="middle">
+    B. Wheatstone Bridge (4-Arm Differential) Circuit
+  </text>
+
+  <!-- Excitation +Vs Top & GND Bottom -->
+  <circle cx="1180" cy="235" r="7" fill="#1d4ed8" />
+  <text x="1180" y="218" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="700" fill="#1d4ed8" text-anchor="middle">+Vs (Excitation Supply)</text>
+  <line x1="1180" y1="235" x2="1180" y2="275" stroke="#0f172a" stroke-width="3" />
+
+  <line x1="1180" y1="595" x2="1180" y2="646" stroke="#0f172a" stroke-width="3" />
+  <line x1="1150" y1="646" x2="1210" y2="646" stroke="#0f172a" stroke-width="3" />
+  <line x1="1161" y1="656" x2="1199" y2="656" stroke="#0f172a" stroke-width="3" />
+  <line x1="1171" y1="666" x2="1189" y2="666" stroke="#0f172a" stroke-width="3" />
+  <text x="1225" y="658" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#334155">GND (0 V)</text>
+
+  <!-- Diamond Bridge Lines: Top(1180,275), Right(1340,435), Bottom(1180,595), Left(1020,435) -->
+  <path d="M 1180 275 L 1340 435 L 1180 595 L 1020 435 Z" fill="none" stroke="#0f172a" stroke-width="3" />
+
+  <!-- Arm R1 (Top-Left, midpoint 1100, 355) -->
+  <rect x="1062" y="340" width="76" height="30" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" transform="rotate(-45 1100 355)" />
+  <text x="1048" y="325" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#dc2626" text-anchor="end">R₁</text>
+  <text x="1048" y="352" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="18" fill="#475569" text-anchor="end">(Arm 1)</text>
+
+  <!-- Arm R2 (Top-Right, midpoint 1260, 355) -->
+  <rect x="1222" y="340" width="76" height="30" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" transform="rotate(45 1260 355)" />
+  <text x="1312" y="325" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#0f172a">R₂</text>
+  <text x="1312" y="352" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="18" fill="#475569">(Arm 2)</text>
+
+  <!-- Arm R3 (Bottom-Right, midpoint 1260, 515) -->
+  <rect x="1222" y="500" width="76" height="30" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" transform="rotate(-45 1260 515)" />
+  <text x="1312" y="544" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#0f172a">R₃</text>
+  <text x="1312" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="18" fill="#475569">(Arm 3)</text>
+
+  <!-- Arm R4 (Bottom-Left, midpoint 1100, 515) -->
+  <rect x="1062" y="500" width="76" height="30" rx="4" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" transform="rotate(45 1100 515)" />
+  <text x="1048" y="544" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="700" fill="#0f172a" text-anchor="end">R₄</text>
+  <text x="1048" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="18" fill="#475569" text-anchor="end">(Arm 4)</text>
+
+  <!-- Mid-Nodes A (Left) and C (Right) -->
+  <circle cx="1020" cy="435" r="8" fill="#1d4ed8" />
+  <text x="998" y="428" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1d4ed8" text-anchor="end">Node A (−)</text>
+  <text x="998" y="456" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#334155" text-anchor="end">VA</text>
+
+  <circle cx="1340" cy="435" r="8" fill="#dc2626" />
+  <text x="1362" y="428" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#dc2626">Node C (+)</text>
+  <text x="1362" y="456" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#334155">VC</text>
+
+  <!-- Differential Output V0 between Node A and Node C -->
+  <line x1="1020" y1="435" x2="1138" y2="435" stroke="#0f172a" stroke-width="2.5" />
+  <line x1="1222" y1="435" x2="1340" y2="435" stroke="#dc2626" stroke-width="2.5" />
+  <text x="1120" y="423" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1d4ed8" text-anchor="middle">−</text>
+  <text x="1240" y="423" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#dc2626" text-anchor="middle">+</text>
+
+  <circle cx="1180" cy="435" r="40" fill="#fef2f2" stroke="#dc2626" stroke-width="3" />
+  <text x="1180" y="443" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="26" font-weight="700" fill="#b91c1c" text-anchor="middle">V₀</text>
+
+  <!-- Bottom Equations Strip (Right) -->
+  <rect x="830" y="700" width="700" height="135" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="852" y="736" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#0f172a">
+    Key Differential Bridge Relations:
+  </text>
+  <text x="852" y="774" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="700" fill="#047857">
+    V₀ = VC − VA = Vs · [ R₃/(R₂+R₃) − R₄/(R₁+R₄) ]
+  </text>
+  <text x="852" y="812" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="19" fill="#0f172a" font-weight="600">
+    Null Balance (V₀ = 0 V): R₁ · R₃ = R₂ · R₄   →   Zero DC offset at rest!
+  </text>
+</svg>`
+  },
+
   u3_fig4: {
     id: 'u3_fig4',
     filename: 'u3_fig4_wheatstone_bridge_configurations.svg',

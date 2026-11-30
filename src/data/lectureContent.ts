@@ -283,7 +283,13 @@ export const SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'Explain that "null" is just a formal word for zero difference.',
-    takeaway: 'Null-Balance = Adjusting an opposing calibrated standard until the difference is exactly zero.'
+    takeaway: 'Null-Balance = Adjusting an opposing calibrated standard until the difference is exactly zero.',
+    youtubeVideo: {
+      videoId: 'CBGehYmmIA8',
+      title: 'The Wheatstone Bridge: Beyond the Basics',
+      channel: 'ECAS',
+      topicNote: 'Null-balance bridge operation, zero-current balance point, and sensitivity.'
+    }
   },
   {
     id: 17,
@@ -464,7 +470,13 @@ export const SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'Help students visualize bits as steps on a ladder. More bits means more steps packed into the same height, making each step smaller.',
-    takeaway: 'An N-bit converter divides the full-scale voltage span into 2^N discrete steps.'
+    takeaway: 'An N-bit converter divides the full-scale voltage span into 2^N discrete steps.',
+    youtubeVideo: {
+      videoId: 'HicZcgdGxZY',
+      title: 'Introduction to ADC and DAC',
+      channel: 'ALL ABOUT ELECTRONICS',
+      topicNote: 'Visualizing analog-to-digital quantization steps, bit resolution, and sampling.'
+    }
   },
   {
     id: 27,
@@ -616,7 +628,13 @@ export const SLIDES_DATA: SlideData[] = [
     ],
     speakerNotes:
       'The car wheel analogy is universal. Every student has seen car wheels appear to turn backwards on video.',
-    takeaway: 'Aliasing is when high-frequency signals sampled too slowly masquerade as false low-frequency ghosts.'
+    takeaway: 'Aliasing is when high-frequency signals sampled too slowly masquerade as false low-frequency ghosts.',
+    youtubeVideo: {
+      videoId: 'yWqrx08UeUs',
+      title: 'Sampling, Aliasing & Nyquist Theorem',
+      channel: '0612 TV w/ NERDfirst',
+      topicNote: 'Clear visual demonstration of undersampling, aliasing, and the Nyquist criterion.'
+    }
   },
   {
     id: 34,
@@ -1608,7 +1626,13 @@ export const SLIDES_DATA: SlideData[] = [
     },
     speakerNotes:
       'Explain the two ISO GUM categories using Figure 5B: Type A comes from statistical analysis of N repeated readings (uA = s / sqrt(N), shrinking by 1/sqrt(N)). Type B comes from datasheets, resolution limits, or calibration certificates using Rectangular (a/sqrt(3)), Triangular (a/sqrt(6)), or Normal (U/k) probability models.',
-    takeaway: 'Type A uses repeated trials (uA = s/√N); Type B uses tolerances/certificates (uB = a/√3, a/√6, or U/k).'
+    takeaway: 'Type A uses repeated trials (uA = s/√N); Type B uses tolerances/certificates (uB = a/√3, a/√6, or U/k).',
+    youtubeVideo: {
+      videoId: 'jdbx5UMQD9k',
+      title: '3.3 A and B Type uncertainty estimates',
+      channel: 'ESTIMATION OF MEASUREMENT UNCERTAINTY IN CHEMICAL ANALYSIS',
+      topicNote: 'Distinguishing Type A statistical repeatability from Type B datasheet & rectangular/triangular bounds.'
+    }
   },
   {
     id: 76,

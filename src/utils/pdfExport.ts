@@ -11,6 +11,8 @@ import { ChapterConfig } from '../data/chaptersData';
 import { SlideData, FormulaSymbolItem } from '../types/chapterDeck';
 import { latexToPngDataUrl } from './mathSvg';
 import { TEXTBOOK_UNIT1_CHAPTER } from '../data/textbookUnit1';
+import { TEXTBOOK_UNIT2_CHAPTER } from '../data/textbookUnit2';
+import { TEXTBOOK_UNIT3_CHAPTER } from '../data/textbookUnit3';
 
 export interface PdfExportOptions {
   layout: 'landscape' | 'handout' | 'book';
@@ -86,6 +88,8 @@ export async function renderLatexToPng(
 export function cleanLatexForPdf(text: string): string {
   if (!text) return '';
   return text
+    // Unwrap markdown links cleanly
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1 ($2)')
     // Strip markdown formatting
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
@@ -778,7 +782,574 @@ export async function exportChapterToPdf(
       return;
     }
 
-    // --- CASE B: GENERAL CHAPTERS (UNITS 2-5 OR CUSTOM DECK) ---
+    // --- CASE A2: SPECIALIZED TEXTBOOK FOR UNIT 2 ---
+    if (chapter.id === 'unit2') {
+      const tb2 = TEXTBOOK_UNIT2_CHAPTER;
+
+      doc.setFillColor(79, 70, 229);
+      doc.rect(0, 0, pageWidth, 5, 'F');
+
+      currentY = 24;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(99, 102, 241);
+      doc.text(`COURSE MODULE · ${tb2.unitNumber.toUpperCase()} (${tb2.hours})`, margin, currentY);
+
+      currentY += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.setTextColor(15, 23, 42);
+      doc.text(tb2.title, margin, currentY);
+      currentY += 10;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(79, 70, 229);
+      doc.text(`Author: ${tb2.author}`, margin, currentY);
+      currentY += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(tb2.department, margin, currentY);
+      currentY += 8;
+
+      // Overview + Learning Outcomes box
+      const ovLines = doc.splitTextToSize(cleanLatexForPdf(tb2.overview), contentWidth - 8);
+      const loLines = tb2.learningOutcomes.map((lo, idx) => `${idx + 1}. ${cleanLatexForPdf(lo)}`);
+      const ovH = ovLines.length * 4.2 + loLines.length * 4.2 + 18;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(margin, currentY, contentWidth, ovH, 2, 2, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(79, 70, 229);
+      doc.text('CHAPTER OVERVIEW & LEARNING OUTCOMES:', margin + 4, currentY + 6);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(51, 65, 85);
+      doc.text(ovLines, margin + 4, currentY + 11);
+      let loY = currentY + 13 + ovLines.length * 4.2;
+      doc.setFontSize(8);
+      loLines.forEach((line) => {
+        doc.text(line, margin + 5, loY);
+        loY += 4.2;
+      });
+      currentY += ovH + 7;
+
+      // Sections 2.1 – 2.9
+      for (let sIdx = 0; sIdx < tb2.sections.length; sIdx++) {
+        const sec = tb2.sections[sIdx];
+        if (onProgress) {
+          onProgress(sIdx + 1, tb2.sections.length, `Composing Section ${sec.number}: ${sec.title}`);
+        }
+        ensureSpace(34, `Section ${sec.number}`);
+        currentY += 5;
+
+        doc.setFillColor(238, 242, 255);
+        doc.roundedRect(margin, currentY, contentWidth, 13, 2, 2, 'F');
+        doc.setFillColor(79, 70, 229);
+        doc.rect(margin, currentY, 3.5, 13, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`${sec.number} ${sec.title}`, margin + 7, currentY + 8.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(sec.hours, pageWidth - margin - 4, currentY + 8.5, { align: 'right' });
+        currentY += 17;
+
+        // Why this matters
+        const whyLines = doc.splitTextToSize(`Why this matters: ${cleanLatexForPdf(sec.whyItMatters)}`, contentWidth - 8);
+        const whyH = whyLines.length * 4 + 6;
+        ensureSpace(whyH + 4, `Section ${sec.number}`);
+        doc.setFillColor(255, 251, 235);
+        doc.setDrawColor(253, 230, 138);
+        doc.roundedRect(margin, currentY, contentWidth, whyH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8.2);
+        doc.setTextColor(120, 53, 15);
+        doc.text(whyLines, margin + 4, currentY + 5);
+        currentY += whyH + 4;
+
+        // Paragraphs
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.8);
+        doc.setTextColor(30, 41, 59);
+        for (const para of sec.paragraphs) {
+          ensureSpace(12, `Section ${sec.number}`);
+          const pLines = doc.splitTextToSize(cleanLatexForPdf(para), contentWidth);
+          doc.text(pLines, margin, currentY);
+          currentY += pLines.length * 4.3 + 3.2;
+        }
+
+        // Equations
+        for (const eq of sec.equations) {
+          ensureSpace(22, `Section ${sec.number}`);
+          const eqImg = await latexToPngDataUrl(eq.tex, contentWidth - 28, true);
+          if (eqImg) {
+            ensureSpace(eqImg.heightMm + 10, `Section ${sec.number}`);
+            doc.addImage(eqImg.dataUrl, 'PNG', (pageWidth - eqImg.widthMm) / 2, currentY, eqImg.widthMm, eqImg.heightMm, undefined, 'FAST');
+            currentY += eqImg.heightMm + 2.5;
+          } else {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.text(cleanLatexForPdf(eq.tex), margin + 4, currentY + 3);
+            currentY += 6;
+          }
+          renderPdfSymbolDefinitions(eq.symbols, `Section ${sec.number}`);
+        }
+
+        // Figure
+        if (sec.figureRef && figurePngMap.has(sec.figureRef)) {
+          const png = figurePngMap.get(sec.figureRef);
+          if (png) {
+            const figH = 56;
+            ensureSpace(figH + 14, `Section ${sec.number}`);
+            const figW = Math.min(contentWidth - 10, 142);
+            doc.addImage(png, 'PNG', (pageWidth - figW) / 2, currentY, figW, figH, undefined, 'FAST');
+            currentY += figH + 3.5;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text(cleanLatexForPdf(sec.figureCaption || ''), pageWidth / 2, currentY, { align: 'center' });
+            currentY += 5;
+          }
+        }
+
+        // Key idea box
+        const kiLines = doc.splitTextToSize(`Key idea: ${cleanLatexForPdf(sec.keyIdea)}`, contentWidth - 8);
+        const kiH = kiLines.length * 4 + 6;
+        ensureSpace(kiH + 4, `Section ${sec.number}`);
+        doc.setFillColor(238, 242, 255);
+        doc.setDrawColor(199, 210, 254);
+        doc.roundedRect(margin, currentY, contentWidth, kiH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        doc.setTextColor(49, 46, 129);
+        doc.text(kiLines, margin + 4, currentY + 5);
+        currentY += kiH + 4;
+
+        // Worked examples
+        for (const ex of sec.workedExamples) {
+          ensureSpace(30, `Section ${sec.number}`);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9);
+          doc.setTextColor(6, 95, 70);
+          doc.text(`Worked Example: ${cleanLatexForPdf(ex.title)}`, margin, currentY);
+          currentY += 4.5;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.3);
+          doc.setTextColor(30, 41, 59);
+          const prLines = doc.splitTextToSize(cleanLatexForPdf(ex.problem), contentWidth);
+          doc.text(prLines, margin, currentY);
+          currentY += prLines.length * 4.1 + 2;
+          for (const st of ex.steps) {
+            ensureSpace(14, `Section ${sec.number}`);
+            const stLines = doc.splitTextToSize(`${st.label}: ${cleanLatexForPdf(st.detail)}`, contentWidth - 4);
+            doc.text(stLines, margin + 2, currentY);
+            currentY += stLines.length * 4 + 1.5;
+            if (st.math) {
+              const mImg = await latexToPngDataUrl(st.math, contentWidth - 20, true);
+              if (mImg) {
+                ensureSpace(mImg.heightMm + 4, `Section ${sec.number}`);
+                doc.addImage(mImg.dataUrl, 'PNG', (pageWidth - mImg.widthMm) / 2, currentY, mImg.widthMm, mImg.heightMm, undefined, 'FAST');
+                currentY += mImg.heightMm + 2.5;
+              }
+            }
+          }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8.3);
+          doc.setTextColor(6, 95, 70);
+          const ansLines = doc.splitTextToSize(`Answer: ${cleanLatexForPdf(ex.finalAnswer)}`, contentWidth);
+          ensureSpace(ansLines.length * 4.2 + 3, `Section ${sec.number}`);
+          doc.text(ansLines, margin, currentY);
+          currentY += ansLines.length * 4.2 + 3;
+        }
+
+        // Common mistake
+        if (sec.commonMistake) {
+          const cmLines = doc.splitTextToSize(`Common mistake (${sec.commonMistake.title}): ${cleanLatexForPdf(sec.commonMistake.explanation)}`, contentWidth - 8);
+          const cmH = cmLines.length * 4 + 6;
+          ensureSpace(cmH + 4, `Section ${sec.number}`);
+          doc.setFillColor(255, 241, 242);
+          doc.setDrawColor(253, 164, 175);
+          doc.roundedRect(margin, currentY, contentWidth, cmH, 2, 2, 'FD');
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.1);
+          doc.setTextColor(159, 18, 57);
+          doc.text(cmLines, margin + 4, currentY + 5);
+          currentY += cmH + 4;
+        }
+
+        // Summary table rows as compact structured list
+        ensureSpace(18, `Section ${sec.number}`);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(51, 65, 85);
+        doc.text(`Section ${sec.number} Summary (${sec.summaryTable.headers.map((h) => cleanLatexForPdf(h)).join(' | ')}):`, margin, currentY);
+        currentY += 4.5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        for (const r of sec.summaryTable.rows) {
+          const rLine = doc.splitTextToSize(`• ${r.map((c) => cleanLatexForPdf(c)).join(' — ')}`, contentWidth - 4);
+          ensureSpace(rLine.length * 3.9 + 1, `Section ${sec.number}`);
+          doc.text(rLine, margin + 2, currentY);
+          currentY += rLine.length * 3.9 + 1.2;
+        }
+        currentY += 3;
+      }
+
+      // Formula Sheet
+      ensureSpace(30, 'Formula Sheet');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Unit II Formula Sheet (2.1 – 2.9)', margin, currentY);
+      currentY += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      for (const f of tb2.formulaSheet) {
+        const line = doc.splitTextToSize(`[${f.section}] ${f.topic}: ${cleanLatexForPdf(f.tex)} (${f.notes})`, contentWidth);
+        ensureSpace(line.length * 4 + 2, 'Formula Sheet');
+        doc.text(line, margin, currentY);
+        currentY += line.length * 4 + 1.5;
+      }
+
+      // 8 Practice Questions with Final Answers
+      ensureSpace(30, 'Practice Questions');
+      currentY += 4;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Practice Questions & Final Answers (8 Problems)', margin, currentY);
+      currentY += 6;
+      for (const pq of tb2.practiceQuestions) {
+        ensureSpace(14, 'Practice Questions');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 41, 59);
+        const qLines = doc.splitTextToSize(`${pq.number}. [${pq.section}] ${cleanLatexForPdf(pq.question)}`, contentWidth);
+        doc.text(qLines, margin, currentY);
+        currentY += qLines.length * 4.1 + 1;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.2);
+        doc.setTextColor(6, 95, 70);
+        const aLines = doc.splitTextToSize(`Answer: ${cleanLatexForPdf(pq.finalAnswer)}`, contentWidth - 4);
+        doc.text(aLines, margin + 4, currentY);
+        currentY += aLines.length * 4 + 2.5;
+      }
+
+      // Resources Table
+      ensureSpace(26, 'Resources');
+      currentY += 4;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Curated Learning Resources', margin, currentY);
+      currentY += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(51, 65, 85);
+      for (const res of tb2.resources) {
+        const resLine = doc.splitTextToSize(`• ${cleanLatexForPdf(res.resource)} | ${res.useItFor} | Sections: ${res.sections}`, contentWidth);
+        ensureSpace(resLine.length * 4 + 1.5, 'Resources');
+        doc.text(resLine, margin, currentY);
+        currentY += resLine.length * 4 + 1.5;
+      }
+
+      drawBookFooter();
+      const safeFilename = `${chapter.code || chapter.id}_${chapter.shortTitle.replace(/[^a-zA-Z0-9]/g, '_')}_Book_Chapter.pdf`;
+      doc.save(safeFilename);
+      if (onProgress) onProgress(totalSlides, totalSlides, 'Book Chapter PDF Complete!');
+      return;
+    }
+
+    // --- CASE A3: SPECIALIZED TEXTBOOK FOR UNIT 3 ---
+    if (chapter.id === 'unit3') {
+      const tb3 = TEXTBOOK_UNIT3_CHAPTER;
+
+      doc.setFillColor(79, 70, 229);
+      doc.rect(0, 0, pageWidth, 5, 'F');
+
+      currentY = 24;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(99, 102, 241);
+      doc.text(`COURSE MODULE · ${tb3.unitNumber.toUpperCase()} (${tb3.hours})`, margin, currentY);
+
+      currentY += 8;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.setTextColor(15, 23, 42);
+      doc.text(tb3.title, margin, currentY);
+      currentY += 10;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(79, 70, 229);
+      doc.text(`Author: ${tb3.author}`, margin, currentY);
+      currentY += 5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(tb3.department, margin, currentY);
+      currentY += 8;
+
+      const ovLines = doc.splitTextToSize(cleanLatexForPdf(tb3.overview), contentWidth - 8);
+      const loLines = tb3.learningOutcomes.map((lo, idx) => `${idx + 1}. ${cleanLatexForPdf(lo)}`);
+      const ovH = ovLines.length * 4.2 + loLines.length * 4.2 + 18;
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(margin, currentY, contentWidth, ovH, 2, 2, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(79, 70, 229);
+      doc.text('CHAPTER OVERVIEW & LEARNING OUTCOMES:', margin + 4, currentY + 6);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(51, 65, 85);
+      doc.text(ovLines, margin + 4, currentY + 11);
+      let loY = currentY + 13 + ovLines.length * 4.2;
+      doc.setFontSize(8);
+      loLines.forEach((line) => {
+        doc.text(line, margin + 5, loY);
+        loY += 4.2;
+      });
+      currentY += ovH + 7;
+
+      for (let sIdx = 0; sIdx < tb3.sections.length; sIdx++) {
+        const sec = tb3.sections[sIdx];
+        if (onProgress) {
+          onProgress(sIdx + 1, tb3.sections.length, `Composing Section ${sec.number}: ${sec.title}`);
+        }
+        ensureSpace(34, `Section ${sec.number}`);
+        currentY += 5;
+
+        doc.setFillColor(238, 242, 255);
+        doc.roundedRect(margin, currentY, contentWidth, 13, 2, 2, 'F');
+        doc.setFillColor(79, 70, 229);
+        doc.rect(margin, currentY, 3.5, 13, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`${sec.number} ${sec.title}`, margin + 7, currentY + 8.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(sec.hours, pageWidth - margin - 4, currentY + 8.5, { align: 'right' });
+        currentY += 17;
+
+        const whyLines = doc.splitTextToSize(`Why this matters: ${cleanLatexForPdf(sec.whyItMatters)}`, contentWidth - 8);
+        const whyH = whyLines.length * 4 + 6;
+        ensureSpace(whyH + 4, `Section ${sec.number}`);
+        doc.setFillColor(255, 251, 235);
+        doc.setDrawColor(253, 230, 138);
+        doc.roundedRect(margin, currentY, contentWidth, whyH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8.2);
+        doc.setTextColor(120, 53, 15);
+        doc.text(whyLines, margin + 4, currentY + 5);
+        currentY += whyH + 4;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.8);
+        doc.setTextColor(30, 41, 59);
+        for (const para of sec.paragraphs) {
+          ensureSpace(12, `Section ${sec.number}`);
+          const pLines = doc.splitTextToSize(cleanLatexForPdf(para), contentWidth);
+          doc.text(pLines, margin, currentY);
+          currentY += pLines.length * 4.3 + 3.2;
+        }
+
+        for (const eq of sec.equations) {
+          ensureSpace(22, `Section ${sec.number}`);
+          const eqImg = await latexToPngDataUrl(eq.tex, contentWidth - 28, true);
+          if (eqImg) {
+            ensureSpace(eqImg.heightMm + 10, `Section ${sec.number}`);
+            doc.addImage(eqImg.dataUrl, 'PNG', (pageWidth - eqImg.widthMm) / 2, currentY, eqImg.widthMm, eqImg.heightMm, undefined, 'FAST');
+            currentY += eqImg.heightMm + 2.5;
+          } else {
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            doc.text(cleanLatexForPdf(eq.tex), margin + 4, currentY + 3);
+            currentY += 6;
+          }
+          renderPdfSymbolDefinitions(eq.symbols, `Section ${sec.number}`);
+        }
+
+        if (sec.figureRef && figurePngMap.has(sec.figureRef)) {
+          const png = figurePngMap.get(sec.figureRef);
+          if (png) {
+            const figH = 56;
+            ensureSpace(figH + 14, `Section ${sec.number}`);
+            const figW = Math.min(contentWidth - 10, 142);
+            doc.addImage(png, 'PNG', (pageWidth - figW) / 2, currentY, figW, figH, undefined, 'FAST');
+            currentY += figH + 3.5;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(7.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text(cleanLatexForPdf(sec.figureCaption || ''), pageWidth / 2, currentY, { align: 'center' });
+            currentY += 5;
+          }
+        }
+
+        const kiLines = doc.splitTextToSize(`Key idea: ${cleanLatexForPdf(sec.keyIdea)}`, contentWidth - 8);
+        const kiH = kiLines.length * 4 + 6;
+        ensureSpace(kiH + 4, `Section ${sec.number}`);
+        doc.setFillColor(238, 242, 255);
+        doc.setDrawColor(199, 210, 254);
+        doc.roundedRect(margin, currentY, contentWidth, kiH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        doc.setTextColor(49, 46, 129);
+        doc.text(kiLines, margin + 4, currentY + 5);
+        currentY += kiH + 4;
+
+        for (const ex of sec.workedExamples) {
+          ensureSpace(30, `Section ${sec.number}`);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9);
+          doc.setTextColor(6, 95, 70);
+          doc.text(`Worked Example: ${cleanLatexForPdf(ex.title)}`, margin, currentY);
+          currentY += 4.5;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.3);
+          doc.setTextColor(30, 41, 59);
+          const prLines = doc.splitTextToSize(cleanLatexForPdf(ex.problem), contentWidth);
+          doc.text(prLines, margin, currentY);
+          currentY += prLines.length * 4.1 + 2;
+          for (const st of ex.steps) {
+            ensureSpace(14, `Section ${sec.number}`);
+            const stLines = doc.splitTextToSize(`${st.label}: ${cleanLatexForPdf(st.detail)}`, contentWidth - 4);
+            doc.text(stLines, margin + 2, currentY);
+            currentY += stLines.length * 4 + 1.5;
+            if (st.math) {
+              const mImg = await latexToPngDataUrl(st.math, contentWidth - 20, true);
+              if (mImg) {
+                ensureSpace(mImg.heightMm + 4, `Section ${sec.number}`);
+                doc.addImage(mImg.dataUrl, 'PNG', (pageWidth - mImg.widthMm) / 2, currentY, mImg.widthMm, mImg.heightMm, undefined, 'FAST');
+                currentY += mImg.heightMm + 2.5;
+              }
+            }
+          }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8.3);
+          doc.setTextColor(6, 95, 70);
+          const ansLines = doc.splitTextToSize(`Answer: ${cleanLatexForPdf(ex.finalAnswer)}`, contentWidth);
+          ensureSpace(ansLines.length * 4.2 + 3, `Section ${sec.number}`);
+          doc.text(ansLines, margin, currentY);
+          currentY += ansLines.length * 4.2 + 3;
+        }
+
+        if (sec.commonMistake) {
+          const cmLines = doc.splitTextToSize(`Common mistake (${sec.commonMistake.title}): ${cleanLatexForPdf(sec.commonMistake.explanation)}`, contentWidth - 8);
+          const cmH = cmLines.length * 4 + 6;
+          ensureSpace(cmH + 4, `Section ${sec.number}`);
+          doc.setFillColor(255, 241, 242);
+          doc.setDrawColor(253, 164, 175);
+          doc.roundedRect(margin, currentY, contentWidth, cmH, 2, 2, 'FD');
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.1);
+          doc.setTextColor(159, 18, 57);
+          doc.text(cmLines, margin + 4, currentY + 5);
+          currentY += cmH + 4;
+        }
+
+        ensureSpace(18, `Section ${sec.number}`);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(51, 65, 85);
+        doc.text(`Section ${sec.number} Summary (${sec.summaryTable.headers.map((h) => cleanLatexForPdf(h)).join(' | ')}):`, margin, currentY);
+        currentY += 4.5;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        for (const r of sec.summaryTable.rows) {
+          const rLine = doc.splitTextToSize(`• ${r.map((c) => cleanLatexForPdf(c)).join(' — ')}`, contentWidth - 4);
+          ensureSpace(rLine.length * 3.9 + 1, `Section ${sec.number}`);
+          doc.text(rLine, margin + 2, currentY);
+          currentY += rLine.length * 3.9 + 1.2;
+        }
+        currentY += 3;
+      }
+
+      // 5 Classroom Demos & Schedule
+      ensureSpace(26, 'Classroom Demos');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Five 10-Minute Classroom Demos & 6-Hour Lecture Plan', margin, currentY);
+      currentY += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(30, 41, 59);
+      for (const d of tb3.classroomDemos) {
+        const dLine = doc.splitTextToSize(`${d.title}: ${d.activity} (${d.lesson})`, contentWidth);
+        ensureSpace(dLine.length * 4 + 1.5, 'Classroom Demos');
+        doc.text(dLine, margin, currentY);
+        currentY += dLine.length * 4 + 1.5;
+      }
+      currentY += 2;
+      for (const lp of tb3.lecturePlan) {
+        const lpLine = doc.splitTextToSize(`• ${lp.session} (${lp.time}): ${lp.topics}`, contentWidth);
+        ensureSpace(lpLine.length * 4 + 1, 'Lecture Plan');
+        doc.text(lpLine, margin, currentY);
+        currentY += lpLine.length * 4 + 1;
+      }
+
+      // Formula Sheet
+      ensureSpace(30, 'Formula Sheet');
+      currentY += 4;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Unit III Formula Sheet (3.1 – 3.4)', margin, currentY);
+      currentY += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      for (const f of tb3.formulaSheet) {
+        const line = doc.splitTextToSize(`[${f.section}] ${f.topic}: ${cleanLatexForPdf(f.tex)} (${f.notes})`, contentWidth);
+        ensureSpace(line.length * 4 + 2, 'Formula Sheet');
+        doc.text(line, margin, currentY);
+        currentY += line.length * 4 + 1.5;
+      }
+
+      // 8 Practice Questions with Final Answers
+      ensureSpace(30, 'Practice Questions');
+      currentY += 4;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(15, 23, 42);
+      doc.text('Classroom Quiz & Practice Questions (8 Problems)', margin, currentY);
+      currentY += 6;
+      for (const pq of tb3.practiceQuestions) {
+        ensureSpace(14, 'Practice Questions');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 41, 59);
+        const qLines = doc.splitTextToSize(`${pq.number}. [${pq.section}] ${cleanLatexForPdf(pq.question)}`, contentWidth);
+        doc.text(qLines, margin, currentY);
+        currentY += qLines.length * 4.1 + 1;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.2);
+        doc.setTextColor(6, 95, 70);
+        const aLines = doc.splitTextToSize(`Answer: ${cleanLatexForPdf(pq.finalAnswer)}`, contentWidth - 4);
+        doc.text(aLines, margin + 4, currentY);
+        currentY += aLines.length * 4 + 2.5;
+      }
+
+      drawBookFooter();
+      const safeFilename = `${chapter.code || chapter.id}_${chapter.shortTitle.replace(/[^a-zA-Z0-9]/g, '_')}_Book_Chapter.pdf`;
+      doc.save(safeFilename);
+      if (onProgress) onProgress(totalSlides, totalSlides, 'Book Chapter PDF Complete!');
+      return;
+    }
+
+    // --- CASE B: GENERAL CHAPTERS (UNITS 4-5 OR CUSTOM DECK) ---
     // Top colored banner
     doc.setFillColor(79, 70, 229);
     doc.rect(0, 0, pageWidth, 5, 'F');

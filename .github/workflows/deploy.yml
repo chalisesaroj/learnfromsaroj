@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -27,8 +27,10 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build project
         run: npm run build
-      - name: Prevent Jekyll processing
-        run: touch dist/.nojekyll
+      - name: Add SPA fallback and prevent Jekyll processing
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
