@@ -1,304 +1,537 @@
-import React, { useState, useEffect } from 'react';
-import { CHAPTERS, ChapterId, SyllabusSection } from '../data/chaptersData';
-import { BookOpen, CheckCircle2, AlertCircle, HelpCircle, Clock, ChevronDown, ChevronUp, GraduationCap, Award } from 'lucide-react';
-
+import React, { useState } from 'react';
+import { OFFICIAL_MEC232_SYLLABUS, OfficialUnitSyllabus } from '../data/syllabusData';
 import { ChapterConfig } from '../data/chaptersData';
+import {
+  ChevronDown,
+  ChevronUp,
+  Presentation,
+  BookOpen,
+  Calculator
+} from 'lucide-react';
 
 export interface SyllabusGuideProps {
   currentChapterId?: string;
   activeChapterConfig?: ChapterConfig;
   availableChapters?: ChapterConfig[];
   onChapterChange?: (id: any) => void;
+  onOpenDeck?: (chapterId: string) => void;
+  onOpenBook?: (chapterId: string) => void;
+  onOpenTutorial?: (chapterId: string) => void;
 }
 
+type SyllabusFilter = 'all' | 'units' | 'practicals' | 'evaluation';
+
 export const SyllabusGuide: React.FC<SyllabusGuideProps> = ({
-  currentChapterId = 'unit1',
-  activeChapterConfig,
-  availableChapters = Object.values(CHAPTERS),
-  onChapterChange
+  onOpenDeck,
+  onOpenBook,
+  onOpenTutorial
 }) => {
-  const [activeChapterId, setActiveChapterId] = useState<string>(currentChapterId);
-  const [expandedSection, setExpandedSection] = useState<string | null>('1.1');
+  const [filter, setFilter] = useState<SyllabusFilter>('all');
+  const [expandedUnits, setExpandedUnits] = useState<Record<string, boolean>>({
+    'Unit I': true,
+    'Unit II': true,
+    'Unit III': true,
+    'Unit IV': true,
+    'Unit V': true,
+    'Unit VI': true
+  });
 
-  // Sync with prop
-  useEffect(() => {
-    if (currentChapterId) {
-      setActiveChapterId(currentChapterId);
-      const ch = activeChapterConfig || availableChapters.find(c => c.id === currentChapterId) || CHAPTERS[currentChapterId as ChapterId];
-      if (ch && ch.syllabusSections && ch.syllabusSections.length > 0) {
-        setExpandedSection(ch.syllabusSections[0].number);
-      }
-    }
-  }, [currentChapterId, activeChapterConfig, availableChapters]);
+  const s = OFFICIAL_MEC232_SYLLABUS;
 
-  const handleChapterSwitch = (id: string) => {
-    setActiveChapterId(id);
-    const ch = availableChapters.find(c => c.id === id) || CHAPTERS[id as ChapterId];
-    if (ch && ch.syllabusSections && ch.syllabusSections.length > 0) {
-      setExpandedSection(ch.syllabusSections[0].number);
-    }
-    if (onChapterChange) {
-      onChapterChange(id);
-    }
+  const toggleUnit = (unitNumber: string) => {
+    setExpandedUnits((prev) => ({
+      ...prev,
+      [unitNumber]: !prev[unitNumber]
+    }));
   };
 
-  const chapter = activeChapterConfig || availableChapters.find(c => c.id === activeChapterId) || CHAPTERS[activeChapterId as ChapterId] || CHAPTERS.unit1;
-
-  const toggleSection = (num: string) => {
-    setExpandedSection(expandedSection === num ? null : num);
+  const expandAllUnits = (open: boolean) => {
+    const next: Record<string, boolean> = {};
+    s.units.forEach((u) => {
+      next[u.unitNumber] = open;
+    });
+    setExpandedUnits(next);
   };
+
+  const renderUnitTopics = (unit: OfficialUnitSyllabus) => (
+    <ol className="space-y-2 text-sm text-slate-800">
+      {unit.topics.map((topic) => (
+        <li key={`${unit.unitNumber}-${topic.code}`} className="leading-relaxed">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-mono text-xs font-semibold text-indigo-700 tabular-nums shrink-0 min-w-[2.5rem]">
+              {topic.code}
+            </span>
+            <span className="font-medium text-slate-900">{topic.title}</span>
+          </div>
+          {topic.subtopics && topic.subtopics.length > 0 && (
+            <ul className="mt-1.5 ml-10 space-y-1 border-l border-slate-200 pl-3.5">
+              {topic.subtopics.map((sub) => (
+                <li
+                  key={`${unit.unitNumber}-${sub.code}`}
+                  className="flex items-baseline gap-2.5 text-xs sm:text-sm text-slate-700"
+                >
+                  <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0 min-w-[2.75rem]">
+                    {sub.code}
+                  </span>
+                  <span>{sub.title}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Syllabus Header Banner */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="font-mono text-indigo-700 font-bold text-xs">
-              MEC 232 (3-1-1) · 3 Credits
-            </span>
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs text-slate-700 font-medium">BE Mechanical · Total: 45 Hours (Full Marks: 100, Pass Marks: 45)</span>
-            <span className="text-xs text-slate-400">·</span>
-            <span className="text-xs font-mono text-indigo-700 font-semibold">Instructor: Er. Saroj Chalise</span>
+    <section className="space-y-8 py-2">
+      {/* Official Course Header */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 lg:p-10 space-y-6">
+        <div className="space-y-2 border-b border-slate-200 pb-6">
+          <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-xs sm:text-sm text-indigo-700 font-semibold">
+            <span>{s.university}</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>{s.faculty}</span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span className="text-slate-600 font-medium">{s.program} ({s.level})</span>
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            {chapter.title} ({chapter.hours})
-          </h2>
-          <p className="text-sm text-slate-600 mt-1 max-w-3xl leading-relaxed">
-            {chapter.summary}
-          </p>
+
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 text-balance">
+            {s.courseCode}: {s.courseTitle} ({s.creditStructure})
+          </h1>
+
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600 pt-1 tabular-nums">
+            <span>
+              <strong className="text-slate-900 font-semibold">Credits:</strong> {s.credits}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              <strong className="text-slate-900 font-semibold">Nature:</strong> {s.natureOfCourse}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              <strong className="text-slate-900 font-semibold">Total Lectures:</strong> {s.totalLectures}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              <strong className="text-slate-900 font-semibold">Full Marks:</strong> {s.fullMarks}
+            </span>
+            <span aria-hidden="true" className="text-slate-300">·</span>
+            <span>
+              <strong className="text-slate-900 font-semibold">Pass Marks:</strong> {s.passMarks}
+            </span>
+          </div>
         </div>
 
-        {/* Chapter Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200 shrink-0 flex-wrap">
-          {availableChapters.map((ch) => (
-            <button
-              key={ch.id}
-              onClick={() => handleChapterSwitch(ch.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
-                activeChapterId === ch.id
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-              }`}
-            >
-              {ch.unitNumber} ({ch.hours})
-            </button>
-          ))}
+        {/* Filter Bar */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 flex-wrap">
+            {(
+              [
+                { id: 'all', label: 'Complete Syllabus' },
+                { id: 'units', label: 'Units I–VI (45 hrs)' },
+                { id: 'practicals', label: 'Tutorials & Practicals' },
+                { id: 'evaluation', label: 'Evaluation & Books' }
+              ] as { id: SyllabusFilter; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  filter === tab.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {(filter === 'all' || filter === 'units') && (
+            <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => expandAllUnits(true)}
+                className="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
+              >
+                Expand All Units
+              </button>
+              <button
+                type="button"
+                onClick={() => expandAllUnits(false)}
+                className="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 transition-colors whitespace-nowrap shrink-0"
+              >
+                Collapse All
+              </button>
+            </div>
+          )}
         </div>
+
+        {/* 1. Course Description, 2. General Objectives, 3. Methods of Instruction */}
+        {filter === 'all' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+            <div className="lg:col-span-5 space-y-5">
+              <div className="space-y-2">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  1. Course Description
+                </h2>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {s.courseDescription}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-slate-200 space-y-1.5">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  3. Methods of Instruction
+                </h2>
+                <p className="text-sm text-slate-700 font-medium">
+                  {s.methodsOfInstruction}
+                </p>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 space-y-3">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                2. General Objectives
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                The general objective of this course is to equip students with essential skills in experimental techniques and real-life problem-solving methods for a wide range of engineering challenges. Specifically, the course aims to enable students to:
+              </p>
+              <ul className="space-y-2 text-sm text-slate-800 list-disc pl-5 leading-relaxed">
+                {s.generalObjectives.map((obj, idx) => (
+                  <li key={idx}>{obj}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Learning Objectives Card */}
-      {activeChapterId === 'unit4' ? (
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
-            <Award className="w-4 h-4" />
-            <span>Unit IV Core Syllabus Learning Objectives (Syllabus Mandate):</span>
+      {/* 4. Contents in Detail (Specific Objectives + Unit Topics) */}
+      {(filter === 'all' || filter === 'units') && (
+        <div className="space-y-4">
+          <div className="border-b border-slate-200 pb-3 flex items-baseline justify-between gap-4 flex-wrap">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              4. Contents in Detail
+            </h2>
+            <span className="text-xs sm:text-sm text-slate-500 font-mono tabular-nums">
+              6 Units · Total {s.totalLectures}
+            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Identify principles &amp; types of sensors and transducers:</strong> Differentiate primary sensing detectors from electrical transducers, active (self-generating) vs passive (externally excited) taxonomy, and static/dynamic metrics.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Measure force, torque, and moment:</strong> Structural load cells (S-beam, shear web, column), full-bridge circuit scaling, 6-DOF cross-talk calibration matrices [F]=[C][V], and shaft torque rosettes with RF telemetry.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Apply pressure and flow measurement tools:</strong> U-tube &amp; inclined manometers, Bourdon tubes, MEMS piezoresistive diaphragms, Pitot-static Bernoulli airspeed, and Venturi/orifice differential flow meters.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Employ visualization &amp; thermal/vibration sensors:</strong> PIV laser sheet correlation, Z-type Schlieren optics (dn/dy), BOS, RTD PT100 3-wire bridges, thermocouple CJC Seebeck loops, Stefan-Boltzmann pyrometry, and seismic accelerometers.</span>
-            </div>
+
+          <div className="space-y-4">
+            {s.units.map((unit) => {
+              const isOpen = !!expandedUnits[unit.unitNumber];
+              return (
+                <div
+                  key={unit.unitNumber}
+                  className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleUnit(unit.unitNumber)}
+                    className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium tabular-nums">
+                        <span className="font-mono font-bold text-indigo-700">
+                          {unit.unitNumber}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono">{unit.hours}</span>
+                        {!unit.chapterId && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-slate-500">Syllabus specification</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                        {unit.unitNumber}: {unit.title}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      {isOpen ? (
+                        <ChevronUp className="w-5 h-5 text-indigo-700" />
+                      ) : (
+                        <ChevronDown className="w-5 h-5 text-slate-400" />
+                      )}
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-slate-200 space-y-5">
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        {/* Specific Objectives */}
+                        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-2.5">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                            Specific Objectives
+                          </h4>
+                          <ul className="space-y-2 text-xs sm:text-sm text-slate-700 list-disc pl-4 leading-relaxed">
+                            {unit.specificObjectives.map((obj, idx) => (
+                              <li key={idx}>{obj}</li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Contents */}
+                        <div className="lg:col-span-7 space-y-3">
+                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                            Contents ({unit.hours})
+                          </h4>
+                          {renderUnitTopics(unit)}
+                        </div>
+                      </div>
+
+                      {unit.chapterId && (onOpenDeck || onOpenBook) && (
+                        <div className="pt-3 border-t border-slate-200 flex items-center flex-wrap gap-2.5">
+                          {onOpenDeck && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenDeck(unit.chapterId!)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                            >
+                              <Presentation className="w-3.5 h-3.5" />
+                              <span>Open {unit.unitNumber} Deck</span>
+                            </button>
+                          )}
+                          {onOpenBook && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenBook(unit.chapterId!)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                            >
+                              <BookOpen className="w-3.5 h-3.5 text-rose-600" />
+                              <span>Read {unit.unitNumber} Book</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
-      ) : activeChapterId === 'unit3' ? (
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
-            <Award className="w-4 h-4" />
-            <span>Unit III Core Syllabus Learning Objectives (Syllabus Mandate):</span>
+      )}
+
+      {/* 5. List of Tutorials & 6. Practical Works */}
+      {(filter === 'all' || filter === 'practicals') && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Tutorials Table */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+            <div className="border-b border-slate-200 pb-3 flex items-baseline justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                5. List of Tutorials
+              </h2>
+              <span className="text-xs font-mono text-slate-500 tabular-nums">
+                {s.tutorials.length} Tutorials
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500 uppercase tracking-wider">
+                    <th className="py-2.5 pr-3 font-semibold w-14">S.N.</th>
+                    <th className="py-2.5 px-2 font-semibold">Tutorials</th>
+                    {onOpenTutorial && (
+                      <th className="py-2.5 pl-2 font-semibold text-right">Sheet</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 tabular-nums">
+                  {s.tutorials.map((tut) => (
+                    <tr key={tut.sn}>
+                      <td className="py-3 pr-3 font-mono font-semibold text-slate-600 align-top">
+                        {tut.sn}
+                      </td>
+                      <td className="py-3 px-2 text-slate-800 align-top leading-relaxed">
+                        {tut.title}
+                      </td>
+                      {onOpenTutorial && (
+                        <td className="py-3 pl-2 text-right align-top">
+                          {tut.chapterId && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenTutorial(tut.chapterId!)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-emerald-700 whitespace-nowrap shrink-0"
+                            >
+                              <Calculator className="w-3 h-3" />
+                              <span>Open</span>
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Understand the concept &amp; significance of gauge factor:</strong> First-principles derivation GF = 1 + 2ν + (Δρ/ρ₀)/ε, Poisson's contraction, piezoresistivity, and alloy benchmarks.</span>
+
+          {/* Practical Works Table */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
+            <div className="border-b border-slate-200 pb-3 flex items-baseline justify-between gap-2">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                6. Practical Works
+              </h2>
+              <span className="text-xs font-mono text-slate-500 tabular-nums">
+                {s.practicals.length} Experiments
+              </span>
             </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Differentiate bonded vs unbonded strain gauges:</strong> Backing carriers, adhesive shear transfer, fatigue endurance, and unbonded wire flexures for accelerometer &amp; pressure sensing.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Learn various circuit configurations used with strain gauges:</strong> Ballast circuit ($m=1$ sensitivity peak), Wheatstone bridges (quarter $1\times$, half $2\times$, full $4\times$), and 4-wire Kelvin constant current circuits.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Understand temperature compensation techniques:</strong> Thermal apparent strain mechanisms, adjacent arm dummy balancing, and metallurgical self-temperature compensation (STC-13, STC-23, STC-06).</span>
-            </div>
-          </div>
-        </div>
-      ) : activeChapterId === 'unit2' ? (
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
-            <Award className="w-4 h-4" />
-            <span>Unit II Core Syllabus Learning Objectives (Syllabus Mandate):</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Familiarize with common types of signals:</strong> Continuous vs discrete, periodic vs aperiodic, deterministic vs random, and energy vs power signals.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Acquire and characterize digital signals:</strong> Nyquist-Shannon sampling theorem, aliasing prevention, ADC quantization, and aperture jitter bounds.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Apply signal conditioning methods:</strong> Pre-amplification, analog anti-aliasing filtering, galvanic isolation barriers, and impedance matching.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Utilize signal processing techniques:</strong> Discrete convolution, cross/auto-correlation, FIR vs IIR filtering, and windowing.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 md:col-span-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Fourier / inverse transforms &amp; data presentation:</strong> Continuous FT, Discrete FT (DFT), Cooley-Tukey Radix-2 FFT, IDFT synthesis, and accurate data presentation (Bode, PSD, STFT).</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-xs space-y-3">
-          <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
-            <Award className="w-4 h-4" />
-            <span>Unit I Core Syllabus Learning Objectives:</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Methods of Measurement:</strong> Direct comparison, deflection, and null-balance instruments with loading effects.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Analog vs. Digital:</strong> Resolution, quantization noise, theoretical SNR (6.02N + 1.76 dB), and sampling.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Data Acquisition:</strong> Full multi-stage DAQ pipeline from transducer to microcontroller/DSP bus.</span>
-            </div>
-            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <span><strong>Uncertainty &amp; Safety:</strong> ISO GUM Type A &amp; Type B uncertainty propagation and IEC 61010-1 overvoltage ratings.</span>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500 uppercase tracking-wider">
+                    <th className="py-2.5 pr-3 font-semibold w-14">S.N.</th>
+                    <th className="py-2.5 pl-2 font-semibold">List of Practical</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 tabular-nums">
+                  {s.practicals.map((prac) => (
+                    <tr key={prac.sn}>
+                      <td className="py-3 pr-3 font-mono font-semibold text-slate-600 align-top">
+                        {prac.sn}
+                      </td>
+                      <td className="py-3 pl-2 text-slate-800 align-top leading-relaxed">
+                        {prac.title}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
       )}
 
-      {/* Syllabus Sections Accordion */}
-      <div className="space-y-3">
-        {chapter.syllabusSections.map((sec) => {
-          const isExpanded = expandedSection === sec.number;
-          return (
-            <div
-              key={sec.number}
-              className={`rounded-xl border transition-all overflow-hidden ${
-                isExpanded
-                  ? 'border-indigo-300 bg-white shadow-sm ring-1 ring-indigo-100'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <button
-                onClick={() => toggleSection(sec.number)}
-                className="w-full text-left p-4 flex items-center justify-between gap-4 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center font-mono font-bold text-sm shrink-0">
-                    {sec.number}
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">
-                      {sec.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {sec.specificObjective}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="hidden sm:flex items-center gap-1 text-xs text-slate-600 font-mono bg-slate-100 px-2.5 py-1 rounded-md">
-                    <Clock className="w-3.5 h-3.5 text-indigo-600" />
-                    {sec.hours}
-                  </span>
-                  {isExpanded ? (
-                    <ChevronUp className="w-5 h-5 text-indigo-600" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-slate-400" />
-                  )}
-                </div>
-              </button>
-
-              {isExpanded && (
-                <div className="p-5 pt-0 border-t border-slate-200 mt-2 space-y-4 text-xs">
-                  {/* Core Concepts */}
-                  <div className="space-y-1.5 pt-3">
-                    <h4 className="font-semibold flex items-center gap-1.5 text-xs uppercase tracking-wider text-indigo-700">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      Core Engineering Concepts
-                    </h4>
-                    <ul className="space-y-1.5 pl-5 list-disc text-slate-700 leading-relaxed">
-                      {sec.coreConcepts.map((c, i) => (
-                        <li key={i}>{c}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Difficult Concepts & Misconceptions */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                    <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5">
-                      <h5 className="font-semibold text-amber-900 flex items-center gap-1.5 text-xs">
-                        <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                        Key Difficult Concepts:
-                      </h5>
-                      <ul className="space-y-1 pl-4 list-disc text-slate-700 leading-relaxed text-[11px]">
-                        {sec.difficultConcepts.map((d, i) => (
-                          <li key={i}>{d}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 space-y-1.5">
-                      <h5 className="font-semibold text-rose-900 flex items-center gap-1.5 text-xs">
-                        <HelpCircle className="w-3.5 h-3.5 text-rose-600" />
-                        Common Student Misconceptions:
-                      </h5>
-                      <ul className="space-y-1 pl-4 list-disc text-slate-700 leading-relaxed text-[11px]">
-                        {sec.misconceptions.map((m, i) => (
-                          <li key={i}>{m}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {/* Typical Exam Questions */}
-                  <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
-                    <h5 className="font-semibold text-emerald-800 flex items-center gap-1.5 text-xs">
-                      <GraduationCap className="w-4 h-4 text-emerald-600" />
-                      Representative University Exam Questions:
-                    </h5>
-                    <ul className="space-y-1 pl-4 list-disc text-slate-700 font-mono text-[11px] leading-relaxed">
-                      {sec.examQuestions.map((q, i) => (
-                        <li key={i}>"{q}"</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
+      {/* 7. Evaluation System & 8. Prescribed Books and References */}
+      {(filter === 'all' || filter === 'evaluation') && (
+        <div className="space-y-6">
+          {/* 7. Evaluation System */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+            <div className="border-b border-slate-200 pb-3 flex items-baseline justify-between gap-4 flex-wrap">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                7. Evaluation System
+              </h2>
+              <span className="text-xs sm:text-sm font-mono font-semibold text-indigo-700 tabular-nums">
+                Full Marks: {s.evaluation.fullMarks}
+              </span>
             </div>
-          );
-        })}
-      </div>
-    </div>
+
+            <p className="text-sm text-slate-700 leading-relaxed">
+              {s.evaluation.intro}
+            </p>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-200">
+              <table className="w-full text-left border-collapse text-sm tabular-nums">
+                <thead>
+                  <tr className="bg-slate-100 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-700">
+                    <th className="py-3 px-4 border-r border-slate-200">Internal Evaluation</th>
+                    <th className="py-3 px-4 border-r border-slate-200">Weight</th>
+                    <th className="py-3 px-4 border-r border-slate-200">Marks</th>
+                    <th className="py-3 px-4 border-r border-slate-200">External Evaluation</th>
+                    <th className="py-3 px-4">Marks</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  <tr className="bg-slate-50/70 font-semibold text-slate-900">
+                    <td className="py-2.5 px-4 border-r border-slate-200">Theory</td>
+                    <td className="py-2.5 px-4 border-r border-slate-200 text-slate-500">—</td>
+                    <td className="py-2.5 px-4 border-r border-slate-200 font-mono">{s.evaluation.theoryTotal}</td>
+                    <td rowSpan={9} className="py-4 px-4 border-r border-slate-200 align-middle font-semibold text-slate-900">
+                      {s.evaluation.externalExam}
+                    </td>
+                    <td rowSpan={9} className="py-4 px-4 align-middle font-mono font-bold text-slate-900 text-base">
+                      {s.evaluation.totalExternal}
+                    </td>
+                  </tr>
+                  {s.evaluation.theoryBreakdown.map((item) => (
+                    <tr key={item.component}>
+                      <td className="py-2 px-4 pl-8 border-r border-slate-200 text-slate-700">
+                        {item.component}
+                      </td>
+                      <td className="py-2 px-4 border-r border-slate-200 font-mono text-slate-800">
+                        {item.weight}
+                      </td>
+                      <td className="py-2 px-4 border-r border-slate-200 text-slate-400">—</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-50/70 font-semibold text-slate-900">
+                    <td className="py-2.5 px-4 border-r border-slate-200">Practical</td>
+                    <td className="py-2.5 px-4 border-r border-slate-200 text-slate-500">—</td>
+                    <td className="py-2.5 px-4 border-r border-slate-200 font-mono">{s.evaluation.practicalTotal}</td>
+                  </tr>
+                  {s.evaluation.practicalBreakdown.map((item) => (
+                    <tr key={item.component}>
+                      <td className="py-2 px-4 pl-8 border-r border-slate-200 text-slate-700">
+                        {item.component}
+                      </td>
+                      <td className="py-2 px-4 border-r border-slate-200 font-mono text-slate-800">
+                        {item.weight}
+                      </td>
+                      <td className="py-2 px-4 border-r border-slate-200 text-slate-400">—</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-slate-100 font-bold text-slate-900">
+                    <td className="py-3 px-4 border-r border-slate-200">Total Internal</td>
+                    <td className="py-3 px-4 border-r border-slate-200 text-slate-500">—</td>
+                    <td className="py-3 px-4 border-r border-slate-200 font-mono">{s.evaluation.totalInternal}</td>
+                    <td className="py-3 px-4 border-r border-slate-200">Full Marks</td>
+                    <td className="py-3 px-4 font-mono">{s.evaluation.fullMarks}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5 space-y-1.5">
+              <h3 className="text-sm font-bold text-slate-900">
+                Students&rsquo; Responsibilities
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                {s.evaluation.studentsResponsibilities}
+              </p>
+            </div>
+          </div>
+
+          {/* 8. Prescribed Books and References */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 border-b border-slate-200 pb-3">
+              8. Prescribed Books and References
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2.5">
+                <h3 className="text-sm font-bold text-indigo-700">
+                  Prescribed Textbooks
+                </h3>
+                <ol className="space-y-2 text-sm text-slate-800 list-decimal pl-5 leading-relaxed">
+                  {s.prescribedTextbooks.map((book, idx) => (
+                    <li key={idx}>{book}</li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="text-sm font-bold text-slate-900">
+                  Reference Books
+                </h3>
+                <ol className="space-y-2 text-sm text-slate-700 list-decimal pl-5 leading-relaxed">
+                  {s.referenceBooks.map((book, idx) => (
+                    <li key={idx}>{book}</li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
   );
 };

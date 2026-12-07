@@ -8,6 +8,7 @@ import { TEXTBOOK_UNIT1_CHAPTER } from '../data/textbookUnit1';
 import { TEXTBOOK_UNIT2_CHAPTER } from '../data/textbookUnit2';
 import { TEXTBOOK_UNIT3_CHAPTER } from '../data/textbookUnit3';
 import { DspInteractiveDemos } from './DspInteractiveDemos';
+import { resolvePublicAssetUrl } from '../utils/assetUrl';
 import {
   BookOpen,
   FileDown,
@@ -1776,6 +1777,25 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
                                     }}
                                   />
                                 </div>
+                              </div>
+                            )}
+
+                            {/* Embedded Photograph / Equipment Reference */}
+                            {slide.imageUrl && (
+                              <div className="my-6 space-y-2">
+                                <div className="p-2 sm:p-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex justify-center">
+                                  <img
+                                    src={resolvePublicAssetUrl(slide.imageUrl)}
+                                    alt={slide.imageCaption || slide.title}
+                                    loading="lazy"
+                                    className="max-h-[420px] w-auto max-w-full rounded-xl object-contain"
+                                  />
+                                </div>
+                                {slide.imageCaption && (
+                                  <p className="text-center text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+                                    {slide.imageCaption}
+                                  </p>
+                                )}
                               </div>
                             )}
                           </div>

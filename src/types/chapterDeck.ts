@@ -32,6 +32,7 @@ export type SlideType =
   | 'misconceptions'
   | 'review'
   | 'formula'
+  | 'simulation'
   | 'content';
 
 export interface DefinitionBlock {

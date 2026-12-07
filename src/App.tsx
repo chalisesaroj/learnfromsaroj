@@ -1,23 +1,42 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PresentationViewer } from './components/PresentationViewer';
 import { BookChapterViewer } from './components/BookChapterViewer';
 import { TutorialSection } from './components/TutorialSection';
 import { InteractiveSimulations } from './components/InteractiveSimulations';
 import { InstructorPortfolio } from './components/InstructorPortfolio';
+import { SyllabusGuide } from './components/SyllabusGuide';
 import { ChapterDirectoryHub } from './components/ChapterDirectoryHub';
 import { PdfDownloadModal } from './components/PdfDownloadModal';
 import { CHAPTERS, ChapterConfig } from './data/chaptersData';
 import { ArrowLeft } from 'lucide-react';
 
-type NavTab = 'home' | 'deck' | 'book' | 'tutorial' | 'lab';
+type NavTab = 'home' | 'syllabus' | 'deck' | 'book' | 'tutorial' | 'lab';
 
 export default function App() {
   const [loadedChapters] = useState<ChapterConfig[]>(() => Object.values(CHAPTERS));
-  const [currentChapterId, setCurrentChapterId] = useState<string>('unit1');
-  const [activeNav, setActiveNav] = useState<NavTab>('home');
-  const [isViewingChapter, setIsViewingChapter] = useState<boolean>(false);
+  const [currentChapterId, setCurrentChapterId] = useState<string>(() =>
+    typeof window !== 'undefined' && window.location.hash.startsWith('#/measurement') ? 'unit4' : 'unit1'
+  );
+  const [activeNav, setActiveNav] = useState<NavTab>(() =>
+    typeof window !== 'undefined' && window.location.hash.startsWith('#/measurement') ? 'deck' : 'home'
+  );
+  const [isViewingChapter, setIsViewingChapter] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.location.hash.startsWith('#/measurement')
+  );
   const [isPdfModalOpen, setIsPdfModalOpen] = useState<boolean>(false);
   const [pdfModalInitialLayout, setPdfModalInitialLayout] = useState<'book' | 'landscape' | 'handout'>('book');
+
+  useEffect(() => {
+    const handleHash = () => {
+      if (window.location.hash.startsWith('#/measurement')) {
+        setCurrentChapterId('unit4');
+        setActiveNav('deck');
+        setIsViewingChapter(true);
+      }
+    };
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
 
   const chapter =
     loadedChapters.find((c) => c.id === currentChapterId) || loadedChapters[0] || CHAPTERS.unit1;
@@ -25,6 +44,9 @@ export default function App() {
   const handleSelectNav = (tab: NavTab) => {
     setActiveNav(tab);
     setIsViewingChapter(false);
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#/measurement')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -36,6 +58,7 @@ export default function App() {
 
   const navItems: { id: NavTab; label: string }[] = [
     { id: 'home', label: 'Home' },
+    { id: 'syllabus', label: 'Syllabus' },
     { id: 'deck', label: 'Deck' },
     { id: 'book', label: 'Book' },
     { id: 'tutorial', label: 'Tutorial' },
@@ -44,7 +67,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900">
-      {/* Clean Top Bar: Wordmark + Strictly 5 Navigation Buttons */}
+      {/* Clean Top Bar: Wordmark + Primary Navigation */}
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-8">
           <a
@@ -85,7 +108,43 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 py-5 sm:p-6 lg:p-8 space-y-6">
-        {activeNav === 'home' && <InstructorPortfolio chapters={loadedChapters} />}
+        {activeNav === 'home' && (
+          <InstructorPortfolio
+            chapters={loadedChapters}
+            onOpenSyllabus={() => handleSelectNav('syllabus')}
+            onNavigateTab={(tab) => handleSelectNav(tab)}
+            onOpenUnit4Module={() => {
+              setCurrentChapterId('unit4');
+              setActiveNav('deck');
+              setIsViewingChapter(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {activeNav === 'syllabus' && (
+          <SyllabusGuide
+            availableChapters={loadedChapters}
+            onOpenDeck={(id) => {
+              setCurrentChapterId(id);
+              setActiveNav('deck');
+              setIsViewingChapter(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenBook={(id) => {
+              setCurrentChapterId(id);
+              setActiveNav('book');
+              setIsViewingChapter(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenTutorial={(id) => {
+              setCurrentChapterId(id);
+              setActiveNav('tutorial');
+              setIsViewingChapter(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
 
         {activeNav === 'deck' && !isViewingChapter && (
           <ChapterDirectoryHub

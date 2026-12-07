@@ -82,8 +82,8 @@ function nodeMathRasterizer(
 
 function validateUnit3Slides() {
   const errors: string[] = [];
-  if (UNIT3_SLIDES_DATA.length !== 57) {
-    errors.push(`Expected 57 slides, got ${UNIT3_SLIDES_DATA.length}`);
+  if (UNIT3_SLIDES_DATA.length !== 38) {
+    errors.push(`Expected 38 slides, got ${UNIT3_SLIDES_DATA.length}`);
   }
   UNIT3_SLIDES_DATA.forEach((s, idx) => {
     const expectedId = idx + 1;
@@ -112,7 +112,7 @@ function validateUnit3Slides() {
   if (errors.length > 0) {
     throw new Error('Unit 3 slide validation failed:\n' + errors.join('\n'));
   }
-  console.log(`✓ Validated ${UNIT3_SLIDES_DATA.length} Unit 3 slides (IDs 1..57, assets, bullets<=5, quizzes).`);
+  console.log(`✓ Validated ${UNIT3_SLIDES_DATA.length} Unit 3 slides (IDs 1..38, assets, bullets<=5, quizzes).`);
 }
 
 async function run() {

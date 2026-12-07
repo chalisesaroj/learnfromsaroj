@@ -9,6 +9,9 @@ export function resolvePublicAssetUrl(url: string): string {
   }
   const base = (import.meta as any).env?.BASE_URL || '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  if (normalizedBase !== '/' && url.startsWith(normalizedBase)) {
+    return url;
+  }
   const cleanPath = url.startsWith('/') ? url.slice(1) : url;
   return `${normalizedBase}${cleanPath}`;
 }

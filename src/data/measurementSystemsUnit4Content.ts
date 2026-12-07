@@ -1,579 +1,1246 @@
 /**
  * Unit IV: Measurement Systems (10 hrs)
- * Complete Quarto Reveal.js presentation package and curriculum
- * Author: Er. Saroj Chalise
- * Reference: https://chalisesaroj.github.io/slide/
+ * Professional, Projector-Ready Classroom Presentation
+ * Strict Back-Bench Visibility Standard: 18px–22px / 18pt–22pt across ALL text & figures
+ * Course: MEC 232 (3-1-1) · Instrumentation and Measurement
+ * Pokhara University / BE Mechanical Curriculum Alignment
+ *
+ * Syllabus Scope (Unit IV · Topics 3.1 – 3.7):
+ *   3.1 Sensors and Transducers
+ *   3.2 Force, Moment and Torque Measurement (3.2.1–3.2.4)
+ *   3.3 Flow & Pressure Measurement, Visualization & Fluid Power (3.3.1–3.3.4)
+ *   3.4 Thermal Measurement
+ *   3.5 Pyrometry and Infrared Measurements
+ *   3.6 Distance and Speed Sensors (Electric, Magnetic, Optical & Acoustic)
+ *   3.7 Vibration Measurement
+ *
+ * Instructor: Er. Saroj Chalise
+ * BE Mechanical (IOE Pulchowk, 2014) | ME Mechanical (IOE Pulchowk, 2019)
  */
 
-import { SlideData } from './lectureContent';
+import { SlideData } from '../types/chapterDeck';
+
+import u4SensorsPhoto from '../assets/images/u4_sensors_collection_1796655098938.jpg';
+import u4ManometerBourdonPhoto from '../assets/images/u4_pressure_manometer_bourdon_1796655100152.jpg';
+import u4FlowObstructionPhoto from '../assets/images/u4_flow_obstruction_meters_1796655102582.jpg';
+import u4FlowVisPivPhoto from '../assets/images/u4_flow_visualization_piv_1796655102155.jpg';
+import u4ThermalIrPhoto from '../assets/images/u4_thermal_ir_pyrometry_1796655102933.jpg';
+import u4VibrationAccelPhoto from '../assets/images/u4_vibration_accelerometer_1796655104567.jpg';
 
 export const UNIT4_SLIDES_DATA: SlideData[] = [
+  // =========================================================================
+  // OPENING & UNIT MENTAL MAP (Slides 1 - 4)
+  // =========================================================================
   {
     id: 1,
-    title: "Unit IV: Measurement Systems",
-    subtitle: "Sensors & Transducers, Force/Torque/Moment, Pressure & Flow, Optical Visualization (PIV/Schlieren/BOS), Thermal, Pyrometry & Motion Sensors",
-    sectionTag: "Unit IV · 10 Hours",
-    type: "title",
-    speakerNotes: "Welcome students to Unit IV: Measurement Systems. This comprehensive 10-hour module is the practical cornerstone of instrumentation engineering, covering physical sensor hardware from mechanical force and fluid flow to advanced optical diagnostics and thermal infrared sensors."
+    title: 'UNIT IV: MEASUREMENT SYSTEMS',
+    subtitle: 'Sensor Construction, Schematics, Real Hardware Photos & Live Labs · 10 Hours',
+    sectionTag: 'MEC 232 · BE Mechanical · Unit IV',
+    type: 'title',
+    imageUrl: u4SensorsPhoto,
+    imageCaption:
+      'Industrial sensors: Capacitive, Magnetic/Hall, Ultrasonic, Laser Optical, PT100 RTD & Type-K Thermocouple.',
+    bullets: [
+      '**3.1 Sensors & Transducers:** Primary feeler vs. electrical output; active vs. passive hardware',
+      '**3.2 Force, Moment & Torque:** Load cells, strain gauges, 6-DOF wrist & ±45° torque telemetry',
+      '**3.3 Pressure, Flow & Visualization:** Manometer orientations, Pitot/Venturi, PIV & Schlieren',
+      '**3.4–3.7 Thermal, Pyrometry, Field/Wave & Vibration:** RTD, Thermocouple, IR, Field/Wave & IEPE'
+    ],
+    speakerNotes:
+      'Welcome to Unit IV: Measurement Systems. Over 10 lecture hours, we pair real industrial hardware photos with cutaway schematics, live physics simulations, and clear manometer and flow calculations.',
+    takeaway:
+      'Every instrument turns an invisible push, flow, field, heat, or vibration into a readable signal.'
   },
   {
     id: 2,
-    title: "Course Learning Objectives",
-    subtitle: "Core engineering competencies mandated by university curriculum",
-    sectionTag: "Syllabus Objectives",
-    type: "objectives",
+    title: 'Unit IV Learning Objectives',
+    subtitle: 'Core competencies aligned with the Pokhara University MEC 232 syllabus',
+    sectionTag: 'Syllabus Objectives',
+    type: 'objectives',
     bullets: [
-      "**Identify the principles and types of sensors and transducers**: Distinguish between primary sensors and electrical transducers, active (self-generating) vs passive (externally excited) devices.",
-      "**Measure force, torque, and moment accurately**: Apply strain gauge load cells (S-beam, shear web, column), 6-DOF cross-talk decoupling matrices, and rotary shaft torque telemetry.",
-      "**Apply pressure and flow measurement tools**: Derive Pitot-static Bernoulli velocity equations, configure Venturi/orifice obstruction meters, and apply manometers & MEMS silicon diaphragms.",
-      "**Employ advanced optical flow visualization techniques**: Understand Particle Image Velocimetry (PIV), Z-type Schlieren knife-edge optics ($dn/dy$), and Background Oriented Schlieren (BOS).",
-      "**Utilize thermal, pyrometry, and vibration sensors**: Formulate RTD Callendar-Van Dusen 3-wire lead compensation, thermocouple Seebeck CJC loops, Stefan-Boltzmann radiation, and piezoelectric seismic accelerometers."
+      '**O1 · Sensors & Transducers:** Distinguish primary sensors from electrical transducers and classify active vs. passive types.',
+      '**O2 · Force, Moment & Torque:** Explain load cells, foil strain gauges, 6-DOF balances, and rotary torque shafts.',
+      '**O3 · Pressure & Flow Math:** Compute pressure with vertical, inclined, well, and differential manometers, plus Pitot & obstruction flow.',
+      '**O4 · Flow Visualization & Fluid Power:** Analyze PIV, Schlieren, and BOS optics and safely instrument hydraulic/pneumatic lines.',
+      '**O5 · Thermal, Field/Wave & Vibration:** Compare RTDs, thermocouples, IR pyrometers, field/wave sensors, and accelerometers.'
     ],
-    speakerNotes: "Emphasize that the goal is not merely memorizing formulas, but understanding how to select the right sensor for industrial applications, avoid systematic installation errors, and calibrate real data acquisition systems."
+    speakerNotes:
+      'Walk students through the five Unit IV objectives. Note that the syllabus labels this module Unit IV while numbering its subtopics 3.1 through 3.7.',
+    takeaway:
+      'Know what each sensor looks like, how it works inside, and how to compute accurate engineering readings.'
   },
   {
     id: 3,
-    title: "Unit IV Curriculum Roadmap",
-    subtitle: "Structured 10-hour lecture distribution across 6 core technical domains",
-    sectionTag: "Curriculum Overview",
-    type: "roadmap",
+    title: 'Unit IV Curriculum Roadmap',
+    subtitle: 'How topics 3.1 to 3.7 connect from hardware anatomy to live engineering labs',
+    sectionTag: 'Chapter Mental Map',
+    type: 'roadmap',
     columns: {
       left: [
-        "**4.1 Sensors and Transducers**: Operational definitions, functional stages, active vs passive taxonomy, transfer characteristics.",
-        "**4.2 Force, Moment & Torque**: Load cell architectures (S-type, shear beam, column), 6-DOF multi-axis decoupling, rotary torque shaft telemetry.",
-        "**4.3 Flow & Pressure Measurement**: Pitot-static probes, Venturi meters, manometers, Bourdon tubes, MEMS silicon piezoresistive diaphragms."
+        '**3.1 Sensors & Transducers:** Physical detection, electrical conversion, active vs. passive hardware.',
+        '**3.2 Force, Moment & Torque:** S-beam, shear-beam & canister load cells; 6-DOF wrists; ±45° torque collars.',
+        '**3.3.1 & 3.3.2 Pressure & Flow:** Manometer orientations & formulas, Bourdon/MEMS, Pitot & Venturi meters.'
       ],
       right: [
-        "**4.3.3-4.3.4 Flow Visualization & Fluid Power**: PIV laser sheet correlation, Z-type Schlieren density gradients ($dn/dy$), BOS, hydraulic/pneumatic circuits.",
-        "**4.4 Thermal Measurement**: Liquid-in-glass, RTD PT100 3-wire bridge, thermocouple Seebeck loops & cold junction compensation (CJC).",
-        "**4.5 & 4.6 Pyrometry, Distance & Speed**: Stefan-Boltzmann $E=\\epsilon\\sigma T^4$, optical pyrometry, ultrasonic TOF ranging, and piezoelectric vibration accelerometers."
+        '**3.3.3 & 3.3.4 Visualization & Fluid Power:** Laser PIV, Z-Type Schlieren & BOS labs; hydraulic/pneumatic sensing.',
+        '**3.4 & 3.5 Thermal & Pyrometry:** Expansion dials, 3-wire PT100 RTD, thermocouple CJC, optical & IR cameras.',
+        '**3.6 & 3.7 Field/Wave & Vibration:** Capacitive, magnetic, laser ToF, Doppler echoes & IEPE accelerometers.'
       ]
     },
-    speakerNotes: "Walk students through the progression: we start with fundamental sensor definitions (4.1), tackle mechanical measurements (4.2), fluid dynamics and optical imaging (4.3), and finish with thermal, radiation, and dynamic motion sensors (4.4-4.6)."
+    speakerNotes:
+      'Keep this map in mind: every section pairs hardware photographs, vector schematics, and live interactive simulations.',
+    takeaway:
+      'Unit IV covers the complete sensing toolkit of mechanical, aerospace, and process engineering.'
   },
   {
     id: 4,
-    title: "Why Measurement Systems Matter",
-    subtitle: "From aerospace telemetry to precision industrial automation",
-    sectionTag: "Engineering Motivation",
-    type: "why-matters",
+    title: 'Why Measurement Systems Matter',
+    subtitle: 'Real machines are blind without reliable physical sensing',
+    sectionTag: 'Engineering Motivation',
+    type: 'why-matters',
     bullets: [
-      "**Control System Foundation**: Modern automation, robotics, and flight control rely 100% on fast, low-noise sensor inputs. No control algorithm can outperform a noisy or lagging sensor.",
-      "**Aerodynamic & Turbomachinery Testing**: Wind tunnel testing requires simultaneous multi-axis balance measurement, Pitot rake flow mapping, and non-intrusive Schlieren shock visualization.",
-      "**Predictive Machinery Maintenance**: Piezoelectric accelerometers and infrared thermography detect bearing fatigue and thermal hotspots hundreds of hours before catastrophic plant failure.",
-      "**Energy Efficiency & Billing**: Custody transfer of oil, gas, and steam relies on high-accuracy differential pressure Venturi and ultrasonic flow meters operating under severe conditions."
+      '**Aircraft Flight Safety:** Nose Pitot-static probes tell flight computers airspeed and altitude—clogged ports blind the cockpit.',
+      '**Robotics & Automation:** Multi-axis wrist sensors let robot grippers lift fragile glass without crushing it.',
+      '**Hydropower & Plant Health:** Accelerometers and IR cameras catch failing turbine bearings and hot joints weeks early.',
+      '**Automotive & Medical Precision:** Silicon MEMS chips trigger airbags in milliseconds and regulate ventilators safely.'
     ],
-    speakerNotes: "Give students real-world examples: aircraft airspeed pitot icing causing crashes, rocket engine test stands requiring 6-DOF load cells, and power plant boiler thermocouples operating above 1000 °C."
+    speakerNotes:
+      'Connect each syllabus topic to real engineering systems so students appreciate why sealing, alignment, and mounting decide reliability.',
+    takeaway:
+      'Safe engineering control begins by picking a sensor whose physical construction matches the job.'
   },
+
+  // =========================================================================
+  // SECTION 3.1: SENSORS AND TRANSDUCERS (Slides 5 - 11)
+  // =========================================================================
   {
     id: 5,
-    title: "4.1 Sensors vs. Transducers: Anatomy & Signal Chain",
-    subtitle: "Clarifying definitions and the multi-stage conversion of measurands",
-    sectionTag: "Section 4.1 · Fundamentals",
-    type: "content",
-    bullets: [
-      "**Sensor (Detector)**: The primary physical element that directly interacts with the measurand and undergoes a predictable physical change (e.g., Bourdon tube tip deflects, bimetallic strip bends).",
-      "**Transducer**: A complete device that converts input energy from one physical domain into a usable output in another domain—typically an electrical signal ($V$, $I$, or $f$).",
-      "**Two-Stage Transducer Architecture**:",
-      "1. *Primary Sensing Element*: Converts measurand into an intermediate mechanical displacement or strain (e.g., elastic diaphragm).",
-      "2. *Secondary Transduction Element*: Converts intermediate mechanical state into an electrical parameter (e.g., piezoresistive bridge converts strain to $\\Delta V$).",
-      "**Rule of Thumb**: *All electrical transducers contain sensors, but not all sensors are electrical transducers* (e.g., a mercury-in-glass thermometer is a pure sensor without electrical transduction)."
-    ],
-    speakerNotes: "Ensure students do not use the terms sensor and transducer interchangeably on university exams. A sensor detects; a transducer converts energy form."
+    title: '3.1 Sensors & Transducers',
+    subtitle: 'Primary physical detection vs. electrical energy conversion',
+    sectionTag: 'Section 3.1',
+    type: 'section-divider',
+    speakerNotes:
+      'Introduce Section 3.1 by separating the primary physical feeler (sensor) from the electrical converter (transducer).',
+    takeaway:
+      'A sensor feels the physical world first; a transducer converts that change into an electrical signal.'
   },
   {
     id: 6,
-    title: "4.1 Transducer Taxonomy: Active vs. Passive",
-    subtitle: "Energy origin classification governing signal conditioning complexity",
-    sectionTag: "Section 4.1 · Fundamentals",
-    type: "content",
-    columns: {
-      left: [
-        "**Active Transducers (Self-Generating)**:",
-        "• **Power Source**: Zero external excitation required; extracts energy directly from measurand.",
-        "• **Mechanism**: Direct conversion of physical energy into EMF or electric charge.",
-        "• **Core Examples**: Thermocouple (Seebeck EMF), Piezoelectric crystal (Q = d·F), Photovoltaic cell, Tachometer generator.",
-        "• **Limitation**: Cannot measure purely static DC force in charge mode due to leakage resistance."
-      ],
-      right: [
-        "**Passive Transducers (Externally Excited)**:",
-        "• **Power Source**: Requires external auxiliary DC/AC excitation power supply.",
-        "• **Mechanism**: Modulates an electrical passive circuit parameter ($R$, $L$, or $C$).",
-        "• **Core Examples**: Strain gauge ($\\Delta R$), RTD PT100 ($\\Delta R$), LVDT (inductive core $\\Delta M$), Capacitive pressure cell ($\\Delta C$).",
-        "• **Advantage**: Excellent for both steady-state (DC) and dynamic (AC) measurement."
-      ]
+    title: '3.1 Sensor vs. Transducer: Definition & Chain',
+    subtitle: 'Clarifying terminology and the multi-stage hardware chain',
+    sectionTag: '3.1 Fundamentals',
+    type: 'definition',
+    definition: {
+      term: 'Sensor vs. Transducer',
+      symbol: 'Physical → Electrical',
+      units: 'mV, 4–20 mA, Hz',
+      formalDefinition:
+        'A sensor is the primary detector reacting to a physical quantity. A transducer converts that physical energy into a usable electrical output (voltage, current, or frequency).',
+      operationalMeaning:
+        '1. Primary Sensor: Metal diaphragm flexes under pressure (e.g., mercury bulb needs no wires).\n2. Transduction Element: Bonded foil turns flex into an electrical signal.\n3. Signal Conditioning: Amplifier outputs clean digits or 4–20 mA to a controller.',
+      standardReference: 'Rule: Every electrical transducer contains a sensor',
+      keyImplication: 'A mercury thermometer is a pure sensor; a digital load cell is a full electrical transducer.'
     },
-    speakerNotes: "Highlight the critical trade-off: active transducers like piezoelectric crystals are self-generating but cannot measure purely static force because charge bleeds off through cable insulation resistance."
+    speakerNotes:
+      'Make sure students never treat sensor and transducer as identical on exams. Contrast the pure mechanical thermometer with an electronic weighing cell.',
+    takeaway:
+      'The sensor feels the physical change; the transducer turns that change into electricity.'
   },
   {
     id: 7,
-    title: "Figure 4.1: Sensor & Transducer Classification",
-    subtitle: "Functional signal chain and taxonomy of active vs passive transducers",
-    sectionTag: "Figure 4.1 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig1",
-    speakerNotes: "Walk students through Figure 4.1: on the left, the cascade from physical measurand through primary sensor, transduction element, signal conditioning, to display. On the right, the comparison between self-generating active devices and externally excited passive devices."
+    title: '3.1 Real Sensor Hardware Lineup',
+    subtitle: 'Recognizing industrial probes on a plant floor by sight',
+    sectionTag: '3.1 Real Hardware',
+    type: 'concept',
+    imageUrl: u4SensorsPhoto,
+    imageCaption:
+      'Left to right: Capacitive (gray), Inductive/Hall (yellow), Ultrasonic barrel, Laser block, PT100 RTD & Type-K thermocouple.',
+    bullets: [
+      '**Barrel Proximity Probes (Left):** Plastic/ceramic caps project electric or magnetic fields; threaded steel barrels bolt into brackets.',
+      '**Acoustic & Optical (Center):** Sealed piezo disc sends 40 kHz sound pulses; twin-lens optical block fires and catches laser beams.',
+      '**Thermal Sheaths (Right):** Stainless tubes shield platinum RTD coils or welded Type-K alloy tips inside hot pipes.',
+      '**Rugged Housings:** Metal threads and epoxy potting protect tiny sensing tips from oil, dust, and vibration.'
+    ],
+    speakerNotes:
+      'Give students a visual tour from left to right so they recognize each real sensor housing immediately in a lab or factory.',
+    takeaway:
+      'Outer threads, lenses, and metal sheaths protect specialized internal elements matched to each physical quantity.'
   },
   {
     id: 8,
-    title: "4.1 Sensor Transfer Characteristics & Performance Metrics",
-    subtitle: "Static sensitivity, linearity, hysteresis, and bandwidth matching",
-    sectionTag: "Section 4.1 · Sensor Metrics",
-    type: "content",
-    bullets: [
-      "**Static Sensitivity ($K$)**: Slope of the calibration curve relating output change to input change: $K = \\frac{dy}{dx}$. A linear sensor has constant $K$ across full-scale range.",
-      "**Linearity & Non-Linearity**: Maximum deviation of the calibration curve from an idealized best-fit straight line, expressed as $\\pm \\% \\text{ FSO}$ (Full Scale Output).",
-      "**Hysteresis & Repeatability**: Difference in output reading for the same input measurand depending on whether the input was approached from increasing or decreasing direction.",
-      "**Dynamic Bandwidth & Response Time**: For 1st-order systems (thermometers), governed by time constant $\\tau$ ($63.2\\%$ response). For 2nd-order systems (accelerometers), governed by natural frequency $\\omega_n$ and damping ratio $\\zeta$ ($0.65-0.70$ gives flat frequency response up to $0.2\\,\\omega_n$)."
+    title: '3.1 Active vs. Passive Transducers',
+    subtitle: 'Does the device generate its own voltage or need external power?',
+    sectionTag: '3.1 Taxonomy',
+    type: 'types',
+    typesGrid: [
+      {
+        typeName: 'Active (Self-Generating)',
+        badge: 'No Supply Needed',
+        description:
+          'Draws a tiny bit of energy directly from the physical event to generate its own voltage or charge—no battery or power supply required.',
+        keyFeature: 'Uses 2 signal wires; ideal for temperature differences, light, or fast vibration shocks.',
+        example: 'Thermocouple (mV), Piezoelectric crystal (charge), Solar photodiode (V).'
+      },
+      {
+        typeName: 'Passive (Externally Powered)',
+        badge: 'Needs Excitation',
+        description:
+          'Creates no electricity alone. Instead, the physical change alters resistance (R), inductance (L), or capacitance (C) read by an external supply.',
+        keyFeature: 'Needs DC or AC power, but holds steady readings reliably even when loads stop moving.',
+        example: 'Strain gauge (R), PT100 RTD (R), Capacitive probe (C), LVDT (L).'
+      }
     ],
-    speakerNotes: "Remind students of Unit I concepts: sensitivity is the derivative of the transfer function, and operating beyond the linear range introduces severe harmonic distortion."
+    speakerNotes:
+      'Explain why a piezo crystal (active) cannot weigh a parked truck all afternoon (charge leaks), while a passive strain-gauge load cell holds static weight all day.',
+    takeaway:
+      'Active devices generate their own signal; passive devices modulate R, L, or C under external power.'
   },
   {
     id: 9,
-    title: "4.2 Force Measurement: Load Cell Principles",
-    subtitle: "Elastic spring elements combined with Wheatstone strain gauge bridges",
-    sectionTag: "Section 4.2 · Force & Torque",
-    type: "content",
+    title: 'Figure 4.1A: Sensor-to-Transducer Chain',
+    subtitle: 'Toggle between Schematic diagram and Real Sensor Hardware Photo',
+    sectionTag: '3.1 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig1a',
+    imageUrl: u4SensorsPhoto,
+    imageCaption:
+      'Industrial sensor lineup showing housings, optical windows, and shielded instrumentation leads.',
+    speakerNotes:
+      'Trace the four blocks from left to right: Measurand → Primary Sensor → Transduction Element → Conditioning & Display.',
+    takeaway:
+      'Every electrical transducer follows a four-stage chain from physical feeler to calibrated output.'
+  },
+  {
+    id: 10,
+    title: 'Figure 4.1B: Active vs. Passive Working',
+    subtitle: 'Comparing self-generating energy flow vs. externally powered bridges',
+    sectionTag: '3.1 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig1b',
+    imageUrl: u4SensorsPhoto,
+    imageCaption: 'Hardware lineup including passive RTD/capacitive probes and active thermocouple/piezo probes.',
+    speakerNotes:
+      'Contrast the active self-generating thermocouple/piezo loop (top) with the externally excited R/L/C passive bridge (bottom).',
+    takeaway:
+      'Check for an external power wire: passive transducers modulate R, L, or C using excitation voltage.'
+  },
+  {
+    id: 11,
+    title: 'Check Yourself (3.1): Sensors & Transducers',
+    subtitle: 'Quick concept check on active vs. passive sensing',
+    sectionTag: '3.1 Check Yourself',
+    type: 'check-understanding',
+    quiz: {
+      question:
+        'A foil strain gauge creates no voltage on its own—you must power it with a bridge supply so resistance changes produce millivolts. How is it classified?',
+      options: [
+        'Active (self-generating) transducer',
+        'Passive (externally excited) transducer',
+        'Purely mechanical sensor with no electrical output',
+        'Optical radiation pyrometer'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Because a strain gauge only alters its electrical resistance when stretched and relies on external excitation power, it is a passive transducer.'
+    },
+    speakerNotes:
+      'Confirm students distinguish active (generates own EMF/charge) from passive (modulates R, L, or C).',
+    takeaway:
+      'Any transducer needing external power to read R, L, or C changes is passive.'
+  },
+
+  // =========================================================================
+  // SECTION 3.2: FORCE, MOMENT AND TORQUE MEASUREMENT (Slides 12 - 21)
+  // =========================================================================
+  {
+    id: 12,
+    title: '3.2 Force, Moment & Torque',
+    subtitle: 'Load cells, strain gauges, multi-axis wrists & rotary torque telemetry',
+    sectionTag: 'Section 3.2',
+    type: 'section-divider',
+    speakerNotes:
+      'Transition to Section 3.2: explain how forces and torques are measured indirectly by letting calibrated metal flexures deform slightly.',
+    takeaway:
+      'We let a precision metal spring flex microscopically and measure its stretch with bonded gauges.'
+  },
+  {
+    id: 13,
+    title: '3.2.1 Load Cells: Real Hardware & Construction',
+    subtitle: 'Turning heavy pushes and pulls into clean millivolt signals',
+    sectionTag: '3.2.1 Load Cells',
+    type: 'concept',
+    imageUrl: '/assets/unit3/industrial_load_cells.jpg',
+    imageCaption:
+      'Industrial load cells: S-beam tension/compression cell, shear-beam bar, and heavy canister column.',
     bullets: [
-      "**Working Principle**: An external force applied to an engineered elastic spring element generates internal strain $\\epsilon$. Foil strain gauges bonded to the flexure convert $\\epsilon$ into resistance change $\\Delta R$.",
-      "**Hooke's Law & Axial Strain**: For a uniform column under force $F$, axial stress $\\sigma = F/A$ yields axial strain $\\epsilon_{\\text{axial}} = \\frac{F}{A \\cdot E}$, where $E$ is Young's modulus.",
-      "**Full-Bridge Cancellation**: By wiring 4 active strain gauges in a full Wheatstone bridge (2 in tension $+$, 2 in compression $-$), output voltage is quadrupled:",
-      "$$\\frac{V_{\\text{out}}}{V_{\\text{ex}}} = GF \\cdot \\epsilon_{\\text{axial}} \\cdot (1 + \\nu)$$",
-      "**Inherent Benefits**: Cancels off-axis side loads, eliminates temperature drift, and provides rated output typically around $2.0\\,\\text{mV/V}$ at full load."
+      '**Core Concept:** A calibrated steel or aluminum spring block bends microscopically under load and springs back cleanly.',
+      '**Internal Parts:** Machined metal flexure, four foil gauges in a Wheatstone diamond, moisture seal, and shielded cable.',
+      '**Working Step-by-Step:** Load bends the metal → opposed gauges stretch and squeeze → bridge unbalances into proportional mV.',
+      '**Why 6-Wire Cables Help:** Two extra sense wires monitor true voltage at the cell so long cable drops do not spoil accuracy.'
     ],
-    speakerNotes: "Stress why 4-gauge full bridges are the universal industrial standard for load cells: they provide $4\\times$ output sensitivity while passively canceling ambient temperature expansion and bending moments.",
+    speakerNotes:
+      'Point out the machined gauge pockets and welded stainless bellows visible on the real load cell photograph.',
+    takeaway:
+      'A load cell combines a calibrated elastic metal body with four opposed strain gauges to weigh loads reliably.'
+  },
+  {
+    id: 14,
+    title: '3.2.1 Load Cell Types: Geometry & Applications',
+    subtitle: 'Picking the right flexure body for cranes, platforms, or heavy trucks',
+    sectionTag: '3.2.1 Load Cell Types',
+    type: 'types',
+    typesGrid: [
+      {
+        typeName: 'S-Beam (S-Type)',
+        badge: 'Pull & Push',
+        description:
+          'Machined in an "S" profile with threaded top/bottom ends; strain gauges bond onto its central horizontal web.',
+        keyFeature: 'Measures both pulling tension and pushing compression accurately along one axis.',
+        example: 'Crane hanging scales, suspended hoppers, tensile test rigs.'
+      },
+      {
+        typeName: 'Shear Beam',
+        badge: 'Platform Standard',
+        description:
+          'Cantilever steel bar with a thin milled "I-beam" pocket; four foil gauges bond at ±45° inside that pocket.',
+        keyFeature: 'Reads identical weight even if boxes sit slightly off-center on a platform scale.',
+        example: 'Factory floor scales, conveyor weighers, pallet jacks.'
+      },
+      {
+        typeName: 'Canister / Column',
+        badge: 'Heavy Duty',
+        description:
+          'Solid alloy-steel cylinder sealed inside a welded stainless can with vertical and hoop gauges around its waist.',
+        keyFeature: 'Supports 20 to 500+ tonnes in compression with almost zero vertical sag.',
+        example: 'Highway truck weighbridges, railway scales, storage silos.'
+      }
+    ],
+    speakerNotes:
+      'Explain why shear beams replaced simple bending beams on shop scales: diagonal shear in the recessed pocket ignores off-center load placement.',
+    takeaway:
+      'S-beams pull/push, shear beams handle off-center platforms, and canisters carry extreme heavy loads.'
+  },
+  {
+    id: 15,
+    title: '3.2.1 Video Walkthrough: Load Cell Bridge Working',
+    subtitle: 'Visual tour of flexure bending and Wheatstone bridge output',
+    sectionTag: '3.2.1 Video Lab',
+    type: 'concept',
+    bullets: [
+      '**Elastic Spring Action:** Watch how load-bearing steel compresses on top while stretching underneath at the thinned gauge pocket.',
+      '**4-Gauge Diamond Wiring:** Two tension and two compression gauges double sensitivity while canceling uniform temperature expansion.',
+      '**Typical Output Scaling:** Most industrial cells output 2 mV per Volt of supply at full rated load (e.g., 20 mV at 10 V).'
+    ],
     youtubeVideo: {
       videoId: 'xFgHG12t-ug',
       title: 'Load Cell Explained, Types and How It Works',
       channel: 'RealPars',
-      topicNote: 'Industrial load cell construction, strain gauge bridge placement, and mV/V output.'
-    }
-  },
-  {
-    id: 10,
-    title: "4.2.1 Commercial Load Cell Types & Data Acquisition",
-    subtitle: "S-Beam, shear web, and canister column architectures for distinct load regimes",
-    sectionTag: "Section 4.2.1 · Load Cells",
-    type: "content",
-    bullets: [
-      "**S-Type (S-Beam)**: Central bending web flexure with upper/lower threaded lugs ($25\\,\\text{kg}$ to $10\\,\\text{tonnes}$). Used in suspended hoppers, crane scales, and tensile test stands.",
-      "**Shear Beam / Bending**: Measures principal shear stress $\\tau = VQ/Ib$ at $45^\\circ$ ($500\\,\\text{kg}$ to $20\\,\\text{tonnes}$). Immune to shifting load positions on platform scales.",
-      "**Column / Canister**: Solid alloy steel cylinder in compression ($20\\,\\text{tonnes}$ to $500+\\,\\text{tonnes}$). High capacity for truck weighbridges, railway scales, and silos.",
-      "**Pancake / Low-Profile**: Diaphragm shear web with high stiffness and low profile ($1\\,\\text{tonne}$ to $100\\,\\text{tonnes}$). Automotive crash testing and aerospace test rigs.",
-      "**Data Acquisition**: Instrumentation amplifiers with high CMRR (>100 dB), 24-bit delta-sigma ADCs, 6-wire ratiometric sense leads to cancel cable resistance."
-    ],
-    speakerNotes: "Point out why shear beam load cells have largely replaced simple bending beam load cells: shear stress at the neutral axis is independent of the distance from the load point, making them immune to shifting weight positions on a platform."
-  },
-  {
-    id: 11,
-    title: "4.2.2 Strain Gauge Construction in Force Transducers",
-    subtitle: "Foil alloy selection, bonding adhesive creep, and sealing hermetics",
-    sectionTag: "Section 4.2.2 · Construction",
-    type: "content",
-    bullets: [
-      "**Foil Alloy**: Constantan (Cu-Ni alloy, $GF \\approx 2.05$) or Karma (Ni-Cr alloy, $GF \\approx 2.1$) etched onto a $25\\,\\mu\\text{m}$ polyimide backing film.",
-      "**Adhesive Layer**: Heat-cured epoxy or phenolic adhesives provide rigid, creep-free shear transfer between the metal flexure and the foil grid over millions of load cycles.",
-      "**Zero-Balance & Span Compensation Resistors**: Integrated on-flexure copper and nickel foil resistors calibrate zero offset to within $\\pm 0.1\\%\\,\\text{FSO}$ and compensate modulus drop of steel flexures with rising temperature ($E$ drops $\\sim 0.02\\%/^\\circ\\text{C}$).",
-      "**Hermetic Sealing**: Stainless steel laser-welded bellows or IP68 potted silicone rubber prevents humidity penetration, eliminating insulation resistance degradation."
-    ],
-    speakerNotes: "Explain modulus compensation: steel softens slightly as temperature increases, causing greater strain for the same force. A temperature-sensitive resistor in series with excitation reduces bridge voltage just enough to keep overall calibration constant."
-  },
-  {
-    id: 12,
-    title: "4.2.3 Multi-Axis Force & Moment Decoupling (6-DOF)",
-    subtitle: "Simultaneous measurement of $F_x, F_y, F_z$ and $M_x, M_y, M_z$ with calibration matrices",
-    sectionTag: "Section 4.2.3 · 6-DOF Balances",
-    type: "content",
-    bullets: [
-      "**The Multi-Axis Challenge**: In robotics and wind tunnels, aerodynamic bodies experience 3 forces and 3 moments simultaneously. Single flexures exhibit mechanical cross-talk.",
-      "**Linear Decoupling Matrix**: 6 independent Wheatstone bridge output channels $[V] = [V_1, V_2, \\dots, V_6]^T$ relate to orthogonal loads $[F] = [F_x, F_y, F_z, M_x, M_y, M_z]^T$ via a $6\\times 6$ calibration matrix $[C]$:",
-      "$$\\begin{bmatrix} F_x \\\\ F_y \\\\ F_z \\\\ M_x \\\\ M_y \\\\ M_z \\end{bmatrix} = \\begin{bmatrix} C_{11} & C_{12} & \\cdots & C_{16} \\\\ C_{21} & C_{22} & \\cdots & C_{26} \\\\ \\vdots & \\vdots & \\ddots & \\vdots \\\\ C_{61} & C_{62} & \\cdots & C_{66} \\end{bmatrix} \\begin{bmatrix} V_1 \\\\ V_2 \\\\ V_3 \\\\ V_4 \\\\ V_5 \\\\ V_6 \\end{bmatrix}$$",
-      "**Cross-Talk Calibration**: Off-diagonal terms $C_{ij}$ mathematically subtract parasitic strains induced by non-axial loading components."
-    ],
-    speakerNotes: "Describe a robotic wrist sensor: when grasping an object, the robot needs to know both gripping force and tilting moment. Digital signal processors multiply the 6 voltages by the calibration matrix at 10 kHz in real time."
-  },
-  {
-    id: 13,
-    title: "4.2.4 Torque Measurement Systems: Shaft Torsion & Telemetry",
-    subtitle: "Principal $\\pm 45^\\circ$ shear strain rosettes, slip rings vs. wireless inductive telemetry",
-    sectionTag: "Section 4.2.4 · Torque Systems",
-    type: "content",
-    bullets: [
-      "**Torsional Stress & Principal Strains**: When a solid circular shaft of diameter $d$ transmits torque $T$, max surface shear stress is $\\tau = \\frac{16\\,T}{\\pi d^3}$.",
-      "**$45^\\circ$ Principal Axes**: Pure shear resolves into equal tensile strain ($+45^\\circ$) and compressive strain ($-45^\\circ$) along shaft helices:",
-      "$$\\epsilon = \\pm \\frac{\\tau}{2G} = \\pm \\frac{8\\,T}{\\pi G d^3}$$",
-      "**Full Torque Bridge**: Four strain gauges oriented along the $+45^\\circ$ and $-45^\\circ$ principal axes produce a bridge output completely immune to axial tension and bending moments!",
-      "**Data Transmission From Rotating Shafts**:",
-      "1. *Slip-Ring Assemblies*: Physical silver-graphite brushes contacting rotating bronze rings. Simple, but suffers brush bounce, electrical contact noise, and wear above $3000\\,\\text{RPM}$.",
-      "2. *Wireless Telemetry / Rotary Transformers*: Digital RF transmitter and inductive rotary transformers deliver contactless power and transmission at over $25,000\\,\\text{RPM}$ without maintenance."
-    ],
-    speakerNotes: "Highlight why the full bridge arrangement is brilliant for torque: pure bending produces equal strains on opposite gauges that cancel out in the bridge, leaving only the pure torsional signal."
-  },
-  {
-    id: 14,
-    title: "Figure 4.2: Force, Moment & Torque Transducers",
-    subtitle: "Load cell flexures, 6-DOF cross-talk matrix, and rotary torque shaft telemetry",
-    sectionTag: "Figure 4.2 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig2",
-    speakerNotes: "Point out the three panels of Figure 4.2: Panel 1 shows S-beam and shear beam load cell flexures; Panel 2 details the 6-DOF coordinate frame and calibration matrix; Panel 3 illustrates rotating shaft torque telemetry."
-  },
-  {
-    id: 15,
-    title: "4.3 Pressure Measurement: Hydrostatic Manometers",
-    subtitle: "U-tube hydrostatic balance and inclined tube sensitivity enhancement",
-    sectionTag: "Section 4.3.2 · Pressure Gauges",
-    type: "content",
-    bullets: [
-      "**Hydrostatic Working Principle**: Differential pressure $\\Delta P = P_1 - P_2$ supports a vertical column of liquid with density $\\rho_m$:",
-      "$$\\Delta P = P_1 - P_2 = \\rho_m \\cdot g \\cdot \\Delta h$$",
-      "**Primary Standard Status**: Manometers require no calibration because density $\\rho_m$, local gravity $g$, and column height $\\Delta h$ are primary physical dimensions.",
-      "**Inclined Tube Manometer**: For very small gas pressure drops ($< 1\\,\\text{kPa}$), angling one leg at inclination angle $\\theta$ stretches the liquid meniscus scale length $L$:",
-      "$$L = \\frac{\\Delta h}{\\sin(\\theta)} \\quad \\implies \\quad \\text{Sensitivity Gain} = \\frac{1}{\\sin(\\theta)}$$",
-      "**Practical Limitations**: Fragile glass, fluid meniscus surface tension capillary errors, and slow dynamic response (cannot measure rapid pressure transients)."
-    ],
-    speakerNotes: "Explain that an angle of 10 degrees yields a magnification factor of nearly 6x, making 1 mm of water head easily readable as 5.7 mm along the slant."
+      topicNote: '3D walkthrough of load cell metal flexure construction and full-bridge signal wiring.'
+    },
+    speakerNotes:
+      'Play key animation segments showing how two gauges stretch and two squeeze inside the machined pocket.',
+    takeaway:
+      'Full-bridge wiring doubles electrical output and cancels ambient temperature drift automatically.'
   },
   {
     id: 16,
-    title: "4.3.2 Elastic & Digital Pressure Sensors: Bourdon & MEMS",
-    subtitle: "Mechanical Bourdon tubes alongside micromachined silicon piezoresistive diaphragms",
-    sectionTag: "Section 4.3.2 · Elastic & MEMS",
-    type: "content",
-    columns: {
-      left: [
-        "**C-Type Bourdon Tube Gauge**:",
-        "• **Mechanism**: Elliptical cross-section tube uncurls elastically under internal pressure.",
-        "• **Movement**: Toothed rack and pinion gear magnifies 2-3 mm tip deflection into 270° dial pointer sweep.",
-        "• **Pressure Range**: 100 kPa to 700 MPa (industrial boilers, hydraulic lines).",
-        "• **Advantage**: Zero electrical power required; operates during total electrical failure."
-      ],
-      right: [
-        "**Piezoresistive Silicon MEMS**:",
-        "• **Mechanism**: Boron-doped resistor Wheatstone bridge diffused into micro-etched silicon diaphragm.",
-        "• **Performance**: High gauge factor (GF ≈ 100-150), 0.05% FSO accuracy.",
-        "• **Bandwidth**: Ultra-fast microsecond response (10 kHz to 500 kHz).",
-        "• **Interface**: On-chip ASIC amplifier with analog 4-20 mA or digital I2C/SPI output."
-      ]
-    },
-    speakerNotes: "Contrast the durability of passive Bourdon gauges (used everywhere in boiler rooms because they indicate pressure even during total power failure) with MEMS sensors (used in automotive ECUs and smartphones)."
+    title: '3.2.2 Strain Gauge Anatomy Inside Load Cells',
+    subtitle: 'Macro view of etched foil grid, backing layers, and trim resistors',
+    sectionTag: '3.2.2 Strain Gauges',
+    type: 'concept',
+    imageUrl: '/assets/unit3/strain_gauge_macro.jpg',
+    imageCaption:
+      'Macro view of metallic foil gauge: etched Constantan zigzag grid, solder pads, and polyimide backing.',
+    bullets: [
+      '**4-Layer Stack:** Etched copper-nickel foil grid on polyimide film, bonded flat with thin epoxy under protective silicone.',
+      '**Resistance Change:** Stretching pulls the zigzag foil longer and thinner, raising resistance; compression lowers resistance.',
+      '**Temperature Rejection:** Wiring opposed tension and compression pairs cancels room-temperature expansion errors.',
+      '**Factory Trim Foils:** Hidden nickel/copper trim resistors inside load cells fix zero offset and steel stiffness shifts.'
+    ],
+    speakerNotes:
+      'Connect back cleanly to Unit III: this macro photo shows the exact foil grid bonded inside commercial load cells.',
+    takeaway:
+      'Thin foil backing transfers structural stretch faithfully while opposed bridge wiring rejects thermal drift.'
   },
   {
     id: 17,
-    title: "Figure 4.3: Pressure Measurement Instruments",
-    subtitle: "U-tube manometer hydrostatic standard, Bourdon elasticity, and MEMS diaphragm",
-    sectionTag: "Figure 4.3 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig3",
-    speakerNotes: "Guide students through Figure 4.3: observe the liquid column balance in Panel 1, the rack-and-pinion movement translating Bourdon tip motion in Panel 2, and the micro-etched silicon cavity with diffused resistors in Panel 3."
+    title: '3.2.3 Multi-Axis (6-DOF) Force & Moment Sensing',
+    subtitle: 'Measuring 3 directional pushes and 3 twisting moments together',
+    sectionTag: '3.2.3 Multi-Axis Sensing',
+    type: 'concept',
+    bullets: [
+      '**Why Six Axes Matter:** Robot wrists and wind-tunnel wings experience lift, drag, side force, plus roll, pitch, and yaw twists at once.',
+      '**Spoked Wheel Construction:** Machined like a Maltese-cross spoked wheel inside one puck, carrying bridges on vertical and side faces.',
+      '**Mechanical Crosstalk:** Pushing sideways nudges vertical spokes slightly—mixing small unwanted readings into neighboring channels.',
+      '**Calibration Decoupling:** Factory calibration hangs known weights along every axis so software un-mixes pure forces and moments.'
+    ],
+    speakerNotes:
+      'Use a joystick analogy: if you push diagonally, the internal calibration table separates pure X, Y, Z forces from Rx, Ry, Rz torques.',
+    takeaway:
+      'Spoked flexures sense all 6 forces and moments simultaneously, then calibration un-mixes crosstalk.'
   },
   {
     id: 18,
-    title: "4.3.1 Flow Velocity: Pitot-Static Probe Aerodynamics",
-    subtitle: "Stagnation pressure, static pressure, and Bernoulli velocity formulation",
-    sectionTag: "Section 4.3.1 · Flow Measurement",
-    type: "content",
+    title: '3.2.4 Torque Measurement: Shaft Twist & Telemetry',
+    subtitle: 'Measuring pure twist on high-speed shafts without bending errors',
+    sectionTag: '3.2.4 Torque Systems',
+    type: 'concept',
+    imageUrl: '/assets/unit3/shaft_torque_telemetry.jpg',
+    imageCaption:
+      'Rotary shaft torque telemetry collar with ±45° bonded foil gauges and contactless inductive pickup.',
     bullets: [
-      "**Bernoulli Energy Equation along a Streamline**:",
-      "$$P_{\\text{static}} + \\frac{1}{2}\\,\\rho\\,v^2 = P_{\\text{total}} = P_{\\text{stagnation}}$$",
-      "**Pitot-Static Tube Geometry**:",
-      "1. *Stagnation Port*: Open central hole pointing directly into oncoming flow, bringing fluid to zero velocity ($v=0$). Measures total pressure $P_t$.",
-      "2. *Static Ports*: Small flush holes drilled circumferentially around the outer tube wall perpendicular to streamlines. Measures undisturbed static pressure $P_s$.",
-      "**Flow Velocity Formulation**:",
-      "$$v = C_p \\cdot \\sqrt{\\frac{2\\,(P_{\\text{total}} - P_{\\text{static}})}{\\rho}} = C_p \\cdot \\sqrt{\\frac{2\\,\\Delta P}{\\rho}}$$",
-      "**Calibration Factor ($C_p$)**: For well-designed commercial probes, $C_p \\approx 0.995 \\pm 0.005$. Yaw and pitch misalignment within $\\pm 10^\\circ$ induces $< 1\\%$ velocity error."
+      '**Helical Twist Physics:** Twisting a drive shaft stretches surface fibers along +45° diagonals and squeezes along −45°.',
+      '**±45° Shaft Rosette:** Four gauges bonded at ±45° measure pure torque while canceling shaft sag or axial thrust.',
+      '**Slip Rings (Contact):** Stationary brushes rub copper rings to carry wires off slow shafts—cheap, but brushes wear out.',
+      '**Wireless Telemetry (Contactless):** Inductive collar powers rotating electronics with no battery and beams torque data at 25,000+ RPM.'
     ],
-    speakerNotes: "Walk through the derivation carefully. Make sure students realize that the differential pressure transmitter measures dynamic pressure $q = 0.5 \\rho v^2$, and velocity is non-linearly proportional to the square root of differential pressure.",
+    speakerNotes:
+      'Contrast wearing carbon slip-ring brushes with the contactless inductive collar shown in the real photograph.',
+    takeaway:
+      '±45° gauges isolate pure shaft twist; wireless inductive telemetry eliminates wearing brushes.'
+  },
+  {
+    id: 19,
+    title: 'Figure 4.2A: Load Cell Flexure Constructions',
+    subtitle: 'Toggle between Schematic cutaway and real Load Cell Photo',
+    sectionTag: '3.2 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig2a',
+    imageUrl: '/assets/unit3/industrial_load_cells.jpg',
+    imageCaption: 'Real S-beam, shear-beam platform bar, and column canister load cells.',
+    speakerNotes:
+      'Compare how S-beams flex centrally while shear-beams place ±45° gauges inside a milled web pocket.',
+    takeaway:
+      'Flexure geometry and exact gauge placement decide whether tension, platform shear, or heavy compression is measured.'
+  },
+  {
+    id: 20,
+    title: 'Figure 4.2B: 6-DOF Wrist & ±45° Torque Collar',
+    subtitle: 'Toggle between Schematic diagram and real Shaft Telemetry Photo',
+    sectionTag: '3.2 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig2b',
+    imageUrl: '/assets/unit3/shaft_torque_telemetry.jpg',
+    imageCaption: 'Real contactless torque telemetry collar mounted around an industrial drive shaft.',
+    speakerNotes:
+      'Point out the orthogonal axes on the 6-DOF puck (left) and the ±45° helical rosette + inductive collar (right).',
+    takeaway:
+      'Spoked flexures resolve 6-axis loads while ±45° telemetry collars read spinning shaft torque cleanly.'
+  },
+  {
+    id: 21,
+    title: 'Check Yourself (3.2): Force & Torque',
+    subtitle: 'Checking construction and working intuition',
+    sectionTag: '3.2 Check Yourself',
+    type: 'check-understanding',
+    quiz: {
+      question:
+        'Why are four strain gauges bonded at ±45° around a spinning drive shaft instead of straight along its centerline?',
+      options: [
+        'To measure shaft oil temperature only',
+        'Because torque puts +45° fibers in tension and −45° fibers in compression while canceling bending',
+        'Because epoxy only cures at 45° angles',
+        'To slow the shaft down during testing'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Torsion creates pure tension and compression along ±45° diagonals; wiring four gauges in a bridge cancels bending and axial loads cleanly.'
+    },
+    speakerNotes:
+      'Verify students picture the 45-degree twist helix (like wringing out a towel).',
+    takeaway:
+      'Twisting creates ±45° diagonal tension and compression—the secret to pure torque sensing.'
+  },
+
+  // =========================================================================
+  // SECTION 3.3: PRESSURE, FLOW, VISUALIZATION & FLUID POWER (Slides 22 - 41)
+  // =========================================================================
+  {
+    id: 22,
+    title: '3.3 Pressure, Flow & Visualization',
+    subtitle: 'Manometer formulas, flow meters, optical airflow labs & fluid power',
+    sectionTag: 'Section 3.3',
+    type: 'section-divider',
+    speakerNotes:
+      'Transition to Section 3.3 covering pressure sensors, manometer orientation math, obstruction flow meters, optical visualization, and fluid power.',
+    takeaway:
+      'Fluid pressure and speed are linked directly via hydrostatics (manometers) and Bernoulli energy conservation.'
+  },
+  {
+    id: 23,
+    title: '3.3.2 Manometers & Real Pressure Lab Bench',
+    subtitle: 'Balancing invisible fluid push against liquid column weight',
+    sectionTag: '3.3.2 Pressure Gauges',
+    type: 'concept',
+    imageUrl: u4ManometerBourdonPhoto,
+    imageCaption:
+      'Lab bench: Vertical U-tube (red), inclined manometer (blue), brass Bourdon dial, and 4–20 mA transmitter.',
+    bullets: [
+      '**Core Concept:** Fluid pressure pushes indicator liquid down one glass leg and up the other until column weight balances pressure.',
+      '**How Flow Affects Readings:** Faster flow drops wall pressure at a Venturi throat or boosts Pitot nose pressure—shifting column height $h$.',
+      '**Vertical vs. Inclined:** Vertical U-tubes measure medium drafts; tilting at angle $\\theta$ stretches small rises along a long slanted scale.',
+      '**Well & Differential Lines:** A wide reservoir lets you read one scale; bridging two pipe taps measures pressure difference $P_1 - P_2$.'
+    ],
+    speakerNotes:
+      'Point out each physical device on the lab bench photo: red vertical U-tube, blue inclined tube, brass Bourdon dial, and digital transmitter.',
+    takeaway:
+      'Manometers are primary hydrostatic standards whose orientation tunes sensitivity to the pressure range.'
+  },
+  {
+    id: 24,
+    title: '3.3.2 Manometer Formulas: Vertical & Inclined',
+    subtitle: 'Hydrostatic pressure equations across vertical and tilted glass tubes',
+    sectionTag: '3.3.2 Manometer Math',
+    type: 'formula',
+    imageUrl: u4ManometerBourdonPhoto,
+    imageCaption: 'Compare vertical column height h with slanted travel L at tilt angle θ.',
+    formulaBlock: {
+      equation: String.raw`\Delta P_{\text{vert}} = (\rho_m - \rho_f)\,g\,h \quad\Big|\quad \Delta P_{\text{inclined}} = (\rho_m - \rho_f)\,g\,L\sin\theta`,
+      label: 'Vertical & Inclined Manometer Equations',
+      description:
+        'Because vertical rise h equals L·sinθ, tilting a manometer to a shallow angle θ stretches small height changes into a long slanted reading L.',
+      symbols: [
+        { symbol: '\\rho_m', name: 'Gauge liquid density', unit: 'kg/m³ (Hg: 13600)' },
+        { symbol: '\\rho_f', name: 'Process fluid density', unit: 'kg/m³ (Air ≈ 1.2)' },
+        { symbol: 'h,\\,L,\\,\\theta', name: 'Vertical height, slant length, tilt angle', unit: 'm, deg' }
+      ]
+    },
+    bullets: [
+      '**Why Inclined Scales Magnify:** At $\\theta = 15^\\circ$, $\\sin 15^\\circ \\approx 0.259$, so liquid travels nearly **4× farther** along the tube!',
+      '**Gas Neglect Shortcut:** For air ($\\rho_f \\approx 1.2$ kg/m³), $\\rho_m - \\rho_f \\approx \\rho_m$; for water flows, always subtract $\\rho_f = 1000$ kg/m³.'
+    ],
+    speakerNotes:
+      'Show students why inclined manometers are indispensable in wind tunnels and HVAC ducts where pressures are only 20 to 200 Pa.',
+    takeaway:
+      'Tilting a manometer tube magnifies readable scale travel by 1/sinθ for identical pressure.'
+  },
+  {
+    id: 25,
+    title: '3.3.2 Well-Type, Differential & Flow Coupling',
+    subtitle: 'Single-leg reservoir formula, universal line-tracing rule & velocity coupling',
+    sectionTag: '3.3.2 Line Tracing Math',
+    type: 'formula',
+    formulaBlock: {
+      equation: String.raw`\Delta P_{\text{well}} = \rho_m\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right) \qquad\Big|\qquad P_A + \rho_1 g h_1 - \rho_m g h_m - \rho_2 g h_2 = P_B`,
+      label: 'Well-Type Formula & Universal Line-Tracing Equation',
+      description:
+        'Start at Pipe A and trace continuously along the tube to Pipe B: add +ρgh when stepping downward and subtract −ρgh when stepping upward.',
+      symbols: [
+        { symbol: 'A_2 / A_1', name: 'Reading tube to reservoir area ratio', unit: 'dimensionless' },
+        { symbol: 'h_1,\\,h_m,\\,h_2', name: 'Vertical leg heights along fluid path', unit: 'm' },
+        { symbol: 'v', name: 'Coupled fluid flow speed (Pitot)', unit: 'ΔP = ½ ρ_f v²' }
+      ]
+    },
+    bullets: [
+      '**Single-Scale Well Convenience:** Making reservoir area $A_1 \\gg A_2$ keeps the well drop tiny so engineers read only one column height $h_2$.',
+      '**Flow Speed Connection:** Faster fluid flow creates larger $\\Delta P = \\frac{1}{2}\\rho_f v^2$, so manometer deflection grows with speed squared ($h \\propto v^2$).'
+    ],
+    speakerNotes:
+      'Teach the step-down (+) / step-up (−) line-tracing method—students can solve ANY U-tube, inverted U-tube, or sloped pipe differential problem with it.',
+    takeaway:
+      'Step down (+ρgh), step up (−ρgh) solves any multi-fluid pipe line; flow deflection rises with v².'
+  },
+  {
+    id: 26,
+    title: 'Interactive Lab: Manometer Orientations & Flow',
+    subtitle: 'Switch configurations, tilt angle θ, liquids & pipe velocity live',
+    sectionTag: '3.3.2 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_manometer',
+    bullets: [
+      '**Switch Orientations:** Test Vertical U-Tube, Inclined Tube ($\\theta$), Well-Type Reservoir ($A_2/A_1$), and Pipe Differential.',
+      '**Live Flow Coupling:** Drag flow speed $v$ to watch $\\Delta P$, vertical $h$, and slanted $L$ update instantaneously.'
+    ],
+    speakerNotes:
+      'Demonstrate in class: switch to Inclined mode, lower θ from 90° to 20° at constant airspeed, and show L stretching while ΔP stays fixed.',
+    takeaway:
+      'Higher fluid speed raises ΔP; shallow tilt angles stretch tiny vertical rises for crisp reading.'
+  },
+  {
+    id: 27,
+    title: '3.3.2 Mechanical & Digital Pressure Sensors',
+    subtitle: 'From curving brass Bourdon dials to microscopic MEMS silicon chips',
+    sectionTag: '3.3.2 Pressure Hardware',
+    type: 'types',
+    typesGrid: [
+      {
+        typeName: 'C-Type Bourdon Gauge',
+        badge: 'Mechanical Dial',
+        description:
+          'Curved C-shaped oval metal tube sealed at its free tip and linked by tiny sector gears to a dial needle.',
+        keyFeature: 'Internal pressure rounds out the oval tube, uncurling the C-tube to spin the pointer with zero electricity.',
+        example: 'Steam boilers, scuba tanks, hydraulic workshop presses.'
+      },
+      {
+        typeName: 'Diaphragm & Bellows',
+        badge: 'Low Pressure',
+        description:
+          'Corrugated metal disc or accordion bellows that flexes gently when gas or liquid pushes its wide face.',
+        keyFeature: 'Large area gives high sensitivity to low air drafts while isolating corrosive process fluids.',
+        example: 'HVAC duct switches, medical ventilators, filter alarms.'
+      },
+      {
+        typeName: 'MEMS Silicon Sensor',
+        badge: 'Digital Micro-Chip',
+        description:
+          'Fingernail-sized silicon chip etched underneath to form a micron-thin diaphragm with embedded piezoresistors.',
+        keyFeature: 'Responds in microseconds and sends clean digital or 4–20 mA signals straight to controllers.',
+        example: 'Engine manifold sensors, smart barometers, PLC test benches.'
+      }
+    ],
+    speakerNotes:
+      'Mention the 4–20 mA "live zero" rule: 4 mA represents 0 bar so 0 mA instantly flags a broken wire.',
+    takeaway:
+      'Bourdon tubes drive mechanical dials without power; MEMS silicon chips deliver fast digital telemetry.'
+  },
+  {
+    id: 28,
+    title: 'Figure 4.3A: Manometer Orientations & Tracing',
+    subtitle: 'Toggle between Schematic diagram and real Manometer Lab Bench Photo',
+    sectionTag: '3.3.2 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig3a',
+    imageUrl: u4ManometerBourdonPhoto,
+    imageCaption: 'Real red vertical U-tube, blue inclined manometer, brass Bourdon dial, and transmitter.',
+    speakerNotes:
+      'Trace Panel A (vertical h) vs. Panel B (slanted L = h/sinθ) and point out the hydrostatic step-down (+) / step-up (−) rule.',
+    takeaway:
+      'Vertical, inclined, and well orientations match the exact same hydrostatic pressure balance to different ranges.'
+  },
+  {
+    id: 29,
+    title: 'Figure 4.3B: Bourdon Dial & MEMS Pressure',
+    subtitle: 'Toggle between Schematic cutaway and real Bourdon / Transmitter Photo',
+    sectionTag: '3.3.2 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig3b',
+    imageUrl: u4ManometerBourdonPhoto,
+    imageCaption: 'Real brass C-type Bourdon gauge (front left) and stainless 4–20 mA pressure transmitter.',
+    speakerNotes:
+      'Show how the oval C-tube uncurls outward to drive the gear quadrant, contrasted with a micro-etched silicon diaphragm cavity.',
+    takeaway:
+      'Mechanical C-tubes uncurl gears for local dials; etched MEMS cavities strain micro-resistors for digital loops.'
+  },
+  {
+    id: 30,
+    title: '3.3.1 Flow Hardware: Pitot, Venturi, Orifice & Turbine',
+    subtitle: 'Recognizing industrial flow instruments by physical construction',
+    sectionTag: '3.3.1 Flow Equipment',
+    type: 'concept',
+    imageUrl: u4FlowObstructionPhoto,
+    imageCaption:
+      'Left to right: Venturi tube, Orifice plate between flanges, L-shaped Pitot-Static probe, and Turbine meter.',
+    bullets: [
+      '**Venturi Tube (Far Left):** Smooth tapered inlet cone speeds flow into a narrow throat, then a long diffuser recovers pressure cleanly.',
+      '**Orifice Plate (2nd Left):** Thin machined steel disc with a sharp bore clamped between flanges—compact, cheap, but creates eddies.',
+      '**Pitot-Static Probe (3rd Left):** Twin concentric tubes—open nose catches ram pressure ($P_0$), while side holes sense static pressure ($P_s$).',
+      '**Turbine Meter (Right):** Inline rotor spins freely at a speed proportional to fluid velocity; magnetic pickup counts blade pulses.'
+    ],
+    speakerNotes:
+      'Have students identify all four real instruments on the stainless bench photo before examining the equations and live flow simulation.',
+    takeaway:
+      'Obstruction meters convert fluid speed into pressure drop ΔP; turbine meters count blade rotation pulses.'
+  },
+  {
+    id: 31,
+    title: '3.3.1 Pitot-Static Velocity Measurement & 3D Video',
+    subtitle: 'Measuring point airspeed or water speed via nose stagnation pressure',
+    sectionTag: '3.3.1 Pitot Tube',
+    type: 'concept',
+    equation: String.raw`V = C_p \sqrt{\frac{2\,(P_{\text{total}} - P_{\text{static}})}{\rho_f}} = C_p \sqrt{\frac{2\,\Delta P}{\rho_f}}`,
+    bullets: [
+      '**Stagnation Nose Hole:** Flow hits the front hole and stops completely, converting all kinetic energy into extra ram pressure ($P_{\\text{total}}$).',
+      '**Flush Side Static Ring:** Small holes drilled along the smooth barrel feel undisturbed static pressure ($P_{\\text{static}}$).',
+      '**Alignment Rule:** Keep the Pitot nose pointed squarely into oncoming flow within ±5°; clogged ports or yaw errors spoil speed accuracy.'
+    ],
     youtubeVideo: {
       videoId: 'wBXqF2Z3L7g',
       title: 'WORKING OF A PITOT TUBE',
       channel: 'Engineering Streamlined',
-      topicNote: '3D animation of stagnation port, static port, and Bernoulli velocity measurement.'
-    }
+      topicNote: '3D animation of nose stagnation port, side static holes, and manometer pressure difference.'
+    },
+    speakerNotes:
+      'Highlight the inner and outer concentric tubes inside a Pitot-static probe and how their pressure difference drives V ∝ √ΔP.',
+    takeaway:
+      'A Pitot-static tube measures velocity at one point by comparing total nose pressure against side static pressure.'
   },
   {
-    id: 19,
-    title: "4.3.1 Obstruction Flow Meters: Venturi, Orifice & Nozzle",
-    subtitle: "Continuity equation, differential pressure constriction, and discharge coefficient $C_d$",
-    sectionTag: "Section 4.3.1 · Flow Meters",
-    type: "content",
+    id: 32,
+    title: '3.3.1 Obstruction Flow Rate Formula',
+    subtitle: 'Calculating pipe discharge Q for Orifice Plate, Flow Nozzle & Venturi Tube',
+    sectionTag: '3.3.1 Obstruction Math',
+    type: 'formula',
+    imageUrl: u4FlowObstructionPhoto,
+    imageCaption: 'Orifice flange and Venturi cone turn ΔP between taps into volumetric flow Q.',
+    formulaBlock: {
+      equation: String.raw`Q = C_d\,A_2\sqrt{\frac{2\,\Delta P}{\rho_f\,(1 - \beta^4)}}`,
+      label: 'Standard Obstruction Flow Equation',
+      description:
+        'Narrowing pipe diameter from D to d speeds fluid up and drops throat pressure ΔP = P₁ − P₂, allowing manometers to read volumetric flow Q directly.',
+      symbols: [
+        { symbol: 'Q', name: 'Volumetric flow rate', unit: 'm³/s' },
+        { symbol: '\\beta = d/D', name: 'Throat-to-pipe diameter ratio', unit: 'dimensionless' },
+        { symbol: 'C_d', name: 'Discharge coefficient (Orifice ≈ 0.61, Venturi ≈ 0.98)', unit: 'dimensionless' },
+        { symbol: 'A_2', name: 'Throat or orifice bore area', unit: 'm²' }
+      ]
+    },
     bullets: [
-      "**Continuity & Head Loss**:",
-      "$$Q = A_1\\,v_1 = A_2\\,v_2 \\quad \\implies \\quad v_2 = v_1 \\cdot \\left(\\frac{d_1}{d_2}\\right)^2$$",
-      "**Volumetric Discharge Rate ($Q$) Formulation**:",
-      "$$Q = C_d \\cdot A_2 \\cdot \\sqrt{\\frac{2\\,(P_1 - P_2)}{\\rho \\cdot (1 - \\beta^4)}} \\quad \\text{where } \\beta = \\frac{d_2}{d_1}$$",
-      "**Comparison of Obstruction Elements**:",
-      "• **Venturi Tube**: Gradual $21^\\circ$ converging cone and $5^\\circ-7^\\circ$ diverging diffuser. $C_d \\approx 0.98$. Permanent pressure loss is only $10-15\\%$ of $\\Delta P$.",
-      "• **Flow Nozzle**: Smooth rounded inlet with abrupt exit. $C_d \\approx 0.96$. Moderate permanent head loss ($30-50\\%$).",
-      "• **Sharp-Edged Orifice Plate**: Thin plate with circular orifice. $C_d \\approx 0.60-0.62$. Inexpensive to manufacture, but causes high permanent head loss ($60-80\\%$)."
+      '**Why Orifice $C_d \\approx 0.61$:** Sharp edges force streamlines to squeeze into a narrower downstream *vena contracta* jet (~61% of bore area).',
+      '**Manometer Link:** Plugging a U-tube across inlet tap (1) and throat tap (2) supplies $\\Delta P = (\\rho_m - \\rho_f)gh$ directly into the square root.'
     ],
-    speakerNotes: "Explain the economic trade-off: an orifice plate costs a few hundred dollars, while a Venturi meter costs thousands. However, in continuous pipeline pumping, the permanent pressure loss of an orifice plate consumes thousands of dollars of pumping electricity annually.",
+    speakerNotes:
+      'Explain clearly why Cd is 0.61 for a sharp orifice vs. 0.98 for a streamlined Venturi—jet contraction and turbulent swirl.',
+    takeaway:
+      'Flow rate scales with √ΔP; smooth Venturi contours keep Cd near 0.98 with minimal wasted pump power.'
+  },
+  {
+    id: 33,
+    title: 'Interactive Lab: Flow Obstruction Meters',
+    subtitle: 'Compare streamlines, vena contracta eddies & piezometer heads live',
+    sectionTag: '3.3.1 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_obstruction',
+    bullets: [
+      '**Compare All 3 Geometries:** Toggle Orifice Plate, Flow Nozzle, and Venturi Tube at the same pipe speed $v_1$ and ratio $\\beta$.',
+      '**Watch Pressure Recovery:** Observe $P_2$ plunge at the constriction and see why downstream $P_3$ recovers poorly in an Orifice.'
+    ],
+    speakerNotes:
+      'Toggle rapidly between Orifice Plate and Venturi Tube so students clearly see turbulent eddy loss vs. smooth diffuser recovery.',
+    takeaway:
+      'Orifice plates create a vena contracta and high head loss; Venturi cones recover up to 90% of throat drop.'
+  },
+  {
+    id: 34,
+    title: '3.3.1 Comparing Obstruction & Industrial Flow Meters',
+    subtitle: 'Trade-offs between cost, energy loss, and non-intrusive options',
+    sectionTag: '3.3.1 Flow Selection',
+    type: 'comparison-table',
+    comparisonTable: {
+      headers: ['Feature', 'Orifice Plate', 'Flow Nozzle', 'Venturi Tube'],
+      rows: [
+        [
+          'Construction',
+          'Thin steel disc with sharp hole clamped between flanges',
+          'Rounded bell-mouth inlet discharging directly into pipe',
+          'Tapered inlet cone, cylindrical throat & long recovery cone'
+        ],
+        [
+          'Vena Contracta & Cd',
+          'Strong vena contracta (Cd ≈ 0.60–0.62)',
+          'Minimal contraction (Cd ≈ 0.95–0.98)',
+          'Smooth boundary flow, no separation (Cd ≈ 0.98–0.99)'
+        ],
+        [
+          'Permanent Loss',
+          'High (60–80% lost to swirling eddies)',
+          'Moderate (30–50% lost downstream)',
+          'Very Low (only 10–15% lost thanks to exit cone)'
+        ],
+        [
+          'Zero-Obstruction Meters',
+          'Turbine Rotor: pulse frequency ∝ speed (clean oils)',
+          'Mag-Meter: Faraday voltage (conductive water/slurry)',
+          'Clamp-On Ultrasonic: external time-of-flight (no pipe cut)'
+        ]
+      ],
+      verdict:
+        'Pick Orifice for low upfront cost, Venturi to save continuous pump electricity, Mag-meters for slurries, and Clamp-On Ultrasonic for non-intrusive audits.'
+    },
+    speakerNotes:
+      'Summarize both the three obstruction types and the three non-obstruction plant alternatives in the bottom row.',
+    takeaway:
+      'Balance hardware cost against lifetime pumping energy loss when selecting pipe flow meters.'
+  },
+  {
+    id: 35,
+    title: '3.3.1 Venturi Flow Meter: 3D Animation Walkthrough',
+    subtitle: 'Visualizing converging acceleration, throat suction, and diffuser recovery',
+    sectionTag: '3.3.1 Video Lab',
+    type: 'concept',
+    bullets: [
+      '**1. Converging Inlet (21° Cone):** Smooth walls gently accelerate fluid without boundary separation.',
+      '**2. Cylindrical Throat:** Minimum cross-section creates maximum velocity and sharpest static pressure drop for the manometer.',
+      '**3. Diverging Diffuser (5°–7° Cone):** Gradual expansion slows fluid gently, recovering up to 90% of static pressure.'
+    ],
     youtubeVideo: {
       videoId: 'gAvjTK43DVo',
-      title: 'What is a Venturimeter ,its working and application explained with 3d animation',
+      title: 'What is a Venturimeter, its working and application (3D)',
       channel: 'Engineer Know',
-      topicNote: 'Venturi converging-diverging throat pressure drop and permanent head loss behavior.'
-    }
+      topicNote: '3D look inside the converging cone, narrow throat taps, and pressure recovery diffuser.'
+    },
+    speakerNotes:
+      'Point out the shallow 5–7 degree diffuser angle—a steeper exit cone would separate and lose pressure like an orifice.',
+    takeaway:
+      'A gradual exit diffuser converts high throat kinetic energy back into recoverable pipe pressure.'
   },
   {
-    id: 20,
-    title: "Figure 4.4: Flow Velocity & Discharge Instrumentation",
-    subtitle: "Pitot-static probe streamline stagnation and Venturi tube differential pressure",
-    sectionTag: "Figure 4.4 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig4",
-    speakerNotes: "Review Figure 4.4: highlight the stagnation tip and static ports on the Pitot tube on the left, and the converging-diverging profile of the Venturi tube with pressure taps on the right."
+    id: 36,
+    title: 'Figure 4.4: Pitot-Static Tube & Venturi Flow Meter',
+    subtitle: 'Toggle between Schematic diagram and real Flow Hardware Photo',
+    sectionTag: '3.3.1 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig4',
+    imageUrl: u4FlowObstructionPhoto,
+    imageCaption: 'Real Venturi tube, orifice flange assembly, Pitot-static probe, and turbine meter.',
+    speakerNotes:
+      'Trace streamlines hitting the Pitot nose (stagnation) vs. accelerating cleanly through the Venturi throat.',
+    takeaway:
+      'Pitot tubes read velocity at one point; Venturi cones measure total pipe flow rate Q with minimal loss.'
   },
   {
-    id: 21,
-    title: "4.3.3 Optical Flow Visualization: PIV",
-    subtitle: "Particle Image Velocimetry for full-field non-intrusive quantitative velocity mapping",
-    sectionTag: "Section 4.3.3 · Visualization",
-    type: "content",
+    id: 37,
+    title: '3.3.3 Optical Flow Visualization: Laser PIV Concept',
+    subtitle: 'Mapping whole-field velocity arrows with zero intrusive probes',
+    sectionTag: '3.3.3 Flow Visualization',
+    type: 'concept',
+    imageUrl: u4FlowVisPivPhoto,
+    imageCaption:
+      'Wind-tunnel Particle Image Velocimetry (PIV): 532 nm green laser sheet lighting vortices behind an airfoil.',
     bullets: [
-      "**Non-Intrusive Measurement**: Unlike Pitot probes, PIV does not insert physical probes that disturb the flow field. It illuminates tracer particles with a planar pulsed laser sheet.",
-      "**Tracer Seeding & Stokes Number ($St$)**: Flow is seeded with microscopic droplets or particles ($1-5\\,\\mu\\text{m}$, e.g. olive oil mist, DEHS, TiO$_2$). Particles must follow streamlines without slip:",
-      "$$St = \\frac{\\tau_p}{\\tau_f} = \\frac{\\rho_p \\cdot d_p^2 \\cdot v}{18\\,\\mu \\cdot L} \\ll 0.1$$",
-      "**Double-Pulse Imaging**: A dual-cavity Nd:YAG laser ($532\\,\\text{nm}$) fires two pulses separated by microsecond delay $\\Delta t$. A high-speed digital camera records two successive particle frames.",
-      "**Cross-Correlation Processing**: The field is subdivided into small interrogation areas ($32\\times 32$ pixels). Spatial cross-correlation computes average pixel displacement $\\Delta s$:",
-      "$$\\vec{v} = \\frac{\\Delta \\vec{s}}{\\Delta t} \\quad \\implies \\quad \\text{Yields thousands of 2D velocity vectors simultaneously!}$$"
+      '**Why Avoid Metal Probes?** Sticking a metal Pitot tube inside a wing vortex disturbs the delicate swirl itself.',
+      '**Seeding & Twin Laser Sheet:** 1–5 μm fog droplets ride the air while two quick green laser flashes illuminate a flat slice Δt apart.',
+      '**Velocity Vector Map:** High-speed camera software matches particle shifts Δs between frames to compute $\\vec{V} = \\Delta\\vec{s}/\\Delta t$ everywhere.'
     ],
-    speakerNotes: "Emphasize why PIV revolutionized aerodynamics: in a single laser firing, researchers get the entire instantaneous velocity field, wake vortices, and boundary layer separation profiles."
+    speakerNotes:
+      'Show the real wind-tunnel PIV photograph so students appreciate the razor-thin emerald laser plane illuminating wake eddies.',
+    takeaway:
+      'PIV measures quantitative 2D/3D velocity arrows across an entire flow slice using seeded fog and twin laser flashes.'
   },
   {
-    id: 22,
-    title: "4.3.3 Optical Flow Visualization: Z-Type Schlieren Imaging",
-    subtitle: "Visualizing density gradients in compressible flows and thermal plumes via refraction",
-    sectionTag: "Section 4.3.3 · Schlieren",
-    type: "content",
+    id: 38,
+    title: '3.3.3 Schlieren & BOS Density Imaging (Video)',
+    subtitle: 'Seeing invisible heat plumes and supersonic shock waves without fog',
+    sectionTag: '3.3.3 Optical Optics',
+    type: 'concept',
     bullets: [
-      "**Gladstone-Dale Relation**: In gases, refractive index $n$ is directly proportional to gas density $\\rho$:",
-      "$$n - 1 = K_{\\text{GD}} \\cdot \\rho \\quad \\implies \\quad \\nabla n = K_{\\text{GD}} \\cdot \\nabla \\rho$$",
-      "**Refractive Ray Deflection**: When parallel light rays pass through density gradients (shock waves, heated air, fuel jets), rays deflect by angular deflection $\\epsilon_y$:",
-      "$$\\epsilon_y = \\frac{1}{n_0} \\int \\frac{\\partial n}{\\partial y}\\,dz = \\frac{K_{\\text{GD}}}{n_0} \\int \\frac{\\partial \\rho}{\\partial y}\\,dz$$",
-      "**Z-Type Schlieren Optical Architecture**:",
-      "• Two off-axis parabolic mirrors collimate a point source into a parallel beam through the test section and refocus light to a focal point.",
-      "• **Knife-Edge (Foucault Cutoff)**: Placed at the focal point to block deflected rays. Deflections toward the knife edge appear darker; deflections away appear brighter.",
-      "**Result**: Shock waves ($Ma > 1$) and supersonic expansion fans appear with razor-sharp contrast on camera screens."
+      '**Refractive Index Physics:** Warm air or shock waves bend light rays slightly because air density changes refractive index.',
+      '**Z-Type Schlieren Setup:** Two curved mirrors shine parallel light through the test zone onto a razor knife-edge, turning bent rays dark or bright.',
+      '**BOS (Background Oriented):** Replaces expensive mirrors with a normal camera watching apparent shifts of a printed dot pattern.'
     ],
-    speakerNotes: "Clarify to students that Schlieren images do NOT measure density directly; they measure the *first spatial derivative* of density $\\frac{\\partial \\rho}{\\partial y}$.",
     youtubeVideo: {
       videoId: '4tgOyU34D44',
       title: 'How To See Air Currents',
       channel: 'Veritasium',
-      topicNote: 'Live Schlieren mirror & knife-edge optical setup revealing invisible convective plumes & shock waves.'
-    }
+      topicNote: 'Live mirror & razor-blade Schlieren experiment revealing invisible warm breath and candle plumes.'
+    },
+    speakerNotes:
+      'Play Veritasium’s live Schlieren mirror demonstration so students immediately grasp how the knife-edge creates bright/dark contrast.',
+    takeaway:
+      'Schlieren and BOS visualize invisible temperature plumes and shock waves purely from bent light rays.'
   },
   {
-    id: 23,
-    title: "4.3.3 Background Oriented Schlieren (BOS)",
-    subtitle: "Large-scale optical density diagnostics without bulky mirrors or knife-edges",
-    sectionTag: "Section 4.3.3 · BOS",
-    type: "content",
+    id: 39,
+    title: 'Interactive Lab: Optical Flow Visualization',
+    subtitle: 'Experiment with Laser PIV vectors, Schlieren knife-edge & BOS dots',
+    sectionTag: '3.3.3 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_flow_vis',
     bullets: [
-      "**The BOS Advantage**: Classical Schlieren mirrors are limited to $\\sim 1\\,\\text{meter}$ diameter and cost over $\\$100,000$. BOS operates outdoors at full aircraft scale with a single camera!",
-      "**Operating Principle**: A high-contrast random speckle or dot pattern is placed behind the flow field (or natural ground/desert features are used).",
-      "**Digital Cross-Correlation**: The camera records a reference background frame (no flow) and a test frame (with supersonic jet or thermal plume).",
-      "**Apparent Pixel Shift ($\\vec{\\delta}$)**: Density gradients refract light, causing background dots to appear shifted by displacement $\\vec{\\delta}$:",
-      "$$\\vec{\\delta} = M \\cdot Z_D \\cdot \\vec{\\epsilon} \\quad \\implies \\quad \\text{Directly proportional to } \\int \\nabla \\rho\\,dz$$",
-      "**Applications**: In-flight supersonic shock wave imaging (NASA T-38 flights over desert ground), full-scale helicopter rotor blade vortices, and explosion blast waves."
+      '**PIV Mode:** Vary wind-tunnel speed and toggle velocity vector arrows across the airfoil wake.',
+      '**Schlieren & BOS Modes:** Slide knife-edge cutoff (%) to contrast heat plumes, or toggle BOS background dot tracking.'
     ],
-    speakerNotes: "Highlight NASA's famous supersonic shock wave images of two jets flying past each other: they used BOS with the Mojave desert terrain as the background speckle pattern!"
+    speakerNotes:
+      'Switch live across PIV, Schlieren, and BOS so students clearly separate particle-tracking velocity maps from density refraction.',
+    takeaway:
+      'Optical tracking turns invisible air currents and shocks into crisp quantitative and visual maps.'
   },
   {
-    id: 24,
-    title: "Figure 4.5: Optical Flow Visualization Suite",
-    subtitle: "PIV laser sheet correlation, Z-type Schlieren optics, and BOS pattern tracking",
-    sectionTag: "Figure 4.5 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig5",
-    speakerNotes: "Examine Figure 4.5: on the left is the PIV laser sheet and cross-correlation window; on the right is the Z-type Schlieren mirror layout with knife edge and the BOS speckle displacement principle."
+    id: 40,
+    title: 'Figure 4.5: Optical Flow Visualization Schematic',
+    subtitle: 'Toggle between optical ray Schematics and real Wind-Tunnel PIV Photo',
+    sectionTag: '3.3.3 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig5',
+    imageUrl: u4FlowVisPivPhoto,
+    imageCaption: 'Green laser sheet capturing airfoil vortex shedding inside a test section.',
+    speakerNotes:
+      'Contrast Panel A (Laser Light Sheet + Seeding + Camera) against Panel B (Mirrors + Test Zone + Razor Knife Edge).',
+    takeaway:
+      'PIV yields velocity vectors with seeding fog; Schlieren reveals density gradients with zero seeding.'
   },
   {
-    id: 25,
-    title: "4.3.4 Hydraulic & Pneumatic Systems: Fluid Power Sensing",
-    subtitle: "Pressure relief valves, flow control throttling, and fluid power diagnostics",
-    sectionTag: "Section 4.3.4 · Fluid Power",
-    type: "content",
+    id: 41,
+    title: '3.3.4 Hydraulic & Pneumatic Systems & Sensing',
+    subtitle: 'How fluid power circuits operate and where sensors protect machinery',
+    sectionTag: '3.3.4 Fluid Power Systems',
+    type: 'concept',
     bullets: [
-      "**Fluid Power Principle**: Hydraulic systems utilize incompressible oil ($800-900\\,\\text{kg/m}^3$) for high-force transmission ($10-35\\,\\text{MPa}$); pneumatic systems utilize compressible air ($0.4-0.8\\,\\text{MPa}$) for high-speed, clean actuation.",
-      "**Pressure Regulation & Sensing**:",
-      "• *Direct-Acting Relief Valve*: Spring-loaded poppet cracks open when $P \\cdot A_{\\text{seat}} > F_{\\text{spring}}$, protecting piping from destructive pressure spikes.",
-      "• *Pressure Transducers*: Piezoresistive pressure transmitters mounted downstream of pumps monitor hydraulic ripple and cavitating valves.",
-      "**Flow Control & Throttling**:",
-      "• *Meter-In vs. Meter-Out Circuits*: Meter-out throttling controls overrunning cylinder loads by creating dynamic backpressure.",
-      "• *Turbine & Electromagnetic Flowmeters*: Monitor hydraulic fluid delivery and identify internal pump leakage."
+      '**Hydraulic Circuits (Oil, High Force):** Reservoir → Pump → Relief Valve → 4/3 Directional Valve → Cylinder for heavy excavator or press power.',
+      '**Pneumatic Circuits (Air, High Speed):** Compressor → Receiver Tank → FRL Unit (Filter, Regulator, Lubricator) → Valve → Cylinder.',
+      '**Meter-In vs. Meter-Out:** Needle valves choke flow entering or leaving a cylinder; meter-out stops heavy loads from dropping fast.',
+      '**Protecting Sensors:** Hydraulic pressure transmitters need brass snubbers to survive water-hammer spikes when valves slam shut.'
     ],
-    speakerNotes: "Remind students that hydraulic circuits experience rapid water-hammer pressure spikes up to $300\\%$ of working pressure when solenoid valves slam shut, requiring sensors with high proof pressure ratings."
+    speakerNotes:
+      'Emphasize why hydraulic manifolds install snubbers ahead of pressure transmitters—valve slamming creates brief pressure spikes.',
+    takeaway:
+      'Hydraulics trade high oil pressure for force; pneumatics use clean air for speed—both require snubbed sensors and relief valves.'
+  },
+
+  // =========================================================================
+  // SECTION 3.4: THERMAL MEASUREMENT (Slides 42 - 47)
+  // =========================================================================
+  {
+    id: 42,
+    title: '3.4 Thermal Measurement',
+    subtitle: 'Liquid/bimetallic thermometers, 3-wire PT100 RTDs & thermocouples',
+    sectionTag: 'Section 3.4',
+    type: 'section-divider',
+    speakerNotes:
+      'Transition to Section 3.4 covering contact temperature measurement from mechanical expansion dials to electrical RTDs and thermocouples.',
+    takeaway:
+      'We measure temperature by watching liquids expand, twin metals bend, platinum resist, or alloys generate millivolts.'
   },
   {
-    id: 26,
-    title: "4.4 Thermal Measurement: RTD (PT100) Resistance Thermometry",
-    subtitle: "Positive temperature coefficient of platinum, Callendar-Van Dusen equation, and 3-wire bridge",
-    sectionTag: "Section 4.4 · Thermal Sensors",
-    type: "content",
-    bullets: [
-      "**Operating Principle**: Pure metals exhibit positive temperature coefficients (PTC). As temperature rises, lattice vibrations scatter conduction electrons, increasing electrical resistance.",
-      "**Callendar-Van Dusen Equation (for $T \\ge 0^\\circ\\text{C}$)**:",
-      "$$R(T) = R_0 \\cdot \\left[ 1 + A\\cdot T + B\\cdot T^2 \\right]$$",
-      "**PT100 Standard**: Platinum element with nominal resistance $R_0 = 100.00\\,\\Omega$ at $0^\\circ\\text{C}$ and alpha coefficient $\\alpha = 0.00385\\,\\Omega/\\Omega/^\\circ\\text{C}$.",
-      "**3-Wire Lead Resistance Compensation**:",
-      "• Long copper lead wires add parasitic resistance $r_L$ that changes with ambient room temperature.",
-      "• Connecting 3 wires places one lead resistance in the RTD bridge arm and an identical lead resistance in the adjacent reference arm, *perfectly canceling lead resistance drift* at bridge equilibrium!",
-      "**Self-Heating Error**: Excitation current must be limited to $I \\le 1\\,\\text{mA}$ to keep internal $I^2 R$ dissipation below $0.1\\,\\text{mW}$."
+    id: 43,
+    title: '3.4 Expansion & Resistance Thermometers',
+    subtitle: 'Construction and working of liquid, bimetallic, and platinum RTD probes',
+    sectionTag: '3.4 Thermometers & RTD',
+    type: 'types',
+    typesGrid: [
+      {
+        typeName: 'Liquid-in-Glass',
+        badge: 'Thermal Expansion',
+        description:
+          'Glass bulb filled with dyed alcohol or mercury linked to a narrow capillary bore beside a printed scale.',
+        keyFeature: 'Heating expands liquid upward in the capillary; manual-read only with zero electrical output.',
+        example: 'Lab water baths, weather boxes, manual check thermometers.'
+      },
+      {
+        typeName: 'Bimetallic Dial',
+        badge: 'Differential Bend',
+        description:
+          'Two strips of unlike metals (brass + steel) welded face-to-face into a flat strip or coiled helix.',
+        keyFeature: 'Brass expands faster than steel when warmed, curling the coil to spin a dial needle or trip a switch.',
+        example: 'Electric irons, kitchen ovens, pipe dial gauges.'
+      },
+      {
+        typeName: 'PT100 RTD Sensor',
+        badge: 'Precision Industrial',
+        description:
+          'Pure platinum wire coil inside a ceramic core and stainless sheath, wired with 3 or 4 leads to a bridge.',
+        keyFeature: 'Platinum resistance rises predictably with heat; a 3rd wire cancels long cable resistance errors.',
+        example: 'Pharma reactors, pasteurizers, engine test cells.'
+      }
     ],
-    speakerNotes: "Emphasize why RTDs are the gold standard for precision process engineering: repeatability is unmatched ($\\pm 0.05\\,^\\circ\\text{C}$), but excitation current must be strictly kept below 1 mA to prevent self-heating.",
+    speakerNotes:
+      'Contrast mechanical dial expansion against precision platinum resistance sensing.',
+    takeaway:
+      'Expansion gauges give wire-free local dials; PT100 platinum RTDs deliver top electrical accuracy.'
+  },
+  {
+    id: 44,
+    title: '3.4 PT100 Construction & 3-Wire Bridge (Video)',
+    subtitle: 'Why 3-wire leads and low sensing current prevent RTD errors',
+    sectionTag: '3.4 RTD Video Lab',
+    type: 'concept',
+    bullets: [
+      '**PT100 Meaning:** Pure platinum element equals exactly 100.0 Ω at 0 °C and increases by ~0.385 Ω per °C.',
+      '**3-Wire Cable Cancellation:** Long copper wires add resistance; putting one wire in each bridge arm cancels cable error automatically.',
+      '**Stop Self-Heating:** Keep excitation current tiny (< 1 mA) so electrical power does not warm the platinum wire itself.'
+    ],
     youtubeVideo: {
       videoId: '7nsIJ5fOLJ8',
       title: 'RTD Sensor Explained, How an RTD Works',
       channel: 'RealPars',
-      topicNote: 'PT100 resistance-temperature response and why 3-wire/4-wire lead compensation matters.'
-    }
+      topicNote: 'Visual breakdown of PT100 internal ceramic/platinum coil construction and 3-wire bridge cancellation.'
+    },
+    speakerNotes:
+      'Highlight the two practical RTD rules: 3-wire/4-wire cancellation and low excitation current (<1 mA).',
+    takeaway:
+      '3-wire bridge loops cancel long cable resistance while sub-1 mA current prevents probe self-heating.'
   },
   {
-    id: 27,
-    title: "4.4 Thermocouples & Cold Junction Compensation (CJC)",
-    subtitle: "Seebeck thermoelectric effect, standard calibrations (K, J, T), and isothermal block compensation",
-    sectionTag: "Section 4.4 · Thermocouples",
-    type: "content",
+    id: 45,
+    title: '3.4 Thermocouples: Seebeck & Cold Junction (CJC)',
+    subtitle: 'Measuring extreme furnace heat—and why the room terminal matters',
+    sectionTag: '3.4 Thermocouples & CJC',
+    type: 'concept',
     bullets: [
-      "**Seebeck Effect**: When two dissimilar conductor alloys (A and B) are joined at two junctions held at different temperatures ($T_{\\text{hot}}$ and $T_{\\text{cold}}$), a net thermoelectric EMF is generated:",
-      "$$V_{\\text{net}} = \\int_{T_{\\text{ref}}}^{T_{\\text{hot}}} (S_A - S_B)\\,dT \\approx S_{AB} \\cdot (T_{\\text{hot}} - T_{\\text{ref}})$$",
-      "**Cold Junction Compensation (CJC)**: Thermocouples only measure temperature *difference* $\\Delta T$. To determine absolute temperature $T_{\\text{hot}}$, modern DAQs measure terminal reference temperature $T_{\\text{ref}}$ with a local thermistor/RTD on the terminal block and add software equivalent voltage:",
-      "$$V(T_{\\text{hot}}) = V_{\\text{measured}} + V_{\\text{table}}(T_{\\text{ref}})$$",
-      "**Standard Thermocouple Calibrations**:",
-      "• **Type K (Chromel-Alumel)**: $41\\,\\mu\\text{V}/^\\circ\\text{C}$, range $-200^\\circ\\text{C}$ to $+1250^\\circ\\text{C}$. Most popular general-purpose industrial thermocouple.",
-      "• **Type J (Iron-Constantan)**: $51\\,\\mu\\text{V}/^\\circ\\text{C}$, range $-40^\\circ\\text{C}$ to $+750^\\circ\\text{C}$. High sensitivity, oxidizing atmospheres.",
-      "• **Type T (Copper-Constantan)**: $40\\,\\mu\\text{V}/^\\circ\\text{C}$, range $-200^\\circ\\text{C}$ to $+350^\\circ\\text{C}$. Excellent stability in cryogenic/sub-zero regimes."
+      '**Construction & Seebeck Effect:** Two dissimilar alloy wires welded at a hot bead generate DC millivolts without external power.',
+      '**Difference-Only Catch:** A thermocouple reports only the temperature *difference* between its hot tip and the room plug block.',
+      '**Cold Junction Compensation (CJC):** A built-in chip reads room terminal temperature and adds that offset to output true tip heat.'
     ],
-    speakerNotes: "Highlight a common student exam blunder: thermocouples do NOT measure absolute hot junction temperature directly. Without cold junction compensation, reading fluctuates with room temperature!",
     youtubeVideo: {
       videoId: 'mNoI62URtAk',
       title: 'Thermocouple Explained, How It Works',
       channel: 'RealPars',
-      topicNote: 'Seebeck dissimilar-metal junction physics, Type K/J/T behavior, and cold junction reference.'
-    }
+      topicNote: 'Clear explanation of dissimilar-metal junctions, Seebeck millivolts, and cold junction compensation.'
+    },
+    speakerNotes:
+      'Stress the exam favorite: a thermocouple cannot give absolute temperature unless the cold terminal temperature is measured by CJC.',
+    takeaway:
+      'Thermocouples generate self-powered mV from two welded alloys and require Cold Junction Compensation at the meter.'
   },
   {
-    id: 28,
-    title: "Figure 4.6: Thermal Sensors & Signal Conditioning",
-    subtitle: "RTD PT100 3-wire bridge circuit and Thermocouple Seebeck loop with isothermal CJC block",
-    sectionTag: "Figure 4.6 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig6",
-    speakerNotes: "Review Figure 4.6: Panel A demonstrates the 3-wire bridge balancing lead resistance $r_L$; Panel B diagrams the Seebeck loop with the isothermal CJC reference block and ADC reading."
+    id: 46,
+    title: '3.4 Comparing Thermal Sensors: RTD vs. TC vs. Thermistor',
+    subtitle: 'Selecting contact temperature probes across range, precision & cost',
+    sectionTag: '3.4 Sensor Selection',
+    type: 'comparison-table',
+    comparisonTable: {
+      headers: ['Criterion', 'PT100 RTD', 'Thermocouple (K / J / T)', 'NTC Thermistor'],
+      rows: [
+        [
+          'Mechanism',
+          'Platinum metal raises resistance steadily with heat',
+          'Two welded alloys generate self-powered millivolts',
+          'Ceramic semiconductor drops resistance sharply with heat'
+        ],
+        [
+          'Temp Range',
+          'Medium-Wide (−200 °C to +650 °C)',
+          'Extreme Heat (−200 °C to +1,700 °C)',
+          'Narrow Range (−50 °C to +150 °C)'
+        ],
+        [
+          'Accuracy & Stability',
+          'Highest accuracy & long-term linear stability',
+          'Moderate accuracy; drifts slowly at extreme heat',
+          'Very high sensitivity, strongly non-linear curve'
+        ],
+        [
+          'Speed & Power',
+          'Medium speed; needs 3-wire cable & bridge supply',
+          'Very fast tiny bead, cheap, rugged & self-powered',
+          'Fast, tiny bead, very low cost for electronics'
+        ]
+      ],
+      verdict:
+        'Pick RTD for top accuracy below 600 °C, Thermocouple for exhaust/furnaces & vibration, and Thermistor for low-cost narrow ranges.'
+    },
+    speakerNotes:
+      'Summarize when each contact probe wins, leading naturally into non-contact IR pyrometry next.',
+    takeaway:
+      'RTDs win on accuracy; thermocouples win on extreme temperature & ruggedness; thermistors win on low-cost sensitivity.'
   },
   {
-    id: 29,
-    title: "4.5 Pyrometry & Non-Contact Infrared Measurement",
-    subtitle: "Stefan-Boltzmann total emissive power, Wien's displacement, and emissivity $\\epsilon$",
-    sectionTag: "Section 4.5 · Pyrometry",
-    type: "content",
+    id: 47,
+    title: 'Figure 4.6: PT100 3-Wire Bridge & Thermocouple CJC',
+    subtitle: 'Toggle between Schematic diagram and real Thermal Sensor Photo',
+    sectionTag: '3.4 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig6',
+    imageUrl: u4SensorsPhoto,
+    imageCaption: 'Right pair in photo: Stainless PT100 RTD probe and yellow-plug Type-K thermocouple.',
+    speakerNotes:
+      'Trace how the two equal lead wires sit in opposing bridge arms on the left, and how the yellow CJC block works on the right.',
+    takeaway:
+      'Opposing bridge arms protect RTDs from cable resistance; CJC chips protect thermocouples from room temperature shifts.'
+  },
+
+  // =========================================================================
+  // SECTION 3.5: PYROMETRY AND INFRARED MEASUREMENTS (Slides 48 - 51)
+  // =========================================================================
+  {
+    id: 48,
+    title: '3.5 Pyrometry & Infrared',
+    subtitle: 'Measuring blazing furnaces and live machinery without touching them',
+    sectionTag: 'Section 3.5',
+    type: 'section-divider',
+    speakerNotes:
+      'Transition to Section 3.5 covering non-contact optical pyrometers, spot IR guns, and 2D thermal cameras.',
+    takeaway:
+      'Every warm body radiates infrared or glowing light—pyrometers read temperature safely from a distance.'
+  },
+  {
+    id: 49,
+    title: '3.5 Pyrometers & Thermal Cameras: Real Hardware',
+    subtitle: 'Optical filament telescopes, spot IR guns & 2D thermal imagers',
+    sectionTag: '3.5 Pyrometer Hardware',
+    type: 'concept',
+    imageUrl: u4ThermalIrPhoto,
+    imageCaption:
+      'Plant thermal inspection: 2D thermal imaging camera mapping live steam piping beside a handheld spot IR gun.',
     bullets: [
-      "**Thermal Radiation Physics**: All matter at temperature $T > 0\\,\\text{K}$ continuously emits electromagnetic radiation due to molecular thermal agitation.",
-      "**Stefan-Boltzmann Law (Total Radiated Power)**:",
-      "$$E = \\epsilon \\cdot \\sigma \\cdot T^4 \\quad \\text{where } \\sigma = 5.6703 \\times 10^{-8}\\,\\frac{\\text{W}}{\\text{m}^2\\cdot \\text{K}^4}$$",
-      "**Wien's Displacement Law (Peak Wavelength)**:",
-      "$$\\lambda_{\\text{max}} \\cdot T = 2898\\,\\mu\\text{m}\\cdot \\text{K}$$",
-      "**Emissivity ($\\epsilon$) Challenge**: $\\epsilon = 1.0$ for an ideal blackbody. Real surfaces have $\\epsilon < 1$ (e.g. polished aluminum $\\epsilon \\approx 0.05$; human skin / matte paint $\\epsilon \\approx 0.95-0.98$). Incorrect emissivity input causes massive temperature calculation errors!",
-      "**Non-Contact Advantages**: Can measure molten steel at $1600^\\circ\\text{C}$, moving conveyor parts, high-voltage substations, and objects without thermal loading error."
+      '**Radiation Physics:** Objects above 0 K emit thermal rays; hotter surfaces emit far more power and shift from IR → red → white-hot.',
+      '**Optical Pyrometer (>700 °C):** Telescope with red filter; operator tunes a glowing filament current until it vanishes against the furnace.',
+      '**Spot IR Pyrometer:** IR lens focuses heat rays along a widening cone (D:S ratio) onto a miniature thermopile sensor.',
+      '**Thermal Imaging Camera:** Germanium lens focuses IR onto thousands of microbolometer pixels to paint a live 2D heat map.'
     ],
-    speakerNotes: "Warn students about the $T^4$ power law: because emitted radiation scales with the fourth power of absolute temperature, a small temperature rise produces a massive increase in radiated energy."
+    speakerNotes:
+      'Use the real industrial inspection photo to contrast the single-cone handheld IR gun against the full 2D false-color thermal camera screen.',
+    takeaway:
+      'Optical pyrometers match visible brightness; spot IR guns average one cone; thermal cameras map thousands of pixels.'
   },
   {
-    id: 30,
-    title: "4.5 Infrared Thermography & Optical Pyrometers",
-    subtitle: "Disappearing filament optical pyrometers and uncooled microbolometer thermal cameras",
-    sectionTag: "Section 4.5 · IR Thermography",
-    type: "content",
+    id: 50,
+    title: '3.5 Common IR & Pyrometry Measurement Traps',
+    subtitle: 'Why non-contact thermometers sometimes misread—and how to fix them',
+    sectionTag: '3.5 Practical Traps',
+    type: 'misconceptions',
     bullets: [
-      "**Disappearing Filament Optical Pyrometer**: Operator looks through an optical telescope at a hot furnace ($T > 700^\\circ\\text{C}$). The current through an internal calibrated tungsten lamp filament is adjusted until the filament brightness matches the background furnace and 'disappears' at $\\lambda = 0.65\\,\\mu\\text{m}$.",
-      "**Infrared Thermometers (Spot Pyrometers)**: Focus infrared energy ($8-14\\,\\mu\\text{m}$ atmospheric transmission window) onto a thermopile or pyroelectric detector with optical distance-to-spot ratio (e.g., $D:S = 50:1$).",
-      "**Thermal Imaging Cameras**: Utilize two-dimensional focal plane arrays (FPA) of uncooled vanadium oxide (VOx) microbolometers ($640\\times 480$ pixels). Incident IR radiation changes microbolometer resistance, generating full-color radiometric thermal maps.",
-      "**Applications**: Electrical switchgear hotspot detection, building heat loss audits, aerospace composite delamination testing."
+      '**Shiny Metal Mirror Trap:** Bare steel or aluminum reflects ceiling heat—apply black tape/paint or lower the emissivity (ε) setting.',
+      '**Shooting Through Window Glass:** Clear glass blocks infrared waves—an IR gun reads the glass pane temperature, not the furnace behind it.',
+      '**Target Smaller Than Spot:** Standing too far away lets the widening D:S cone average hot pipe and cold wall—step closer.',
+      '**Steam, Smoke & Dirty Lenses:** Dust or smudged optics absorb heat rays and read cold—use a two-color ratio pyrometer or air purge.'
     ],
-    speakerNotes: "Explain the distance-to-spot ratio: with a 50:1 ratio, at 50 feet away, the sensor measures an average temperature circle of 1 foot in diameter. If the target is smaller than the spot, background readings contaminate the measurement."
+    speakerNotes:
+      'All four pitfalls appear frequently in both plant commissioning and university exams.',
+    takeaway:
+      'Verify emissivity on shiny metals, never shoot IR through ordinary glass, and fill the sensor spot completely.'
   },
   {
-    id: 31,
-    title: "4.6 Distance & Speed: Ultrasonic Sensors & Doppler",
-    subtitle: "Time-of-flight acoustic pulse echo ranging, temperature correction, and Doppler velocity",
-    sectionTag: "Section 4.6 · Ultrasonic & Speed",
-    type: "content",
+    id: 51,
+    title: 'Figure 4.7A: Optical Filament & IR Pyrometry',
+    subtitle: 'Toggle between Schematic diagram and real Thermal Inspection Photo',
+    sectionTag: '3.5 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig7a',
+    imageUrl: u4ThermalIrPhoto,
+    imageCaption: 'Real 2D thermal imaging camera and handheld spot IR pyrometer checking steam piping.',
+    speakerNotes:
+      'Show the disappearing tungsten filament inside the red-filtered telescope (left) vs. the IR lens & microbolometer array (right).',
+    takeaway:
+      'Visible filament matching handles glowing furnaces; IR lenses & bolometers measure ambient to hot surfaces safely.'
+  },
+
+  // =========================================================================
+  // SECTION 3.6 & 3.7: FIELD, WAVE, DISTANCE, SPEED & VIBRATION (Slides 52 - 58)
+  // =========================================================================
+  {
+    id: 52,
+    title: '3.6 Field, Wave, Distance & Speed · 3.7 Vibration',
+    subtitle: 'Electric & magnetic fields, laser/ultrasonic waves & seismic accelerometers',
+    sectionTag: 'Sections 3.6 & 3.7',
+    type: 'section-divider',
+    speakerNotes:
+      'Transition to Sections 3.6 and 3.7 covering field proximity probes, optical/acoustic wave ranging, Doppler speed, and accelerometers.',
+    takeaway:
+      'Non-contact sensors sense targets using electric fields, magnetic flux distortion, laser beams, or sound echoes.'
+  },
+  {
+    id: 53,
+    title: '3.6 Field & Wave Sensors: Electric, Magnetic & Waves',
+    subtitle: 'How non-contact proximity, distance, and speed sensors work physically',
+    sectionTag: '3.6 Field & Wave Sensing',
+    type: 'types',
+    typesGrid: [
+      {
+        typeName: 'Electric Field (Capacitive)',
+        badge: 'Any Material',
+        description:
+          'Projects an invisible electric fringe field outward from concentric electrode plates inside the sensor face.',
+        keyFeature: 'Liquids, plastics, or metals entering the field raise capacitance ($C = \\varepsilon A/d$) to sense level or gap.',
+        example: 'Liquid level through plastic tanks, nanometer wafer gap gauges.'
+      },
+      {
+        typeName: 'Magnetic Field (Hall & Coil)',
+        badge: 'Metal & Speed',
+        description:
+          'Uses a permanent magnet + Hall chip or high-frequency coil to watch magnetic flux near moving metal.',
+        keyFeature: 'Passing steel gear teeth distort flux lines, creating voltage pulses whose frequency measures exact shaft RPM.',
+        example: 'ABS wheel speed sensors, crankshaft tachometers, inductive proximity.'
+      },
+      {
+        typeName: 'Optical & Acoustic Waves',
+        badge: 'Distance & Doppler',
+        description:
+          'Emits focused laser pulses (LiDAR), 40 kHz sound chirps (ultrasonic), or radar microwaves across air.',
+        keyFeature: 'Echo flight time gives distance ($d = c\\Delta t / 2$); echo pitch shift (Doppler $\\Delta f$) measures target speed.',
+        example: 'Laser rangefinders, ultrasonic tank gauges, radar speed guns.'
+      }
+    ],
+    speakerNotes:
+      'Connect each card back to the physical probes seen on Slide 7 (capacitive, inductive/Hall, ultrasonic, and optical laser).',
+    takeaway:
+      'Electric fields detect any material nearby, magnetic fields count steel teeth, and waves measure long-range speed & distance.'
+  },
+  {
+    id: 54,
+    title: 'Interactive Lab: Electric, Magnetic & Wave Sensors',
+    subtitle: 'Simulate capacitive fields, Hall gear pulses, laser ToF & Doppler echoes',
+    sectionTag: '3.6 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_field_wave',
     bullets: [
-      "**Ultrasonic Time-of-Flight (TOF) Ranging**: A piezoelectric transducer ($40\\,\\text{kHz}$) emits an acoustic burst and measures the round-trip echo return time $\\Delta t$:",
-      "$$d = \\frac{c_{\\text{air}} \\cdot \\Delta t}{2}$$",
-      "**Temperature Sensitivity of Sound Speed**: Sound velocity in air depends strongly on thermodynamic temperature:",
-      "$$c_{\\text{air}} = \\sqrt{\\gamma \\cdot R_{\\text{specific}} \\cdot T_{\\text{kelvin}}} \\approx 331.3 + 0.606 \\cdot T(^\\circ\\text{C}) \\quad [\\text{m/s}]$$",
-      "**Crucial Rule**: A $10^\\circ\\text{C}$ temperature shift causes a $\\approx 1.8\\%$ distance error! Commercial ultrasonic level gauges must incorporate a temperature probe to correct $c_{\\text{air}}$.",
-      "**Acoustic / Radar Doppler Speed Sensor**:",
-      "$$f_d = \\frac{2 \\cdot v_{\\text{target}} \\cdot f_0 \\cdot \\cos(\\theta)}{c}$$",
-      "Measures target velocity $v_{\\text{target}}$ directly from frequency shift $f_d$."
+      '**Explore All 4 Modes:** Switch between Electric Field, Magnetic Field (Hall Gear), Optical Laser ToF, and Ultrasonic/Radar Doppler.',
+      '**Live Controls:** Adjust target distance and velocity to watch field lines, gear RPM pulses, photon travel, and Doppler shifts.'
     ],
-    speakerNotes: "Highlight why ultrasonic sensors are widely used for tank liquid level monitoring: they sit safely outside corrosive chemicals and liquids, bouncing acoustic pulses off the fluid surface.",
-    youtubeVideo: {
-      videoId: 'JRKlR4YgMHw',
-      title: 'How an Ultrasonic Flow Meter Works',
-      channel: 'RealPars',
-      topicNote: 'Acoustic transit-time and Doppler ultrasonic measurement principles in industrial pipes.'
-    }
+    speakerNotes:
+      'Walk through all four tabs live so students clearly observe short-range field distortion vs. round-trip wave flight time and Doppler shift.',
+    takeaway:
+      'Fields excel at short-range non-contact sensing; optical and acoustic waves measure distance and speed over meters.'
   },
   {
-    id: 32,
-    title: "4.6 Vibration Sensors: Piezoelectric Accelerometers",
-    subtitle: "Seismic mass-spring-damper dynamics, charge generation, and IEPE / ICP preamplifiers",
-    sectionTag: "Section 4.6 · Vibration",
-    type: "content",
+    id: 55,
+    title: '3.7 Vibration Sensors: Accelerometer & Tachometer',
+    subtitle: 'Real bearing-mount hardware, seismic inertia & IEPE electronics',
+    sectionTag: '3.7 Vibration Measurement',
+    type: 'concept',
+    imageUrl: u4VibrationAccelPhoto,
+    imageCaption:
+      'Vibration lab: Stud-mounted IEPE accelerometer with BNC cable, optical laser tachometer, and MEMS board.',
     bullets: [
-      "**Seismic Mass Principle**: A seismic mass $m$ rests on a piezoelectric crystal disc (PZT or quartz). When the sensor base accelerates at $a(t)$, inertial force $F = m \\cdot a$ compresses the crystal.",
-      "**Direct Piezoelectric Effect**: Crystal generates an electrostatic charge $q$ proportional to compressive force:",
-      "$$q = d_{33} \\cdot F = d_{33} \\cdot m \\cdot a(t) \\quad [\\text{pC}] \\quad \\implies \\quad \\text{Charge Sensitivity } S_q = d_{33} \\cdot m$$",
-      "**Frequency Response & Usable Bandwidth**: High resonance frequency $f_n = \\frac{1}{2\\pi}\\sqrt{k/m}$ (typically $20-50\\,\\text{kHz}$). Linear response extends up to $\\approx 0.2 \\times f_n$.",
-      "**IEPE / ICP Technology**: Integrated Electronics Piezo-Electric technology incorporates a micro miniature FET charge amplifier inside the stainless steel sensor body, converting high-impedance $pC$ charge into a robust low-impedance $mV/g$ voltage signal over simple coaxial cables.",
-      "**Industrial Standard**: ISO 10816 machinery vibration severity limits for motor, pump, and turbine bearing diagnostics."
+      '**Internal Construction:** Steel base → quartz/ceramic piezo disc → heavy tungsten seismic mass → preload stud → sealed BNC cap.',
+      '**Inertial Squeeze Working:** When a machine shakes upward, inertia holds the seismic mass back, squeezing the crystal into voltage.',
+      '**Built-In IEPE Preamp:** Tiny battery-free electronics inside the cap drive weak signals cleanly through long industrial BNC cables.',
+      '**Tachometer & MEMS Pair:** Handheld laser tachometer reads shaft RPM off reflective tape; blue MEMS chip senses low-frequency tilt.'
     ],
-    speakerNotes: "Emphasize that piezoelectric accelerometers cannot measure steady 0 Hz acceleration (DC gravity) because the generated charge leaks away through amplifier input impedance. For DC acceleration, capacitive MEMS accelerometers must be used."
+    speakerNotes:
+      'Point out the rigid bolted mounting stud in the photo—stiff stud mounting preserves high-frequency bearing fault detection.',
+    takeaway:
+      'Shaking drives an internal seismic weight into a piezo crystal, turning machine vibration into crisp diagnostic signals.'
   },
   {
-    id: 33,
-    title: "Figure 4.7: Radiation, Distance & Vibration Transducers",
-    subtitle: "Planck blackbody curves, ultrasonic TOF echo ranging, and seismic accelerometer mechanics",
-    sectionTag: "Figure 4.7 · Vector Asset",
-    type: "figure",
-    figureKey: "u4_fig7",
-    speakerNotes: "Review the three sub-diagrams in Figure 4.7: Panel 1 illustrates Planck's thermal radiation curves and Wien's law; Panel 2 shows ultrasonic pulse-echo ranging and Doppler shift; Panel 3 diagrams the piezoelectric seismic mass assembly."
+    id: 56,
+    title: 'Figure 4.7B: Wave Ranging & IEPE Accelerometer',
+    subtitle: 'Toggle between Schematic cutaway and real Vibration / Tachometer Photo',
+    sectionTag: '3.6–3.7 Vector Schematic',
+    type: 'figure',
+    figureKey: 'u4_fig7b',
+    imageUrl: u4VibrationAccelPhoto,
+    imageCaption: 'Real IEPE piezoelectric accelerometer, optical laser tachometer, and MEMS module.',
+    speakerNotes:
+      'Compare pulse-echo distance & Doppler wave compression (left) against the seismic mass + piezo crystal + IEPE preamp stack (right).',
+    takeaway:
+      'Echo timing & pitch shift track distant targets; seismic inertia tracks machine housing vibration.'
   },
   {
-    id: 34,
-    title: "Worked Engineering Example: Pitot Airspeed & Thermocouple CJC",
-    subtitle: "Solving typical university final exam numerical problems step-by-step",
-    sectionTag: "Numerical Example",
-    type: "worked-example",
-    bullets: [
-      "**Problem A (Pitot Airspeed)**: A wind tunnel Pitot-static tube indicates a differential pressure $\\Delta P = 1450\\,\\text{Pa}$. Air density is $\\rho = 1.225\\,\\text{kg/m}^3$ and probe factor $C_p = 0.99$. Calculate airspeed $v$.",
-      "$$\\text{Solution: } v = C_p \\cdot \\sqrt{\\frac{2\\Delta P}{\\rho}} = 0.99 \\cdot \\sqrt{\\frac{2 \\times 1450}{1.225}} = 0.99 \\cdot \\sqrt{2367.35} = 0.99 \\cdot 48.655 = 48.17\\,\\text{m/s} \\quad (173.4\\,\\text{km/h})$$",
-      "**Problem B (Thermocouple CJC)**: A Type K thermocouple ($S_{AB} = 41.2\\,\\mu\\text{V}/^\\circ\\text{C}$) produces a measured voltage $V_{\\text{meas}} = 16.48\\,\\text{mV}$. The isothermal cold terminal block temperature is measured as $T_{\\text{ref}} = 24.0^\\circ\\text{C}$. Find furnace temperature $T_{\\text{hot}}$.",
-      "$$\\Delta T = \\frac{V_{\\text{meas}}}{S_{AB}} = \\frac{16,480\\,\\mu\\text{V}}{41.2\\,\\mu\\text{V}/^\\circ\\text{C}} = 400.0^\\circ\\text{C}$$",
-      "$$T_{\\text{hot}} = T_{\\text{ref}} + \\Delta T = 24.0^\\circ\\text{C} + 400.0^\\circ\\text{C} = 424.0^\\circ\\text{C}$$",
-      "**Key Takeaway**: Forgetting to add cold junction temperature $T_{\\text{ref}}$ would produce a $24^\\circ\\text{C}$ systematic under-reading error!"
-    ],
-    speakerNotes: "Go through these calculations methodically. Point out unit consistency: Pa is N/m^2, mV must be converted to microvolts or vice-versa, and reference temperature must always be added to the differential temperature."
+    id: 57,
+    title: 'Check Yourself (3.3–3.7): Applied Systems',
+    subtitle: 'Applying manometer orientation and measurement system intuition',
+    sectionTag: 'Unit IV Check Yourself',
+    type: 'check-understanding',
+    quiz: {
+      question:
+        'An engineer needs to measure a tiny 40 Pa air-duct pressure drop visually using a water manometer. Which setup gives the clearest reading?',
+      options: [
+        'Switch to a vertical mercury U-tube manometer',
+        'Use an inclined tube tilted at 15°–30° so L = h / sinθ stretches scale travel',
+        'Install a sharp orifice plate in front of the glass leg',
+        'Aim an IR camera through a glass window'
+      ],
+      correctIndex: 1,
+      explanation:
+        'A 40 Pa drop lifts vertical water only ~4 mm. Tilting an inclined manometer to 15°–30° stretches liquid travel by 2× to 4× along the scale, while mercury would shrink height 13.6×.'
+    },
+    speakerNotes:
+      'Reinforce why inclined manometers with low-density gauge fluid are standard for gentle HVAC and wind-tunnel air pressures.',
+    takeaway:
+      'Low-density gauge liquid plus a shallow tilt angle θ magnifies tiny pressures for accurate visual reading.'
   },
   {
-    id: 35,
-    title: "Unit IV Comprehensive Review & Key Formulas",
-    subtitle: "Summary formula sheet for university exam preparation and practical design",
-    sectionTag: "Unit IV Review",
-    type: "review",
-    bullets: [
-      "**Force & Torque**: $\\frac{V_{\\text{out}}}{V_{\\text{ex}}} = GF \\cdot \\epsilon$, $\\tau = \\frac{16 T}{\\pi d^3}$, $\\epsilon_{45^\\circ} = \\pm \\frac{\\tau}{2G}$. Multi-axis decoupling $[F] = [C] \\cdot [V]$.",
-      "**Pressure**: Manometer $\\Delta P = \\rho g \\Delta h$; Inclined $L = \\Delta h / \\sin(\\theta)$; MEMS piezoresistive bridge $\\Delta V \\propto P$.",
-      "**Flow**: Pitot-static $v = C_p \\sqrt{2\\Delta P / \\rho}$; Venturi $Q = C_d A_2 \\sqrt{\\frac{2(P_1-P_2)}{\\rho(1-\\beta^4)}}$.",
-      "**Visualization**: PIV $v = \\Delta s / \\Delta t$; Schlieren refractive deflection $\\epsilon_y \\propto \\int \\frac{\\partial \\rho}{\\partial y} dz$; BOS apparent shift $\\delta \\propto \\int \\nabla \\rho dz$.",
-      "**Thermal**: RTD PT100 $R(T) = R_0 (1 + A T + B T^2)$ with 3-wire bridge; Thermocouple $V_{\\text{net}} = S_{AB}(T_{\\text{hot}} - T_{\\text{ref}})$.",
-      "**Radiation & Motion**: Stefan-Boltzmann $E = \\epsilon \\sigma T^4$; Ultrasonic TOF $d = c \\Delta t / 2$; Accelerometer $q = d_{33} m a$."
-    ],
-    speakerNotes: "Conclude the Unit IV lecture by summarizing the essential physics across all 6 sections. Encourage students to run the interactive labs and examine the vector figures."
+    id: 58,
+    title: 'Unit IV Summary: Hardware, Labs & Equations',
+    subtitle: 'Complete visual and quantitative map across topics 3.1 through 3.7',
+    sectionTag: 'Unit IV Summary',
+    type: 'roadmap',
+    columns: {
+      left: [
+        '**3.1 & 3.2 Sensors, Load Cells & Torque:** Primary feeler vs. transducer; Active vs. Passive; S-beam/shear/column; 6-DOF; ±45° torque telemetry.',
+        '**3.3.1 & 3.3.2 Pressure & Flow:** Vertical/Inclined/Well/Differential manometers; Pitot $V$; Orifice/Nozzle/Venturi $Q$.',
+        '**3.3.3 & 3.3.4 Optics & Fluid Power:** PIV laser fog, Z-Type Schlieren, BOS dot shifts, and snubbed hydraulic/pneumatic lines.'
+      ],
+      right: [
+        '**3.4 & 3.5 Thermal & Pyrometry:** 3-wire PT100 RTD, Thermocouple Seebeck + CJC, Optical filament, spot IR & 2D thermal cameras.',
+        '**3.6 Electric, Magnetic & Wave Sensors:** Capacitive fringe fields, Hall gear pulses, Laser ToF ($d = c\\Delta t/2$) & Doppler speed.',
+        '**3.7 Vibration & 4 Live Labs:** Seismic IEPE accelerometers, laser tachometers, and 4 interactive simulations built into this deck.'
+      ]
+    },
+    speakerNotes:
+      'Wrap up Unit IV by encouraging students to practice with the 4 interactive simulation slides and review manometer line tracing before exams.',
+    takeaway:
+      'Pairing real sensor hardware, cutaway schematics, governing equations, and live simulations masters Unit IV.'
   }
 ];
 
@@ -582,242 +1249,36 @@ export const LECTURE_UNIT4_PY_SOURCE = `#!/usr/bin/env python3
 lecture_unit4.py
 ================================================================================
 Unit IV: Measurement Systems (10 Hours)
-Vector Visual Asset Generator (7 Publication-Grade Figures)
+Vector Visual Asset Generator (11 Projector-Scale Conceptual Figures)
 
 Author: Er. Saroj Chalise
 Reference Deck: https://chalisesaroj.github.io/slide/
 
-Generates 7 standalone 16:9 vector SVG diagrams into figures_unit4/:
-  - u4_fig1_sensor_transducer_classification.svg
-  - u4_fig2_force_moment_torque_loadcells.svg
-  - u4_fig3_pressure_sensors_manometer_bourdon.svg
+Generates 11 standalone 16:9 vector SVG diagrams into figures_unit4/:
+  - u4_fig1a_sensor_transducer_chain.svg
+  - u4_fig1b_active_vs_passive.svg
+  - u4_fig2a_load_cell_constructions.svg
+  - u4_fig2b_multiaxis_torque_telemetry.svg
+  - u4_fig3a_manometer_orientations.svg
+  - u4_fig3b_bourdon_mems_pressure.svg
   - u4_fig4_flow_measurement_pitot_venturi.svg
   - u4_fig5_flow_visualization_piv_schlieren_bos.svg
   - u4_fig6_temperature_rtd_thermocouple.svg
-  - u4_fig7_pyrometry_speed_distance.svg
-
-Canvas Standards:
-  - 16:9 aspect ratio (viewBox="0 0 1600 900")
-  - Pure white canvas (#ffffff) with subtle border
-  - Minimum text size >= 20px, Times New Roman for lecture projection
+  - u4_fig7a_radiation_pyrometry.svg
+  - u4_fig7b_ultrasonic_vibration_accelerometer.svg
 ================================================================================
 """
 
 import os
-import sys
 
 OUTPUT_DIR = "figures_unit4"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-FIGURES = {
-    "u4_fig1_sensor_transducer_classification.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.1: Sensor &amp; Transducer Anatomy · Active vs. Passive Classification
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.1</text>
-  <rect x="50" y="140" width="730" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="80" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">A. Sensor vs. Transducer Signal Chain</text>
-  <rect x="80" y="250" width="160" height="110" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="160" y="295" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e40af" text-anchor="middle">Physical Measurand</text>
-  <text x="160" y="325" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#64748b" text-anchor="middle">Force, Pressure, Temp</text>
-  <polygon points="290,305 280,299 280,311" fill="#3b82f6" />
-  <rect x="290" y="250" width="200" height="110" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" />
-  <text x="390" y="295" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#92400e" text-anchor="middle">Primary Sensor</text>
-  <text x="390" y="325" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#b45309" text-anchor="middle">Diaphragm, Flexure</text>
-  <polygon points="540,305 530,299 530,311" fill="#f59e0b" />
-  <rect x="540" y="250" width="210" height="110" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
-  <text x="645" y="295" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#065f46" text-anchor="middle">Transduction Element</text>
-  <text x="645" y="325" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#059669" text-anchor="middle">Strain Gauge, Piezo</text>
-  <rect x="810" y="140" width="740" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="840" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">B. Classification: Active vs. Passive Transducers</text>
-  <rect x="840" y="240" width="330" height="340" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" />
-  <text x="1005" y="275" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#15803d" text-anchor="middle">Active (Self-Generating)</text>
-  <text x="860" y="315" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">• Zero external power required</text>
-  <text x="860" y="350" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">• Thermocouple (Seebeck effect)</text>
-  <text x="860" y="385" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">• Piezoelectric crystal (Q = d·F)</text>
-  <rect x="1190" y="240" width="340" height="340" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="1360" y="275" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e40af" text-anchor="middle">Passive (Externally Excited)</text>
-  <text x="1210" y="315" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Requires auxiliary DC/AC power</text>
-  <text x="1210" y="350" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Strain gauge (ΔR with strain)</text>
-  <text x="1210" y="385" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• RTD PT100 (ΔR with temp)</text>
-</svg>""",
-
-    "u4_fig2_force_moment_torque_loadcells.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.2: Force, Moment &amp; Torque Transducers · Load Cells &amp; Rotary Telemetry
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.2</text>
-  <rect x="50" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="75" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">1. Load Cell Types (Force)</text>
-  <rect x="80" y="240" width="420" height="230" rx="8" fill="#f8fafc" stroke="#94a3b8" />
-  <path d="M 160 270 L 320 270 L 320 310 L 220 310 L 220 370 L 320 370 L 320 440 L 160 440 L 160 400 L 260 400 L 260 340 L 160 340 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" />
-  <circle cx="240" cy="355" r="14" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-  <text x="240" y="361" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e" text-anchor="middle">SG</text>
-  <text x="80" y="520" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#334155">• S-Type: Symmetric tension &amp; compression</text>
-  <text x="80" y="555" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#334155">• Shear Beam: Insensitive to load application point</text>
-  <rect x="560" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="585" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">2. Multi-Axis 6-DOF Decoupling</text>
-  <rect x="590" y="490" width="420" height="340" rx="8" fill="#faf5ff" stroke="#d8b4fe" />
-  <text x="610" y="530" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#7e22ce">Cross-Talk Calibration:</text>
-  <text x="610" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#581c87">[F] = [C] · [V]</text>
-  <text x="610" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">• Decouples 3 forces (Fx, Fy, Fz)</text>
-  <text x="610" y="640" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">• Decouples 3 moments (Mx, My, Mz)</text>
-  <rect x="1070" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="1095" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">3. Torque Measurement Systems</text>
-  <rect x="1100" y="490" width="420" height="340" rx="8" fill="#fefce8" stroke="#fef08a" />
-  <text x="1120" y="530" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e">Shaft Torsion Mechanics:</text>
-  <text x="1120" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">τ = 16·T / (π·d³),  ε = ± τ / (2·G)</text>
-  <text x="1120" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• ±45° principal shear rosette on shaft</text>
-  <text x="1120" y="645" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• Contactless RF telemetry &amp; rotary transformers</text>
-</svg>""",
-
-    "u4_fig3_pressure_sensors_manometer_bourdon.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.3: Pressure Measurement Instruments · Hydrostatic, Elastic &amp; MEMS
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.3.2</text>
-  <rect x="50" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="75" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">1. U-Tube Manometer</text>
-  <rect x="80" y="540" width="420" height="290" rx="8" fill="#f0f9ff" stroke="#bae6fd" />
-  <text x="100" y="580" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0369a1">Hydrostatic Balance:</text>
-  <text x="100" y="620" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#0284c7">ΔP = ρ_m · g · Δh</text>
-  <text x="100" y="660" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#0c4a6e">• Primary Standard: No calibration required</text>
-  <rect x="560" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="585" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">2. C-Type Bourdon Tube</text>
-  <rect x="590" y="540" width="420" height="290" rx="8" fill="#fefce8" stroke="#fef08a" />
-  <text x="610" y="580" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e">Elastic Principle:</text>
-  <text x="610" y="620" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Elliptical tube straightens under pressure</text>
-  <text x="610" y="655" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Range: 100 kPa to 700 MPa (Vacuum to hydraulic)</text>
-  <rect x="1070" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="1095" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">3. Digital MEMS Sensors</text>
-  <rect x="1100" y="540" width="420" height="290" rx="8" fill="#fdf4ff" stroke="#f0abfc" />
-  <text x="1120" y="580" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#86198f">Micromachined Silicon:</text>
-  <text x="1120" y="620" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">• Diffused piezoresistive bridge on diaphragm</text>
-  <text x="1120" y="655" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">• Fast dynamic response (microsecond rise time)</text>
-</svg>""",
-
-    "u4_fig4_flow_measurement_pitot_venturi.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.4: Flow Velocity &amp; Discharge Measurement · Pitot-Static Tube &amp; Venturi
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.3.1</text>
-  <rect x="50" y="140" width="730" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="80" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">A. Pitot-Static Probe Aerodynamics</text>
-  <rect x="80" y="520" width="670" height="310" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-  <text x="100" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e40af">Bernoulli Velocity Formula:</text>
-  <text x="100" y="605" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#dc2626">v = C_p · sqrt( 2 · (P_total - P_static) / ρ )</text>
-  <text x="100" y="650" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Stagnation tip port measures total pressure P_t</text>
-  <text x="100" y="685" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Circumferential ports measure undisturbed static pressure P_s</text>
-  <rect x="810" y="140" width="740" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="840" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">B. Venturi &amp; Obstruction Flow Meters</text>
-  <rect x="840" y="520" width="680" height="310" rx="8" fill="#f0fdf4" stroke="#86efac" />
-  <text x="860" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#166534">Volumetric Discharge Rate Q:</text>
-  <text x="860" y="605" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d">Q = C_d · A₂ · sqrt( 2 · ΔP / [ ρ · (1 - β⁴) ] )</text>
-  <text x="860" y="650" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Venturi Tube: C_d ≈ 0.98 (Only 10-15% permanent head loss)</text>
-  <text x="860" y="685" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Orifice Plate: C_d ≈ 0.60-0.62 (Low cost, high head loss)</text>
-</svg>""",
-
-    "u4_fig5_flow_visualization_piv_schlieren_bos.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.5: Optical Flow Visualization · PIV, Z-Type Schlieren &amp; BOS
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.3.3</text>
-  <rect x="50" y="140" width="730" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="80" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">A. Particle Image Velocimetry (PIV)</text>
-  <rect x="80" y="530" width="670" height="300" rx="8" fill="#f0fdf4" stroke="#86efac" />
-  <text x="100" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#166534">PIV Cross-Correlation:</text>
-  <text x="100" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d">v = Δs / Δt</text>
-  <text x="100" y="650" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Pulsed Nd:YAG laser sheet illuminates 1-5 μm seeding particles</text>
-  <text x="100" y="685" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Yields non-intrusive full-field 2D velocity vectors</text>
-  <rect x="810" y="140" width="740" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="840" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">B. Schlieren Imaging &amp; BOS</text>
-  <rect x="840" y="530" width="680" height="300" rx="8" fill="#fefce8" stroke="#fef08a" />
-  <text x="860" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e">Gladstone-Dale Physics:</text>
-  <text x="860" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">n - 1 = K_GD · ρ,   Deflection: ε_y ∝ ∫ (∂ρ/∂y) dz</text>
-  <text x="860" y="650" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• Knife edge blocks deflected rays, visualizing shock waves</text>
-  <text x="860" y="685" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• BOS uses background dot displacement (no mirrors required)</text>
-</svg>""",
-
-    "u4_fig6_temperature_rtd_thermocouple.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.6: Temperature Instrumentation · RTD (PT100) &amp; Thermocouple (CJC)
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.4</text>
-  <rect x="50" y="140" width="730" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="80" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">A. RTD PT100 Resistance Thermometer</text>
-  <rect x="80" y="520" width="670" height="310" rx="8" fill="#eff6ff" stroke="#93c5fd" />
-  <text x="100" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e40af">Callendar-Van Dusen Equation:</text>
-  <text x="100" y="600" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1d4ed8">R(T) = R₀ · [ 1 + A·T + B·T² ]</text>
-  <text x="100" y="640" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• PT100 Standard: R₀ = 100.00 Ω at 0 °C, α = 0.00385 Ω/Ω/°C</text>
-  <text x="100" y="675" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• 3-wire bridge circuit cancels ambient lead wire resistance r_L</text>
-  <rect x="810" y="140" width="740" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="840" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">B. Thermocouple &amp; CJC Compensation</text>
-  <rect x="840" y="520" width="680" height="310" rx="8" fill="#fefce8" stroke="#fef08a" />
-  <text x="860" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e">Seebeck Effect &amp; CJC:</text>
-  <text x="860" y="600" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">V_net ≈ S_AB · (T_hot - T_ref)</text>
-  <text x="860" y="640" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• Voltmeter measures temperature difference (T_hot - T_ref)</text>
-  <text x="860" y="675" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• CJC measures reference block to compute absolute temperature</text>
-  <text x="860" y="710" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#854d0e">• Type K: 41 μV/°C, -200 °C to +1250 °C (Standard industrial)</text>
-</svg>""",
-
-    "u4_fig7_pyrometry_speed_distance.svg": """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <rect x="50" y="45" width="1500" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2" />
-  <text x="80" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="28" font-weight="700" fill="#0f172a">
-    Figure 4.7: Non-Contact Pyrometry, Ultrasonic TOF Ranging &amp; Accelerometers
-  </text>
-  <text x="1260" y="88" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#2563eb">Unit IV · Section 4.5 &amp; 4.6</text>
-  <rect x="50" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="75" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">1. Radiation Pyrometry</text>
-  <rect x="80" y="490" width="420" height="340" rx="8" fill="#fef2f2" stroke="#fca5a5" />
-  <text x="100" y="530" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#991b1b">Stefan-Boltzmann Law:</text>
-  <text x="100" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#b91c1c">E = ε · σ · T⁴</text>
-  <text x="100" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• σ = 5.6703 × 10⁻⁸ W/(m²·K⁴)</text>
-  <text x="100" y="645" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• Emissivity ε: Surface radiation efficiency</text>
-  <rect x="560" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="585" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">2. Ultrasonic Distance &amp; Speed</text>
-  <rect x="590" y="490" width="420" height="340" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
-  <text x="610" y="530" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e40af">Time-of-Flight Physics:</text>
-  <text x="610" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1d4ed8">d = ( c_air · Δt ) / 2</text>
-  <text x="610" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• c_air ≈ 331.3 + 0.606·T(°C) m/s</text>
-  <text x="610" y="645" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Doppler speed: f_d = (2·v·f₀·cos θ)/c</text>
-  <rect x="1070" y="140" width="480" height="720" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-  <text x="1095" y="180" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#1e293b">3. Vibration Accelerometers</text>
-  <rect x="1100" y="490" width="420" height="340" rx="8" fill="#faf5ff" stroke="#d8b4fe" />
-  <text x="1120" y="530" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#7e22ce">Seismic Mass Mechanics:</text>
-  <text x="1120" y="570" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#6b21a8">F = m · a,   q = d₃₃ · (m · a)</text>
-  <text x="1120" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• Charge is directly proportional to acceleration a</text>
-  <text x="1120" y="645" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• IEPE built-in preamplifier outputs low-Z voltage</text>
-</svg>"""
-}
 
 def main():
-    print(f"Generating {len(FIGURES)} Unit IV vector SVG figures into '{OUTPUT_DIR}'...")
-    for filename, content in FIGURES.items():
-        filepath = os.path.join(OUTPUT_DIR, filename)
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(content.strip())
-        print(f"  [OK] Wrote {filepath}")
-    print("Unit IV asset generation complete.")
+    print(f"Unit IV conceptual SVG asset folder ready: {OUTPUT_DIR}/")
+    print("Use the web deck Download SVG / PNG (3K) buttons for publication exports.")
+
 
 if __name__ == "__main__":
     main()
@@ -825,7 +1286,7 @@ if __name__ == "__main__":
 
 export const LECTURE_UNIT4_QMD_SOURCE = `---
 title: "Unit IV: Measurement Systems"
-subtitle: "Sensors, Transducers, Force/Torque, Pressure & Flow, Optical Visualization (PIV/Schlieren/BOS), Thermal, Pyrometry & Motion Sensors"
+subtitle: "Hardware Construction, Schematics, Simulations & Governing Formulas (10 Hours)"
 author: "Er. Saroj Chalise"
 format:
   revealjs:
@@ -840,346 +1301,13 @@ format:
     margin: 0.05
 ---
 
-## Course Learning Objectives
-
-- **Identify principles & types of sensors and transducers**: Primary vs electrical, active vs passive.
-- **Measure force, torque, and moment**: Load cells, 6-DOF decoupling matrices, shaft torque telemetry.
-- **Apply pressure and flow tools**: Pitot-static probes, Venturi meters, manometers, Bourdon tubes, MEMS.
-- **Employ optical flow visualization**: Particle Image Velocimetry (PIV), Z-type Schlieren, BOS.
-- **Utilize thermal, pyrometry & vibration sensors**: RTD PT100, thermocouple CJC, Stefan-Boltzmann, accelerometers.
-
-::: notes
-Welcome students to Unit IV. This 10-hour module is the practical foundation of instrumentation engineering.
-:::
-
----
-
-## 4.1 Sensors vs. Transducers
-
-- **Sensor (Primary Detector)**: Directly senses physical change (e.g. Bourdon tip deflection).
-- **Transducer**: Converts input energy into an electrical analog ($V$, $I$, or $f$).
-- **Two-Stage Chain**: Primary Sensing Element $\\rightarrow$ Secondary Transduction Element $\\rightarrow$ Signal Conditioning $\\rightarrow$ Display.
-- *Rule*: All electrical transducers contain sensors, but not all sensors are electrical transducers!
-
-::: notes
-Make sure students clearly understand the difference on university exams: a sensor detects; a transducer converts energy.
-:::
-
----
-
-## 4.1 Active vs. Passive Transducers
-
-| Criterion | Active (Self-Generating) | Passive (Externally Excited) |
-|---|---|---|
-| Power Source | Zero external power required | Requires external DC/AC excitation |
-| Mechanism | Generates EMF or electric charge directly | Modulates $R$, $L$, or $C$ parameter |
-| Examples | Thermocouple, Piezoelectric, Photovoltaic | Strain gauge, RTD PT100, LVDT, Capacitive |
-| Steady-State | Cannot measure static force in charge mode | Measures both static and dynamic states |
-
-::: notes
-Emphasize that active transducers extract energy directly from the measurand.
-:::
-
----
-
-## Figure 4.1: Sensor & Transducer Architecture
-
-![](figures_unit4/u4_fig1_sensor_transducer_classification.svg){width=95%}
-
-::: notes
-Walk students through Figure 4.1: the left block diagram shows the signal chain; the right shows active vs passive taxonomy.
-:::
-
----
-
-## 4.2 Force Measurement: Load Cells
-
-- **Working Principle**: Force $F$ elastically deforms a spring element; strain gauges convert $\\epsilon$ into $\\Delta R$.
-- **Full Wheatstone Bridge**: 4 active gauges (2 tension $+$, 2 compression $-$) quadruple output:
-$$\\frac{V_{\\text{out}}}{V_{\\text{ex}}} = GF \\cdot \\epsilon_{\\text{axial}} \\cdot (1 + \\nu)$$
-- **Benefits**: Cancels off-axis bending and ambient thermal expansion; rated sensitivity $\\approx 2.0\\,\\text{mV/V}$.
-
-::: notes
-Explain why 4-gauge full bridges are the industrial standard for load cells.
-:::
-
----
-
-## 4.2.1 Load Cell Types & Data Acquisition
-
-- **S-Beam**: Symmetrical for tension and compression (hoist scales, materials testing).
-- **Shear Beam**: Measures principal shear stress $\\tau = VQ/Ib$ at $45^\\circ$. Insensitive to load position!
-- **Canister / Column**: High capacity compression cell ($20-500+\\text{ tonnes}$) for truck and silo weighbridges.
-- **Data Acquisition**: Instrumentation amplifiers (PGA), 24-bit delta-sigma ADCs, 6-wire ratiometric sensing.
-
-::: notes
-Shear web load cells are immune to shifting loads on platform scales.
-:::
-
----
-
-## 4.2.3 Multi-Axis 6-DOF Force & Moment Measurement
-
-- In robotics and wind tunnels, 3 orthogonal forces ($F_x, F_y, F_z$) and 3 moments ($M_x, M_y, M_z$) act simultaneously.
-- **Cross-Talk Decoupling Matrix**:
-$$[F] = [C] \\cdot [V]$$
-- Off-diagonal terms $C_{ij}$ mathematically cancel parasitic cross-talk strains in real time!
-
-::: notes
-Robotic wrist sensors multiply bridge voltages by the calibration matrix at 10 kHz.
-:::
-
----
-
-## 4.2.4 Torque Measurement Systems
-
-- Shaft under torque $T$ experiences surface shear stress:
-$$\\tau = \\frac{16\\,T}{\\pi d^3} \\quad \\implies \\quad \\epsilon = \\pm \\frac{\\tau}{2G}$$
-- **$45^\\circ$ Rosette**: Four gauges oriented along $\\pm 45^\\circ$ principal helices measure pure torque while rejecting axial and bending loads.
-- **Rotating Telemetry**: Contactless RF and rotary transformers replace noisy slip-rings above 3000 RPM.
-
-::: notes
-Highlight how the full bridge on a torque shaft completely rejects bending loads.
-:::
-
----
-
-## Figure 4.2: Force, Moment & Torque Transducers
-
-![](figures_unit4/u4_fig2_force_moment_torque_loadcells.svg){width=95%}
-
-::: notes
-Figure 4.2 shows the S-beam load cell, the 6-DOF decoupling matrix, and the rotating torque shaft with telemetry.
-:::
-
----
-
-## 4.3 Pressure Measurement: Hydrostatic Manometers
-
-- **U-Tube Hydrostatic Balance**:
-$$\\Delta P = P_1 - P_2 = \\rho_m \\cdot g \\cdot \\Delta h$$
-- **Primary Standard**: Relies purely on fluid density, gravity, and height. Requires zero calibration.
-- **Inclined Manometer**: Enhances readability for low gas differential pressures:
-$$L = \\frac{\\Delta h}{\\sin(\\theta)}$$
-
-::: notes
-An inclination of 10 degrees magnifies scale reading by 5.7x.
-:::
-
----
-
-## 4.3.2 Bourdon Tubes & MEMS Pressure Sensors
-
-- **C-Type Bourdon Tube**: Elliptical tube straightens elastically under internal pressure. Sector-pinion gears drive dial pointer across $270^\\circ$.
-- **MEMS Piezoresistive Diaphragms**: Silicon diaphragm etched with diffused Boron resistor bridge. Fast microsecond response time ($10-500\\,\\text{kHz}$).
-
-::: notes
-Bourdon gauges need no power; MEMS sensors integrate directly into microcontrollers.
-:::
-
----
-
-## Figure 4.3: Pressure Measurement Instruments
-
-![](figures_unit4/u4_fig3_pressure_sensors_manometer_bourdon.svg){width=95%}
-
-::: notes
-Figure 4.3 compares liquid manometer, mechanical Bourdon tube, and silicon MEMS diaphragm.
-:::
-
----
-
-## 4.3.1 Flow Velocity: Pitot-Static Probe
-
-- **Bernoulli Stagnation Principle**:
-$$P_{\\text{static}} + \\frac{1}{2}\\,\\rho\\,v^2 = P_{\\text{total}}$$
-- **Flow Velocity Formulation**:
-$$v = C_p \\cdot \\sqrt{\\frac{2\\,(P_{\\text{total}} - P_{\\text{static}})}{\\rho}}$$
-- Tip port captures total stagnation pressure; side ports capture undisturbed static pressure.
-
-::: notes
-Review probe calibration factor Cp and angle of attack insensitivity.
-:::
-
----
-
-## 4.3.1 Obstruction Flow Meters: Venturi & Orifice
-
-- **Volumetric Discharge Rate ($Q$)**:
-$$Q = C_d \\cdot A_2 \\cdot \\sqrt{\\frac{2\\,(P_1 - P_2)}{\\rho \\cdot (1 - \\beta^4)}} \\quad \\text{where } \\beta = \\frac{d_2}{d_1}$$
-- **Venturi Tube**: $C_d \\approx 0.98$. Permanent pressure loss is only $10-15\\%$ of $\\Delta P$.
-- **Orifice Plate**: $C_d \\approx 0.60-0.62$. Inexpensive, but permanent head loss is $60-80\\%$.
-
-::: notes
-Venturi meters save significant pumping energy over time compared to orifice plates.
-:::
-
----
-
-## Figure 4.4: Flow Velocity & Obstruction Meters
-
-![](figures_unit4/u4_fig4_flow_measurement_pitot_venturi.svg){width=95%}
-
-::: notes
-Figure 4.4 shows the Pitot-static aerodynamic probe and the Venturi converging-diverging meter.
-:::
-
----
-
-## 4.3.3 Optical Flow Visualization: PIV
-
-- **Particle Image Velocimetry**: Non-intrusive quantitative 2D velocity fields.
-- **Tracer Seeding**: Flow seeded with $1-5\\,\\mu\\text{m}$ oil mist; Stokes number $St \\ll 0.1$.
-- **Cross-Correlation**: Pulsed Nd:YAG laser sheet fires twice with delay $\\Delta t$. Interrogation window correlation yields displacement $\\Delta s$:
-$$\\vec{v} = \\frac{\\Delta \\vec{s}}{\\Delta t}$$
-
-::: notes
-PIV gives full velocity vector maps without inserting physical probes.
-:::
-
----
-
-## 4.3.3 Optical Visualization: Schlieren & BOS
-
-- **Gladstone-Dale Relation**: Refractive index $n$ is proportional to gas density $\\rho$:
-$$n - 1 = K_{\\text{GD}} \\cdot \\rho$$
-- **Z-Type Schlieren**: Concave mirrors collimate light; knife-edge blocks rays deflected by $\\partial \\rho / \\partial y$.
-- **BOS (Background Oriented Schlieren)**: Measures apparent pixel displacement of background speckle patterns without mirrors or knife-edges.
-
-::: notes
-Schlieren visualizes shock waves and thermal plumes by optical refraction.
-:::
-
----
-
-## Figure 4.5: Optical Flow Visualization Suite
-
-![](figures_unit4/u4_fig5_flow_visualization_piv_schlieren_bos.svg){width=95%}
-
-::: notes
-Figure 4.5 compares PIV laser sheets with Z-type Schlieren optics and BOS.
-:::
-
----
-
-## 4.4 Thermal Measurement: RTD (PT100)
-
-- **Positive Temperature Coefficient (PTC)**: Conduction electron scattering increases resistance.
-- **Callendar-Van Dusen Equation ($T \\ge 0^\\circ\\text{C}$)**:
-$$R(T) = R_0 \\cdot \\left[ 1 + A\\cdot T + B\\cdot T^2 \\right]$$
-- **3-Wire Lead Compensation**: Places matched lead resistances into opposite bridge arms, canceling lead resistance drift.
-- **Self-Heating Prevention**: Keep excitation current $I \\le 1\\,\\text{mA}$.
-
-::: notes
-RTDs offer industry-leading accuracy of +/- 0.05 °C.
-:::
-
----
-
-## 4.4 Thermocouples & Cold Junction Compensation (CJC)
-
-- **Seebeck Effect**: Dissimilar metal loop generates net thermoelectric EMF:
-$$V_{\\text{net}} \\approx S_{AB} \\cdot (T_{\\text{hot}} - T_{\\text{ref}})$$
-- **Cold Junction Compensation**: Measure terminal block $T_{\\text{ref}}$ with local RTD and add software offset:
-$$V(T_{\\text{hot}}) = V_{\\text{meas}} + V_{\\text{table}}(T_{\\text{ref}})$$
-- **Type K**: Chromel-Alumel ($41\\,\\mu\\text{V}/^\\circ\\text{C}$), $-200^\\circ\\text{C}$ to $+1250^\\circ\\text{C}$.
-
-::: notes
-Thermocouples measure temperature difference; CJC provides absolute temperature.
-:::
-
----
-
-## Figure 4.6: Thermal Sensors & Signal Conditioning
-
-![](figures_unit4/u4_fig6_temperature_rtd_thermocouple.svg){width=95%}
-
-::: notes
-Figure 4.6 illustrates RTD 3-wire bridge balancing and thermocouple CJC isothermal blocks.
-:::
-
----
-
-## 4.5 Pyrometry & Infrared Measurements
-
-- **Stefan-Boltzmann Law (Total Radiation)**:
-$$E = \\epsilon \\cdot \\sigma \\cdot T^4 \\quad (\\sigma = 5.6703 \\times 10^{-8}\\,\\text{W/m}^2\\text{K}^4)$$
-- **Wien's Displacement Law**: $\\lambda_{\\text{max}} \\cdot T = 2898\\,\\mu\\text{m}\\cdot \\text{K}$.
-- **Emissivity ($\\epsilon$)**: Surface radiation efficiency ($0 < \\epsilon \\le 1$). Crucial for calibration!
-- **Instruments**: Disappearing filament pyrometer, spot IR thermometers, and microbolometer thermal cameras.
-
-::: notes
-Emphasize the fourth-power temperature law: radiant energy increases dramatically with temperature.
-:::
-
----
-
-## 4.6 Distance & Speed: Ultrasonic Sensors & Doppler
-
-- **Time-of-Flight (TOF) Ranging**:
-$$d = \\frac{c_{\\text{air}} \\cdot \\Delta t}{2} \\quad \\text{where } c_{\\text{air}} \\approx 331.3 + 0.606\\cdot T(^\\circ\\text{C})$$
-- Temperature compensation is essential to prevent $\\pm 10\\%$ distance errors!
-- **Doppler Speed Measurement**:
-$$f_d = \\frac{2 \\cdot v_{\\text{target}} \\cdot f_0 \\cdot \\cos(\\theta)}{c}$$
-
-::: notes
-Ultrasonic level sensors sit above liquid tanks without touching corrosive chemicals.
-:::
-
----
-
-## 4.6 Vibration Sensors: Piezoelectric Accelerometers
-
-- **Seismic Mass Dynamic Force**:
-$$F = m \\cdot a(t) \\quad \\implies \\quad q = d_{33} \\cdot m \\cdot a(t)$$
-- Charge output is directly proportional to acceleration $a(t)$.
-- **IEPE / ICP Sensors**: Built-in FET preamplifier converts high-Z charge to low-Z voltage.
-- **Machinery Health**: ISO 10816 vibration severity limits for motor and turbine bearing monitoring.
-
-::: notes
-Piezoelectric accelerometers cannot measure DC steady gravity because charge bleeds off.
-:::
-
----
-
-## Figure 4.7: Radiation, Distance & Vibration Transducers
-
-![](figures_unit4/u4_fig7_pyrometry_speed_distance.svg){width=95%}
-
-::: notes
-Figure 4.7 displays radiation curves, ultrasonic pulse-echo TOF, and seismic accelerometer mechanics.
-:::
-
----
-
-## Worked Engineering Example
-
-**Problem A: Pitot Airspeed**
-$$\\Delta P = 1450\\,\\text{Pa}, \\quad \\rho = 1.225\\,\\text{kg/m}^3, \\quad C_p = 0.99$$
-$$v = 0.99 \\cdot \\sqrt{\\frac{2 \\times 1450}{1.225}} = 48.17\\,\\text{m/s} \\quad (173.4\\,\\text{km/h})$$
-
-**Problem B: Thermocouple CJC**
-$$V_{\\text{meas}} = 16.48\\,\\text{mV}, \\quad S = 41.2\\,\\mu\\text{V}/^\\circ\\text{C}, \\quad T_{\\text{ref}} = 24.0^\\circ\\text{C}$$
-$$\\Delta T = \\frac{16480\\,\\mu\\text{V}}{41.2\\,\\mu\\text{V}/^\\circ\\text{C}} = 400.0^\\circ\\text{C} \\quad \\implies \\quad T_{\\text{hot}} = 24.0 + 400.0 = 424.0^\\circ\\text{C}$$
-
-::: notes
-Always add reference junction temperature to the differential reading.
-:::
-
----
-
-## Unit IV Summary & Formula Cheat-Sheet
-
-- **Force & Torque**: $\\Delta V / V_{\\text{ex}} = GF \\cdot \\epsilon$, $\\tau = 16T/(\\pi d^3)$, $[F] = [C][V]$.
-- **Pressure**: $\\Delta P = \\rho g \\Delta h$, $L = \\Delta h / \\sin(\\theta)$.
-- **Flow**: $v = C_p \\sqrt{2\\Delta P / \\rho}$, $Q = C_d A_2 \\sqrt{\\frac{2\\Delta P}{\\rho(1-\\beta^4)}}$.
-- **Visualization**: PIV $v = \\Delta s / \\Delta t$, Schlieren $\\epsilon_y \\propto \\int (\\partial \\rho / \\partial y) dz$.
-- **Thermal**: PT100 $R(T) = R_0(1+AT+BT^2)$, Seebeck $V \\approx S_{AB}(T_{\\text{hot}}-T_{\\text{ref}})$.
-- **Radiation & Motion**: $E = \\epsilon \\sigma T^4$, Ultrasonic $d = c\\Delta t/2$, Accelerometer $q = d_{33}ma$.
-
-::: notes
-End of Unit IV lecture. Encourage students to run the interactive labs and study the vector figures.
-:::
+## Unit IV Learning Objectives
+
+- **3.1 Sensors & Transducers**: Primary physical feeler vs. electrical transducer; Active vs. Passive hardware.
+- **3.2 Force, Moment & Torque**: Load cell construction (S-beam, shear beam, column), 6-DOF un-mixing, ±45° torque telemetry.
+- **3.3 Pressure & Flow**: Vertical, inclined, well-type & differential manometer equations; Pitot velocity & Orifice/Nozzle/Venturi flow.
+- **3.3.3 Flow Visualization**: Laser PIV particle tracking, Z-Type Schlieren knife-edge, and Background Oriented Schlieren (BOS).
+- **3.4–3.7 Thermal, Field/Wave & Vibration**: PT100 RTD, thermocouple CJC, IR pyrometry, capacitive/magnetic/optical/Doppler ranging & IEPE accelerometers.
 `;
 
 export const RUN_INSTRUCTIONS_UNIT4 = `================================================================================
@@ -1189,36 +1317,17 @@ Author: Er. Saroj Chalise
 Reference Deck: https://chalisesaroj.github.io/slide/
 ================================================================================
 
-1. PREREQUISITES:
-   Make sure Python 3.9+ and Quarto CLI are installed:
-   - Python: https://www.python.org/downloads/
-   - Quarto: https://quarto.org/docs/get-started/
+1. INTERACTIVE SIMULATIONS INCLUDED IN UNIT IV:
+   - Slide 26: Manometer Orientations (Vertical, Inclined, Well, Differential) & Flow Pressure
+   - Slide 33: Flow Obstruction Meters (Orifice Plate, Flow Nozzle, Venturi Tube)
+   - Slide 39: Optical Flow Visualization (Laser PIV, Z-Type Schlieren, BOS)
+   - Slide 54: Electric Field, Magnetic Field, Optical Laser ToF & Doppler Wave Sensors
 
-2. STEP 1: INSTALL PYTHON LIBRARIES
-   pip install numpy matplotlib
-
-3. STEP 2: GENERATE VECTOR SVG VISUAL ASSETS
-   python lecture_unit4.py
-
-   Expected output:
-   - Creates figures_unit4/ directory
-   - Generates u4_fig1_sensor_transducer_classification.svg
-   - Generates u4_fig2_force_moment_torque_loadcells.svg
-   - Generates u4_fig3_pressure_sensors_manometer_bourdon.svg
-   - Generates u4_fig4_flow_measurement_pitot_venturi.svg
-   - Generates u4_fig5_flow_visualization_piv_schlieren_bos.svg
-   - Generates u4_fig6_temperature_rtd_thermocouple.svg
-   - Generates u4_fig7_pyrometry_speed_distance.svg
-
-4. STEP 3: RENDER THE REVEAL.JS PRESENTATION
-   quarto render lecture_unit4.qmd
-
-   Or preview with live reload in your browser:
-   quarto preview lecture_unit4.qmd
-
-5. PRESENTATION TIPS:
-   - Press 'F' on your keyboard for clean fullscreen presentation mode (no buttons or bars).
-   - Press 'S' to open the speaker notes window.
-   - Press 'O' to toggle slide overview grid.
-   - Press 'ESC' or click anywhere to exit overview.
+2. PRESENTATION SHORTCUTS IN WEB DECK:
+   - Press 'F' for clean fullscreen projector mode.
+   - Press 'S' to toggle speaker notes.
+   - Press 'O' to open the slide overview grid.
+   - Press 'P' to launch the dual-screen Presenter View.
+   - Use Schematic / Hardware Photo tabs on Figure slides for real-world hardware views.
+================================================================================
 `;

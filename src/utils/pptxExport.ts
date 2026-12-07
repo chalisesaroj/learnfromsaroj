@@ -59,9 +59,12 @@ export async function svgToPngDataUrlBrowser(svg: string, width = 2560, height =
       if (!cleaned.includes('xmlns=')) {
         cleaned = cleaned.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       }
-      if (!/width=/.test(cleaned) || !/height=/.test(cleaned)) {
-        cleaned = cleaned.replace('<svg', `<svg width="${width}" height="${height}"`);
-      }
+      cleaned = cleaned.replace(/<svg\b([^>]*)>/i, (_m, attrs: string) => {
+        const stripped = attrs
+          .replace(/\swidth\s*=\s*["'][^"']*["']/gi, '')
+          .replace(/\sheight\s*=\s*["'][^"']*["']/gi, '');
+        return `<svg${stripped} width="${width}" height="${height}">`;
+      });
       const blob = new Blob([cleaned], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const img = new Image();
@@ -309,7 +312,7 @@ function parseBulletParts(bullet: string): { lead: string; body: string } {
 async function addMathImageToSlide(
   slide: any,
   latex: string,
-  box: { x: number; y: number; w: number; h: number; align?: 'center' | 'left'; colorHex?: string; display?: boolean; maxHeightInches?: number },
+  box: { x: number; y: number; w: number; h: number; align?: 'center' | 'left'; colorHex?: string; display?: boolean; maxHeightInches?: number; scaleMult?: number },
   mathRenderer: ((latex: string, display?: boolean, colorHex?: string) => Promise<MathPngResult | null> | MathPngResult | null) | null
 ): Promise<boolean> {
   if (!latex || !mathRenderer) return false;
@@ -317,13 +320,14 @@ async function addMathImageToSlide(
     const rendered = await mathRenderer(latex, box.display ?? true, box.colorHex ?? '#172B45');
     if (!rendered || !rendered.data || !rendered.aspect) return false;
 
+    const scaleMult = box.scaleMult ?? 1;
     // Base natural height calibrated to viewBoxHeight so small formulas don't blow up huge while tall fractions remain crisp
     const vbH = rendered.viewBoxHeight || 1200;
-    const baseNaturalH = Math.max(0.24, Math.min(box.h, (vbH / 1600) * 0.44));
+    const baseNaturalH = Math.max(0.28 * scaleMult, Math.min(box.h, (vbH / 1600) * 0.50 * scaleMult));
     let targetH = box.maxHeightInches ? Math.min(baseNaturalH, box.maxHeightInches) : baseNaturalH;
-    // For primary equations inside generous boxes, boost scale slightly for classroom readability
-    if (box.h >= 0.6) {
-      targetH = Math.min(box.h * 0.88, Math.max(0.32, (vbH / 1600) * 0.56));
+    // For primary equations inside generous boxes, boost scale for classroom projector readability
+    if (box.h >= 0.6 * scaleMult) {
+      targetH = Math.min(box.h * 0.90, Math.max(0.36 * scaleMult, (vbH / 1600) * 0.66 * scaleMult));
     }
 
     let targetW = targetH * rendered.aspect;
@@ -367,12 +371,18 @@ export async function exportChapterToPptx(
           latexToTransparentPngBrowser(latex, display, colorHex, 340)
       : null);
 
+  const isStrictU4 = chapter.id === 'unit4';
   const pptx = new pptxgen();
-  pptx.layout = 'LAYOUT_16x9'; // 16:9 Widescreen (10 x 5.625 inches)
+  pptx.layout = isStrictU4 ? 'LAYOUT_WIDE' : 'LAYOUT_16x9'; // 13.333 x 7.5 in for strict 18-22pt Unit IV, 10 x 5.625 in otherwise
   pptx.author = 'Er. Saroj Chalise';
   pptx.company = 'Pokhara University / IOE Pulchowk';
   pptx.subject = 'MEC 232: Instrumentation and Measurement';
   pptx.title = `${chapter.unitNumber}: ${chapter.title}`;
+
+  const SX = isStrictU4 ? 1.3333 : 1;
+  const SY = isStrictU4 ? 1.3333 : 1;
+  const pt = (standardPt: number, u4Pt?: number): number =>
+    isStrictU4 ? Math.max(18, Math.min(22, Math.round(u4Pt ?? standardPt))) : standardPt;
 
   const slides = chapter.slides || [];
   const figures = chapter.figures || {};
@@ -425,15 +435,15 @@ export async function exportChapterToPptx(
     if (s.type !== 'title') {
       slide.addText(
         [
-          { text: `${chapter.unitNumber} · MEC 232 · Er. Saroj Chalise`, options: { bold: true, color: isDark ? '64748B' : '94A3B8' } },
-          { text: `   |   Slide ${i + 1} of ${total}`, options: { color: isDark ? '475569' : '94A3B8' } }
+          { text: `${chapter.unitNumber} · MEC 232 · Er. Saroj Chalise`, options: { bold: true, color: isDark ? '94A3B8' : '64748B' } },
+          { text: `   |   Slide ${i + 1} of ${total}`, options: { color: isDark ? 'CBD5E1' : '64748B' } }
         ],
         {
-          x: 0.8,
-          y: 5.2,
-          w: 8.4,
-          h: 0.35,
-          fontSize: 9,
+          x: 0.8 * SX,
+          y: isStrictU4 ? 6.98 : 5.2,
+          w: 8.4 * SX,
+          h: isStrictU4 ? 0.42 : 0.35,
+          fontSize: pt(9, 18),
           fontFace: 'Arial',
           align: 'left'
         }
@@ -447,11 +457,11 @@ export async function exportChapterToPptx(
       slide.addText(
         `POKHARA UNIVERSITY  ·  BE MECHANICAL  ·  COURSE CODE: MEC 232`,
         {
-          x: 0.8,
-          y: 0.7,
-          w: 8.4,
-          h: 0.4,
-          fontSize: 11,
+          x: 0.8 * SX,
+          y: 0.55 * SY,
+          w: 8.4 * SX,
+          h: 0.4 * SY,
+          fontSize: pt(11, 18),
           fontFace: 'Arial',
           color: '38BDF8',
           bold: true
@@ -459,14 +469,14 @@ export async function exportChapterToPptx(
       );
 
       const hasTitleImg = !!s.imageUrl;
-      const titleW = hasTitleImg ? 5.2 : 8.4;
+      const titleW = (hasTitleImg ? 5.2 : 8.4) * SX;
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 1.15,
+        x: 0.8 * SX,
+        y: 1.0 * SY,
         w: titleW,
-        h: 1.1,
-        fontSize: hasTitleImg ? 26 : 32,
+        h: 0.95 * SY,
+        fontSize: hasTitleImg ? pt(26, 22) : pt(32, 22),
         fontFace: 'Arial',
         color: C_WHITE,
         bold: true
@@ -474,41 +484,50 @@ export async function exportChapterToPptx(
 
       if (s.subtitle) {
         slide.addText(cleanText(s.subtitle), {
-          x: 0.8,
-          y: 2.25,
+          x: 0.8 * SX,
+          y: 1.98 * SY,
           w: titleW,
-          h: 0.6,
-          fontSize: hasTitleImg ? 12.5 : 15,
+          h: 0.65 * SY,
+          fontSize: hasTitleImg ? pt(12.5, 19) : pt(15, 20),
           fontFace: 'Arial',
           color: 'FCD34D'
         });
       }
 
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.8,
-        y: 2.95,
+        x: 0.8 * SX,
+        y: 2.75 * SY,
         w: titleW,
-        h: 2.05,
+        h: 2.35 * SY,
         fill: { color: '172436' },
         line: { color: '2D4363', width: 1 },
         rectRadius: 0.08
       });
 
       slide.addText(
-        [
-          { text: 'Instructor:\n', options: { fontSize: 9.5, color: '94A3B8', bold: true } },
-          { text: 'Er. Saroj Chalise\n', options: { fontSize: 15, color: C_WHITE, bold: true } },
-          { text: 'BE Mechanical (IOE Pulchowk, 2014)  ·  ME Mechanical (IOE Pulchowk, 2019)\n', options: { fontSize: 10.5, color: 'E2E8F0' } },
-          { text: '10+ Years in Hydropower Machinery, Automotive Testing & Engineering Pedagogy\n\n', options: { fontSize: 9.5, color: 'CBD5E1' } },
-          { text: 'Course Specification:\n', options: { fontSize: 9.5, color: '38BDF8', bold: true } },
-          { text: 'MEC 232 (3-1-1) · 3 Credits · 45 Hours · Full Marks: 100 · Pass Marks: 45\nNature: Theory & Practical · Level: Bachelor · Program: BE Mechanical', options: { fontSize: 9, color: 'E2E8F0' } }
-        ],
+        isStrictU4
+          ? [
+              { text: 'Instructor: ', options: { fontSize: 18, color: '94A3B8', bold: true } },
+              { text: 'Er. Saroj Chalise\n', options: { fontSize: 20, color: C_WHITE, bold: true } },
+              { text: 'BE & ME Mechanical (IOE Pulchowk)\n', options: { fontSize: 18, color: 'E2E8F0' } },
+              { text: 'Course: ', options: { fontSize: 18, color: '38BDF8', bold: true } },
+              { text: 'MEC 232 (3-1-1) · 3 Credits · 45 Hrs · BE Mechanical', options: { fontSize: 18, color: 'E2E8F0' } }
+            ]
+          : [
+              { text: 'Instructor:\n', options: { fontSize: 9.5, color: '94A3B8', bold: true } },
+              { text: 'Er. Saroj Chalise\n', options: { fontSize: 15, color: C_WHITE, bold: true } },
+              { text: 'BE Mechanical (IOE Pulchowk, 2014)  ·  ME Mechanical (IOE Pulchowk, 2019)\n', options: { fontSize: 10.5, color: 'E2E8F0' } },
+              { text: '10+ Years in Hydropower Machinery, Automotive Testing & Engineering Pedagogy\n\n', options: { fontSize: 9.5, color: 'CBD5E1' } },
+              { text: 'Course Specification:\n', options: { fontSize: 9.5, color: '38BDF8', bold: true } },
+              { text: 'MEC 232 (3-1-1) · 3 Credits · 45 Hours · Full Marks: 100 · Pass Marks: 45\nNature: Theory & Practical · Level: Bachelor · Program: BE Mechanical', options: { fontSize: 9, color: 'E2E8F0' } }
+            ],
         {
-          x: 1.05,
-          y: 3.05,
-          w: titleW - 0.5,
-          h: 1.85,
-          fontFace: 'Arial'
+          x: 1.0 * SX,
+          y: 2.88 * SY,
+          w: titleW - 0.4 * SX,
+          h: 2.1 * SY,
+          fontFace: 'Arial',
+          valign: 'middle'
         }
       );
 
@@ -517,22 +536,23 @@ export async function exportChapterToPptx(
           const imgSource = await imageResolver(s.imageUrl);
           slide.addImage({
             ...imgSource,
-            x: 6.25,
-            y: 1.2,
-            w: 3.0,
-            h: 3.6,
-            sizing: { type: 'contain', w: 3.0, h: 3.6 }
+            x: 6.25 * SX,
+            y: 1.0 * SY,
+            w: 3.0 * SX,
+            h: 3.25 * SY,
+            sizing: { type: 'contain', w: 3.0 * SX, h: 3.25 * SY }
           } as any);
           if (s.imageCaption) {
             slide.addText(cleanText(s.imageCaption), {
-              x: 6.25,
-              y: 4.85,
-              w: 3.0,
-              h: 0.35,
-              fontSize: 8.5,
+              x: 6.15 * SX,
+              y: 4.35 * SY,
+              w: 3.2 * SX,
+              h: 0.9 * SY,
+              fontSize: pt(8.5, 18),
               fontFace: 'Arial',
-              color: '94A3B8',
-              align: 'center'
+              color: 'CBD5E1',
+              align: 'center',
+              valign: 'top'
             });
           }
         } catch (e) {
@@ -546,22 +566,22 @@ export async function exportChapterToPptx(
     // -------------------------------------------------------------------------
     else if (s.type === 'section-divider') {
       slide.addText(s.sectionTag || 'SECTION', {
-        x: 1.0,
-        y: 1.2,
-        w: 8.0,
-        h: 0.4,
-        fontSize: 12,
+        x: 1.0 * SX,
+        y: 1.15 * SY,
+        w: 8.0 * SX,
+        h: 0.4 * SY,
+        fontSize: pt(12, 18),
         fontFace: 'Arial',
         color: '38BDF8',
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 1.0,
-        y: 1.7,
-        w: 8.0,
-        h: 1.2,
-        fontSize: 26,
+        x: 1.0 * SX,
+        y: 1.65 * SY,
+        w: 8.0 * SX,
+        h: 1.1 * SY,
+        fontSize: pt(26, 22),
         fontFace: 'Arial',
         color: C_WHITE,
         bold: true
@@ -569,11 +589,11 @@ export async function exportChapterToPptx(
 
       if (s.subtitle) {
         slide.addText(cleanText(s.subtitle), {
-          x: 1.0,
-          y: 2.9,
-          w: 8.0,
-          h: 0.6,
-          fontSize: 14,
+          x: 1.0 * SX,
+          y: 2.8 * SY,
+          w: 8.0 * SX,
+          h: 0.65 * SY,
+          fontSize: pt(14, 20),
           fontFace: 'Arial',
           color: 'FCD34D'
         });
@@ -581,10 +601,10 @@ export async function exportChapterToPptx(
 
       if (s.takeaway) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 1.0,
-          y: 3.7,
-          w: 8.0,
-          h: 1.1,
+          x: 1.0 * SX,
+          y: 3.6 * SY,
+          w: 8.0 * SX,
+          h: 1.2 * SY,
           fill: { color: '172436' },
           line: { color: C_TEAL, width: 1.5 },
           rectRadius: 0.08
@@ -592,15 +612,16 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: 'Core Pedagogical Objective:\n', options: { bold: true, color: '38BDF8', fontSize: 11 } },
-            { text: cleanText(s.takeaway), options: { color: 'E2E8F0', fontSize: 11.5 } }
+            { text: 'Core Pedagogical Objective:\n', options: { bold: true, color: '38BDF8', fontSize: pt(11, 18) } },
+            { text: cleanText(s.takeaway), options: { color: 'E2E8F0', fontSize: pt(11.5, 19) } }
           ],
           {
-            x: 1.2,
-            y: 3.8,
-            w: 7.6,
-            h: 0.9,
-            fontFace: 'Arial'
+            x: 1.2 * SX,
+            y: 3.7 * SY,
+            w: 7.6 * SX,
+            h: 1.0 * SY,
+            fontFace: 'Arial',
+            valign: 'middle'
           }
         );
       }
@@ -611,22 +632,22 @@ export async function exportChapterToPptx(
     // -------------------------------------------------------------------------
     else if (s.type === 'figure' || s.figureKey || s.figureSvg) {
       slide.addText(s.sectionTag || 'TECHNICAL DIAGRAM', {
-        x: 0.8,
-        y: 0.42,
-        w: 8.4,
-        h: 0.25,
-        fontSize: 10,
+        x: 0.8 * SX,
+        y: 0.35 * SY,
+        w: 8.4 * SX,
+        h: 0.25 * SY,
+        fontSize: pt(10, 18),
         fontFace: 'Arial',
         color: C_TEAL,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.67,
-        w: 8.4,
-        h: 0.45,
-        fontSize: 18,
+        x: 0.8 * SX,
+        y: 0.60 * SY,
+        w: 8.4 * SX,
+        h: 0.45 * SY,
+        fontSize: pt(20, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
@@ -637,8 +658,8 @@ export async function exportChapterToPptx(
         s.figureSvg ||
         '';
 
-      let figTop = 1.15;
-      let figH = 3.35;
+      let figTop = 1.08 * SY;
+      let figH = 3.4 * SY;
 
       if (svgContent) {
         try {
@@ -651,11 +672,11 @@ export async function exportChapterToPptx(
           }
           slide.addImage({
             data: imgData,
-            x: 0.8,
+            x: 0.65 * SX,
             y: figTop,
-            w: 8.4,
+            w: 8.7 * SX,
             h: figH,
-            sizing: { type: 'contain', w: 8.4, h: figH }
+            sizing: { type: 'contain', w: 8.7 * SX, h: figH }
           });
         } catch (e) {
           console.warn('Failed to embed SVG figure into PPTX', e);
@@ -665,11 +686,11 @@ export async function exportChapterToPptx(
           const imgSource = await imageResolver(s.imageUrl);
           slide.addImage({
             ...imgSource,
-            x: 0.8,
+            x: 0.65 * SX,
             y: figTop,
-            w: 8.4,
+            w: 8.7 * SX,
             h: figH,
-            sizing: { type: 'contain', w: 8.4, h: figH }
+            sizing: { type: 'contain', w: 8.7 * SX, h: figH }
           } as any);
         } catch (e) {
           console.warn('Failed to embed image into PPTX', e);
@@ -680,21 +701,21 @@ export async function exportChapterToPptx(
       const figEq = s.formulaBlock?.equation || s.equation;
       if (figEq) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
-          y: 4.53,
-          w: 8.4,
-          h: 0.56,
+          x: 0.8 * SX,
+          y: 4.53 * SY,
+          w: 8.4 * SX,
+          h: 0.56 * SY,
           fill: { color: 'FFFFFF' },
           line: { color: C_TEAL, width: 1.2 },
           rectRadius: 0.06
         });
 
         slide.addText('Governing Formula:', {
-          x: 1.0,
-          y: 4.58,
-          w: 1.8,
-          h: 0.45,
-          fontSize: 9.5,
+          x: 1.0 * SX,
+          y: 4.58 * SY,
+          w: 2.0 * SX,
+          h: 0.45 * SY,
+          fontSize: pt(9.5, 18),
           fontFace: 'Arial',
           bold: true,
           color: C_TEAL
@@ -703,27 +724,27 @@ export async function exportChapterToPptx(
         const placed = await addMathImageToSlide(
           slide,
           figEq,
-          { x: 2.8, y: 4.56, w: 6.2, h: 0.5, align: 'center', colorHex: '#172B45' },
+          { x: 3.0 * SX, y: 4.56 * SY, w: 6.0 * SX, h: 0.5 * SY, align: 'center', colorHex: '#172B45', scaleMult: SY },
           mathRasterizer
         );
         if (!placed) {
           slide.addText(formatMathFormula(figEq), {
-            x: 2.8,
-            y: 4.58,
-            w: 6.2,
-            h: 0.45,
+            x: 3.0 * SX,
+            y: 4.58 * SY,
+            w: 6.0 * SX,
+            h: 0.45 * SY,
             bold: true,
             color: C_NAVY,
-            fontSize: 11,
+            fontSize: pt(11, 18),
             fontFace: 'Cambria Math'
           });
         }
       } else if (s.takeaway) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
-          y: 4.55,
-          w: 8.4,
-          h: 0.5,
+          x: 0.8 * SX,
+          y: 4.54 * SY,
+          w: 8.4 * SX,
+          h: 0.54 * SY,
           fill: { color: 'F1F5F9' },
           line: { color: C_TEAL, width: 1 },
           rectRadius: 0.05
@@ -731,15 +752,16 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: 'Key Insight: ', options: { bold: true, color: C_TEAL, fontSize: 9.5 } },
-            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: 9.5 } }
+            { text: 'Key Insight: ', options: { bold: true, color: C_TEAL, fontSize: pt(9.5, 18) } },
+            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: pt(9.5, 18) } }
           ],
           {
-            x: 1.0,
-            y: 4.58,
-            w: 8.0,
-            h: 0.42,
-            fontFace: 'Arial'
+            x: 0.95 * SX,
+            y: 4.57 * SY,
+            w: 8.1 * SX,
+            h: 0.48 * SY,
+            fontFace: 'Arial',
+            valign: 'middle'
           }
         );
       }
@@ -750,22 +772,22 @@ export async function exportChapterToPptx(
     // -------------------------------------------------------------------------
     else if (s.type === 'formula') {
       slide.addText(s.sectionTag || 'MATHEMATICAL MODEL', {
-        x: 0.8,
-        y: 0.4,
-        w: 8.4,
-        h: 0.25,
-        fontSize: 10,
+        x: 0.8 * SX,
+        y: 0.35 * SY,
+        w: 8.4 * SX,
+        h: 0.25 * SY,
+        fontSize: pt(10, 18),
         fontFace: 'Arial',
         color: C_TEAL,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.65,
-        w: 8.4,
-        h: 0.45,
-        fontSize: 19,
+        x: 0.8 * SX,
+        y: 0.58 * SY,
+        w: 8.4 * SX,
+        h: 0.45 * SY,
+        fontSize: pt(21, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
@@ -773,11 +795,11 @@ export async function exportChapterToPptx(
 
       if (s.subtitle) {
         slide.addText(cleanText(s.subtitle), {
-          x: 0.8,
-          y: 1.1,
-          w: 8.4,
-          h: 0.26,
-          fontSize: 10.5,
+          x: 0.8 * SX,
+          y: 1.04 * SY,
+          w: 8.4 * SX,
+          h: 0.28 * SY,
+          fontSize: pt(11.5, 18),
           fontFace: 'Arial',
           color: C_MUTED
         });
@@ -788,27 +810,27 @@ export async function exportChapterToPptx(
       const eqLabel = s.formulaBlock?.label || 'Governing Relationship';
 
       const hasFormulaImg = !!s.imageUrl;
-      const fBoxW = hasFormulaImg ? 4.95 : 8.4;
+      const fBoxW = (hasFormulaImg ? 5.15 : 8.4) * SX;
 
       // Prominent Clean White Formula Plaque with Teal Border
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.8,
-        y: 1.42,
+        x: 0.8 * SX,
+        y: 1.36 * SY,
         w: fBoxW,
-        h: 1.02,
+        h: 0.98 * SY,
         fill: { color: C_WHITE },
         line: { color: C_TEAL, width: 1.75 },
         rectRadius: 0.08
       });
 
       slide.addText(eqLabel, {
-        x: 0.95,
-        y: 1.47,
-        w: fBoxW - 0.3,
-        h: 0.24,
+        x: 0.95 * SX,
+        y: 1.40 * SY,
+        w: fBoxW - 0.3 * SX,
+        h: 0.24 * SY,
         bold: true,
         color: C_TEAL,
-        fontSize: 9.5,
+        fontSize: pt(9.5, 18),
         fontFace: 'Arial',
         align: 'center'
       });
@@ -817,61 +839,82 @@ export async function exportChapterToPptx(
         slide,
         eqRaw,
         {
-          x: 0.95,
-          y: 1.71,
-          w: fBoxW - 0.3,
-          h: 0.68,
+          x: 0.95 * SX,
+          y: 1.65 * SY,
+          w: fBoxW - 0.3 * SX,
+          h: 0.65 * SY,
           align: 'center',
           colorHex: '#172B45',
-          display: true
+          display: true,
+          scaleMult: SY
         },
         mathRasterizer
       );
 
       if (!placedEq) {
         slide.addText(formattedEq, {
-          x: 0.95,
-          y: 1.74,
-          w: fBoxW - 0.3,
-          h: 0.62,
+          x: 0.95 * SX,
+          y: 1.68 * SY,
+          w: fBoxW - 0.3 * SX,
+          h: 0.6 * SY,
           bold: true,
           color: C_NAVY,
-          fontSize: hasFormulaImg ? 13 : 16,
+          fontSize: hasFormulaImg ? pt(13, 19) : pt(16, 20),
           fontFace: 'Cambria Math',
           align: 'center'
         });
       }
 
-      let formulaNextTop = 2.55;
+      let formulaNextTop = 2.42 * SY;
 
       // Symbol Breakdown Table
       const symbolList: FormulaSymbolItem[] = s.formulaBlock?.symbols || s.symbols || [];
       if (symbolList.length > 0) {
-        const tableRows: any[] = [
-          [
-            { text: 'Symbol', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 9 } },
-            { text: 'Parameter & Units', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 9 } },
-            { text: 'Physical Meaning', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 9 } }
-          ]
-        ];
-
-        symbolList.slice(0, 4).forEach((sym) => {
-          tableRows.push([
-            { text: formatMathFormula(sym.symbol), options: { bold: true, color: '147D8B', fontSize: 9.5, fontFace: 'Cambria Math' } },
-            { text: `${cleanText(sym.name)} ${sym.unit ? `[${formatMathFormula(sym.unit)}]` : ''}`, options: { bold: true, color: C_NAVY, fontSize: 8.5 } },
-            { text: cleanText(sym.description || ''), options: { color: C_SLATE, fontSize: 8.5 } }
-          ]);
-        });
+        const shownSyms = symbolList.slice(0, isStrictU4 ? 3 : 4);
+        const tableRows: any[] = isStrictU4
+          ? [
+              [
+                { text: 'Symbol', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 18 } },
+                { text: 'Parameter & Units', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 18 } }
+              ],
+              ...shownSyms.map((sym) => [
+                { text: formatMathFormula(sym.symbol), options: { bold: true, color: '147D8B', fontSize: 18, fontFace: 'Cambria Math' } },
+                {
+                  text: `${cleanText(sym.name)}${sym.unit ? ` [${formatMathFormula(sym.unit)}]` : ''}`,
+                  options: { color: C_NAVY, fontSize: 18 }
+                }
+              ])
+            ]
+          : [
+              [
+                { text: 'Symbol', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 10 } },
+                { text: 'Parameter & Units', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 10 } },
+                { text: 'Physical Meaning', options: { bold: true, fill: { color: '147D8B' }, color: 'FFFFFF', fontSize: 10 } }
+              ],
+              ...shownSyms.map((sym) => [
+                { text: formatMathFormula(sym.symbol), options: { bold: true, color: '147D8B', fontSize: 11, fontFace: 'Cambria Math' } },
+                { text: `${cleanText(sym.name)} ${sym.unit ? `[${formatMathFormula(sym.unit)}]` : ''}`, options: { bold: true, color: C_NAVY, fontSize: 9.5 } },
+                { text: cleanText(sym.description || ''), options: { color: C_SLATE, fontSize: 9.5 } }
+              ])
+            ];
 
         slide.addTable(tableRows, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: formulaNextTop,
           w: fBoxW,
-          colW: hasFormulaImg ? [0.9, 1.85, 2.2] : [1.2, 2.6, 4.6],
+          colW: isStrictU4
+            ? [fBoxW * 0.26, fBoxW * 0.74]
+            : hasFormulaImg
+            ? [0.9, 1.85, 2.2]
+            : [1.2, 2.6, 4.6],
           border: { type: 'solid', pt: 0.5, color: 'CBD5E1' }
         });
 
-        const tableAdvance = s.bullets && s.bullets.length > 2 ? Math.min(1.05, 0.25 + symbolList.slice(0, 4).length * 0.24) : 1.25;
+        const tableAdvance = isStrictU4
+          ? (0.36 + shownSyms.length * 0.36) * SY
+          : s.bullets && s.bullets.length > 2
+          ? Math.min(1.05, 0.25 + shownSyms.length * 0.24)
+          : 1.25;
         formulaNextTop += tableAdvance;
       }
 
@@ -881,19 +924,19 @@ export async function exportChapterToPptx(
           const imgSource = await imageResolver(s.imageUrl);
           slide.addImage({
             ...imgSource,
-            x: 6.0,
-            y: 1.42,
-            w: 3.2,
-            h: 3.05,
-            sizing: { type: 'contain', w: 3.2, h: 3.05 }
+            x: 6.15 * SX,
+            y: 1.38 * SY,
+            w: 3.05 * SX,
+            h: 2.9 * SY,
+            sizing: { type: 'contain', w: 3.05 * SX, h: 2.9 * SY }
           } as any);
           if (s.imageCaption) {
             slide.addText(cleanText(s.imageCaption), {
-              x: 6.0,
-              y: 4.55,
-              w: 3.2,
-              h: 0.45,
-              fontSize: 8.5,
+              x: 6.15 * SX,
+              y: 4.35 * SY,
+              w: 3.05 * SX,
+              h: 0.75 * SY,
+              fontSize: pt(8.5, 18),
               fontFace: 'Arial',
               color: C_MUTED,
               align: 'center'
@@ -905,10 +948,10 @@ export async function exportChapterToPptx(
       }
 
       // Bullets (if space permits)
-      if (s.bullets && s.bullets.length > 0 && formulaNextTop < 4.4) {
+      if (s.bullets && s.bullets.length > 0 && formulaNextTop < 4.45 * SY) {
         const bulletRuns: any[] = [];
-        const maxFormulaBullets = s.bullets.length > 2 ? 5 : 2;
-        const bFontSize = s.bullets.length > 2 ? 8.3 : 9.5;
+        const maxFormulaBullets = isStrictU4 ? 2 : s.bullets.length > 2 ? 5 : 2;
+        const bFontSize = pt(s.bullets.length <= 2 ? 11.5 : s.bullets.length <= 4 ? 10.2 : 9, 18);
         s.bullets.slice(0, maxFormulaBullets).forEach((item) => {
           const { lead, body } = parseBulletParts(item);
           if (lead) {
@@ -920,20 +963,20 @@ export async function exportChapterToPptx(
         });
 
         slide.addText(bulletRuns, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: formulaNextTop,
           w: fBoxW,
-          h: Math.max(0.65, 4.5 - formulaNextTop)
+          h: Math.max(0.65 * SY, 4.5 * SY - formulaNextTop)
         });
       }
 
       // Takeaway
       if (s.takeaway) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
-          y: 4.55,
+          x: 0.8 * SX,
+          y: 4.55 * SY,
           w: fBoxW,
-          h: 0.5,
+          h: 0.54 * SY,
           fill: { color: 'F1F5F9' },
           line: { color: C_TEAL, width: 1 },
           rectRadius: 0.05
@@ -941,15 +984,16 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: 'Key Takeaway: ', options: { bold: true, color: C_TEAL, fontSize: 9 } },
-            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: 9 } }
+            { text: 'Key Takeaway: ', options: { bold: true, color: C_TEAL, fontSize: pt(10, 18) } },
+            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: pt(10, 18) } }
           ],
           {
-            x: 0.95,
-            y: 4.58,
-            w: fBoxW - 0.3,
-            h: 0.42,
-            fontFace: 'Arial'
+            x: 0.95 * SX,
+            y: 4.58 * SY,
+            w: fBoxW - 0.3 * SX,
+            h: 0.48 * SY,
+            fontFace: 'Arial',
+            valign: 'middle'
           }
         );
       }
@@ -960,67 +1004,69 @@ export async function exportChapterToPptx(
     // -------------------------------------------------------------------------
     else if (s.type === 'roadmap' && s.columns) {
       slide.addText(s.sectionTag || 'CURRICULUM ROADMAP', {
-        x: 0.8,
-        y: 0.45,
-        w: 8.4,
-        h: 0.28,
-        fontSize: 10,
+        x: 0.8 * SX,
+        y: 0.40 * SY,
+        w: 8.4 * SX,
+        h: 0.28 * SY,
+        fontSize: pt(10, 18),
         fontFace: 'Arial',
         color: C_TEAL,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.72,
-        w: 8.4,
-        h: 0.52,
-        fontSize: 22,
+        x: 0.8 * SX,
+        y: 0.68 * SY,
+        w: 8.4 * SX,
+        h: 0.5 * SY,
+        fontSize: pt(22, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
       });
 
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.8,
-        y: 1.45,
-        w: 4.0,
-        h: 3.5,
+        x: 0.8 * SX,
+        y: 1.35 * SY,
+        w: 4.05 * SX,
+        h: 3.65 * SY,
         fill: { color: C_WHITE },
         line: { color: C_BORDER, width: 1 },
         rectRadius: 0.08
       });
 
       const leftItems = s.columns.left.map((item) => ({
-        text: `• ${cleanText(item)}\n\n`,
-        options: { fontSize: 11, color: C_NAVY, fontFace: 'Arial' }
+        text: `• ${cleanText(item)}\n`,
+        options: { fontSize: pt(11, 18), color: C_NAVY, fontFace: 'Arial' }
       }));
       slide.addText(leftItems, {
-        x: 1.0,
-        y: 1.6,
-        w: 3.6,
-        h: 3.2
+        x: 0.95 * SX,
+        y: 1.48 * SY,
+        w: 3.75 * SX,
+        h: 3.4 * SY,
+        valign: 'top'
       });
 
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 5.2,
-        y: 1.45,
-        w: 4.0,
-        h: 3.5,
+        x: 5.15 * SX,
+        y: 1.35 * SY,
+        w: 4.05 * SX,
+        h: 3.65 * SY,
         fill: { color: C_WHITE },
         line: { color: C_BORDER, width: 1 },
         rectRadius: 0.08
       });
 
       const rightItems = s.columns.right.map((item) => ({
-        text: `• ${cleanText(item)}\n\n`,
-        options: { fontSize: 11, color: C_NAVY, fontFace: 'Arial' }
+        text: `• ${cleanText(item)}\n`,
+        options: { fontSize: pt(11, 18), color: C_NAVY, fontFace: 'Arial' }
       }));
       slide.addText(rightItems, {
-        x: 5.4,
-        y: 1.6,
-        w: 3.6,
-        h: 3.2
+        x: 5.3 * SX,
+        y: 1.48 * SY,
+        w: 3.75 * SX,
+        h: 3.4 * SY,
+        valign: 'top'
       });
     }
 
@@ -1033,31 +1079,31 @@ export async function exportChapterToPptx(
       s.bullets.some((b) => b.includes('$$') || b.includes('\\frac') || b.includes('\\sqrt'))
     ) {
       slide.addText(s.sectionTag || 'FORMULA REFERENCE', {
-        x: 0.8,
-        y: 0.4,
-        w: 8.4,
-        h: 0.25,
-        fontSize: 10,
+        x: 0.8 * SX,
+        y: 0.4 * SY,
+        w: 8.4 * SX,
+        h: 0.25 * SY,
+        fontSize: pt(10, 18),
         fontFace: 'Arial',
         color: C_TEAL,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.65,
-        w: 8.4,
-        h: 0.45,
-        fontSize: 19,
+        x: 0.8 * SX,
+        y: 0.64 * SY,
+        w: 8.4 * SX,
+        h: 0.48 * SY,
+        fontSize: pt(21, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
       });
 
-      const formulaRows = s.bullets.slice(0, 12);
-      const startY = 1.15;
-      const availH = 3.96;
-      const rowH = Math.min(0.52, availH / formulaRows.length);
+      const formulaRows = s.bullets.slice(0, isStrictU4 ? 6 : 12);
+      const startY = 1.15 * SY;
+      const availH = 3.96 * SY;
+      const rowH = Math.min(0.65 * SY, availH / formulaRows.length);
 
       for (let r = 0; r < formulaRows.length; r++) {
         const rawLine = formulaRows[r];
@@ -1075,21 +1121,21 @@ export async function exportChapterToPptx(
         }
 
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
-          y: yPos + 0.015,
-          w: 8.4,
-          h: rowH - 0.04,
+          x: 0.8 * SX,
+          y: yPos + 0.015 * SY,
+          w: 8.4 * SX,
+          h: rowH - 0.04 * SY,
           fill: { color: C_WHITE },
           line: { color: C_BORDER, width: 0.75 },
           rectRadius: 0.05
         });
 
         slide.addText(label, {
-          x: 0.95,
-          y: yPos + 0.03,
-          w: 3.1,
-          h: rowH - 0.06,
-          fontSize: formulaRows.length > 9 ? 8.8 : 9.5,
+          x: 0.95 * SX,
+          y: yPos + 0.03 * SY,
+          w: 3.1 * SX,
+          h: rowH - 0.06 * SY,
+          fontSize: pt(formulaRows.length > 9 ? 9.5 : 10.5, 18),
           fontFace: 'Arial',
           bold: true,
           color: C_NAVY,
@@ -1100,25 +1146,26 @@ export async function exportChapterToPptx(
           slide,
           latex,
           {
-            x: 4.1,
-            y: yPos + 0.04,
-            w: 4.95,
-            h: rowH - 0.08,
+            x: 4.1 * SX,
+            y: yPos + 0.04 * SY,
+            w: 4.95 * SX,
+            h: rowH - 0.08 * SY,
             align: 'left',
             colorHex: '#147D8B',
             display: true,
-            maxHeightInches: rowH - 0.1
+            maxHeightInches: rowH - 0.1 * SY,
+            scaleMult: SY
           },
           mathRasterizer
         );
 
         if (!placed) {
           slide.addText(formatMathFormula(latex), {
-            x: 4.1,
-            y: yPos + 0.05,
-            w: 4.95,
-            h: rowH - 0.1,
-            fontSize: 10,
+            x: 4.1 * SX,
+            y: yPos + 0.05 * SY,
+            w: 4.95 * SX,
+            h: rowH - 0.1 * SY,
+            fontSize: pt(10, 18),
             fontFace: 'Cambria Math',
             bold: true,
             color: C_TEAL,
@@ -1133,36 +1180,36 @@ export async function exportChapterToPptx(
     // -------------------------------------------------------------------------
     else if (s.workedExample) {
       slide.addText(s.sectionTag || 'WORKED NUMERICAL', {
-        x: 0.8,
-        y: 0.36,
-        w: 8.4,
-        h: 0.22,
-        fontSize: 9.5,
+        x: 0.8 * SX,
+        y: 0.36 * SY,
+        w: 8.4 * SX,
+        h: 0.22 * SY,
+        fontSize: pt(9.5, 18),
         fontFace: 'Arial',
         color: C_AMBER,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.58,
-        w: 8.4,
-        h: 0.42,
-        fontSize: 17.5,
+        x: 0.8 * SX,
+        y: 0.56 * SY,
+        w: 8.4 * SX,
+        h: 0.44 * SY,
+        fontSize: pt(19.5, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
       });
 
       const hasImg = !!s.imageUrl;
-      const contentW = hasImg ? 5.6 : 8.4;
+      const contentW = (hasImg ? 5.6 : 8.4) * SX;
 
       // Problem Statement Strip
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.8,
-        y: 1.05,
+        x: 0.8 * SX,
+        y: 1.04 * SY,
         w: contentW,
-        h: 0.72,
+        h: 0.72 * SY,
         fill: { color: 'FFFBEB' },
         line: { color: 'FCD34D', width: 1 },
         rectRadius: 0.06
@@ -1170,22 +1217,22 @@ export async function exportChapterToPptx(
 
       slide.addText(
         [
-          { text: 'Problem: ', options: { bold: true, color: C_AMBER, fontSize: 9 } },
-          { text: cleanText(s.workedExample.problem), options: { color: C_NAVY, fontSize: 8.8 } }
+          { text: 'Problem: ', options: { bold: true, color: C_AMBER, fontSize: pt(10.5, 18) } },
+          { text: cleanText(s.workedExample.problem), options: { color: C_NAVY, fontSize: pt(10, 18) } }
         ],
         {
-          x: 0.92,
-          y: 1.08,
-          w: contentW - 0.24,
-          h: 0.66,
+          x: 0.92 * SX,
+          y: 1.07 * SY,
+          w: contentW - 0.24 * SX,
+          h: 0.66 * SY,
           fontFace: 'Arial',
           valign: 'middle'
         }
       );
 
       const steps = s.workedExample.steps.slice(0, 4);
-      const stepsStartY = 1.84;
-      const stepsAvailH = 2.68;
+      const stepsStartY = 1.84 * SY;
+      const stepsAvailH = 2.68 * SY;
       const stepH = stepsAvailH / steps.length;
 
       for (let idx = 0; idx < steps.length; idx++) {
@@ -1193,10 +1240,10 @@ export async function exportChapterToPptx(
         const sy = stepsStartY + idx * stepH;
 
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: sy,
           w: contentW,
-          h: stepH - 0.05,
+          h: stepH - 0.05 * SY,
           fill: { color: C_WHITE },
           line: { color: C_BORDER, width: 0.8 },
           rectRadius: 0.05
@@ -1204,45 +1251,46 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: `Step ${st.stepNumber}: ${cleanText(st.title)}`, options: { bold: true, color: C_NAVY, fontSize: 8.8 } },
-            { text: ` — ${cleanText(st.explanation)}`, options: { color: C_SLATE, fontSize: 8.2 } }
+            { text: `Step ${st.stepNumber}: ${cleanText(st.title)}`, options: { bold: true, color: C_NAVY, fontSize: pt(9.8, 18) } },
+            { text: ` — ${cleanText(st.explanation)}`, options: { color: C_SLATE, fontSize: pt(9.2, 18) } }
           ],
           {
-            x: 0.92,
-            y: sy + 0.02,
-            w: contentW - 0.24,
-            h: 0.24,
+            x: 0.92 * SX,
+            y: sy + 0.02 * SY,
+            w: contentW - 0.24 * SX,
+            h: 0.26 * SY,
             fontFace: 'Arial'
           }
         );
 
         if (st.math) {
-          const mathY = sy + 0.25;
-          const mathH = Math.max(0.24, stepH - 0.32);
+          const mathY = sy + 0.27 * SY;
+          const mathH = Math.max(0.26 * SY, stepH - 0.34 * SY);
           const placed = await addMathImageToSlide(
             slide,
             st.math,
             {
-              x: 0.98,
+              x: 0.98 * SX,
               y: mathY,
-              w: contentW - 0.36,
+              w: contentW - 0.36 * SX,
               h: mathH,
               align: 'left',
               colorHex: '#147D8B',
               display: true,
-              maxHeightInches: Math.min(0.36, mathH)
+              maxHeightInches: Math.min(0.42 * SY, mathH),
+              scaleMult: SY
             },
             mathRasterizer
           );
           if (!placed) {
             slide.addText(formatMathFormula(st.math), {
-              x: 0.98,
+              x: 0.98 * SX,
               y: mathY,
-              w: contentW - 0.36,
+              w: contentW - 0.36 * SX,
               h: mathH,
               bold: true,
               color: C_TEAL,
-              fontSize: 9.5,
+              fontSize: pt(10.5, 18),
               fontFace: 'Cambria Math'
             });
           }
@@ -1251,10 +1299,10 @@ export async function exportChapterToPptx(
 
       // Final Answer Banner
       slide.addShape(pptx.ShapeType.roundRect, {
-        x: 0.8,
-        y: 4.58,
+        x: 0.8 * SX,
+        y: 4.58 * SY,
         w: contentW,
-        h: 0.48,
+        h: 0.48 * SY,
         fill: { color: 'ECFDF5' },
         line: { color: '16A34A', width: 1.2 },
         rectRadius: 0.06
@@ -1262,14 +1310,14 @@ export async function exportChapterToPptx(
 
       slide.addText(
         [
-          { text: 'Final Answer: ', options: { bold: true, color: '15803D', fontSize: 9.5 } },
-          { text: formatMathFormula(s.workedExample.finalAnswer), options: { bold: true, color: '14532D', fontSize: 9.5, fontFace: 'Cambria Math' } }
+          { text: 'Final Answer: ', options: { bold: true, color: '15803D', fontSize: pt(11, 18) } },
+          { text: formatMathFormula(s.workedExample.finalAnswer), options: { bold: true, color: '14532D', fontSize: pt(11, 18), fontFace: 'Cambria Math' } }
         ],
         {
-          x: 0.95,
-          y: 4.62,
-          w: contentW - 0.3,
-          h: 0.4,
+          x: 0.95 * SX,
+          y: 4.62 * SY,
+          w: contentW - 0.3 * SX,
+          h: 0.4 * SY,
           fontFace: 'Arial',
           valign: 'middle'
         }
@@ -1280,19 +1328,19 @@ export async function exportChapterToPptx(
           const imgSource = await imageResolver(s.imageUrl);
           slide.addImage({
             ...imgSource,
-            x: 6.55,
-            y: 1.15,
-            w: 2.65,
-            h: 3.25,
-            sizing: { type: 'contain', w: 2.65, h: 3.25 }
+            x: 6.55 * SX,
+            y: 1.15 * SY,
+            w: 2.65 * SX,
+            h: 3.25 * SY,
+            sizing: { type: 'contain', w: 2.65 * SX, h: 3.25 * SY }
           } as any);
           if (s.imageCaption) {
             slide.addText(cleanText(s.imageCaption), {
-              x: 6.55,
-              y: 4.5,
-              w: 2.65,
-              h: 0.5,
-              fontSize: 8,
+              x: 6.55 * SX,
+              y: 4.5 * SY,
+              w: 2.65 * SX,
+              h: 0.55 * SY,
+              fontSize: pt(8, 18),
               fontFace: 'Arial',
               color: C_MUTED,
               align: 'center'
@@ -1305,26 +1353,26 @@ export async function exportChapterToPptx(
     }
 
     // -------------------------------------------------------------------------
-    // 8. STANDARD CONTENT / CONCEPT / DEFINITION / QUIZ / TYPES / PROS-CONS
+    // 8. STANDARD CONTENT / CONCEPT / DEFINITION / QUIZ / TYPES / PROS-CONS / SIM
     // -------------------------------------------------------------------------
     else {
       slide.addText(s.sectionTag || 'LECTURE SLIDE', {
-        x: 0.8,
-        y: 0.42,
-        w: 8.4,
-        h: 0.25,
-        fontSize: 10,
+        x: 0.8 * SX,
+        y: 0.36 * SY,
+        w: 8.4 * SX,
+        h: 0.25 * SY,
+        fontSize: pt(10, 18),
         fontFace: 'Arial',
         color: C_TEAL,
         bold: true
       });
 
       slide.addText(cleanText(s.title), {
-        x: 0.8,
-        y: 0.67,
-        w: 8.4,
-        h: 0.5,
-        fontSize: 19,
+        x: 0.8 * SX,
+        y: 0.60 * SY,
+        w: 8.4 * SX,
+        h: 0.48 * SY,
+        fontSize: pt(21, 22),
         fontFace: 'Arial',
         color: C_NAVY,
         bold: true
@@ -1332,28 +1380,56 @@ export async function exportChapterToPptx(
 
       if (s.subtitle) {
         slide.addText(cleanText(s.subtitle), {
-          x: 0.8,
-          y: 1.18,
-          w: 8.4,
-          h: 0.3,
-          fontSize: 10.5,
+          x: 0.8 * SX,
+          y: 1.09 * SY,
+          w: 8.4 * SX,
+          h: 0.32 * SY,
+          fontSize: pt(12, 18),
           fontFace: 'Arial',
           color: C_MUTED
         });
       }
 
-      let contentTop = s.subtitle ? 1.55 : 1.35;
+      let contentTop = (s.subtitle ? 1.48 : 1.25) * SY;
       const hasImg = !!s.imageUrl;
-      const textW = hasImg ? 4.9 : 8.4;
+      const textW = (hasImg ? 5.05 : 8.4) * SX;
+
+      // Simulation Badge Banner for PPTX offline decks
+      if (s.type === 'simulation') {
+        slide.addShape(pptx.ShapeType.roundRect, {
+          x: 0.8 * SX,
+          y: contentTop,
+          w: textW,
+          h: 0.62 * SY,
+          fill: { color: 'EFF6FF' },
+          line: { color: '2563EB', width: 1.5 },
+          rectRadius: 0.08
+        });
+        slide.addText(
+          'Interactive Physics Lab: Open the live web presentation to run sliders & visual controls.',
+          {
+            x: 0.95 * SX,
+            y: contentTop + 0.05 * SY,
+            w: textW - 0.3 * SX,
+            h: 0.52 * SY,
+            fontSize: pt(12, 18),
+            fontFace: 'Arial',
+            bold: true,
+            color: '1E40AF',
+            valign: 'middle'
+          }
+        );
+        contentTop += 0.74 * SY;
+      }
 
       // Inline Formula Box if present on concept slide
       const inlineEq = s.formulaBlock?.equation || s.equation;
       if (inlineEq) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: textW,
-          h: 0.72,
+          h: 0.72 * SY,
           fill: { color: C_WHITE },
           line: { color: 'CBD5E1', width: 1.2 },
           rectRadius: 0.06
@@ -1363,24 +1439,25 @@ export async function exportChapterToPptx(
           slide,
           inlineEq,
           {
-            x: 0.95,
-            y: contentTop + 0.05,
-            w: textW - 0.3,
-            h: 0.62,
+            x: 0.95 * SX,
+            y: contentTop + 0.05 * SY,
+            w: textW - 0.3 * SX,
+            h: 0.62 * SY,
             align: 'center',
             colorHex: '#172B45',
-            display: true
+            display: true,
+            scaleMult: SY
           },
           mathRasterizer
         );
 
         if (!placedInline) {
           slide.addText(formatMathFormula(inlineEq), {
-            x: 0.95,
-            y: contentTop + 0.08,
-            w: textW - 0.3,
-            h: 0.56,
-            fontSize: 13,
+            x: 0.95 * SX,
+            y: contentTop + 0.08 * SY,
+            w: textW - 0.3 * SX,
+            h: 0.56 * SY,
+            fontSize: pt(13, 19),
             fontFace: 'Cambria Math',
             color: C_NAVY,
             bold: true,
@@ -1388,16 +1465,16 @@ export async function exportChapterToPptx(
           });
         }
 
-        contentTop += 0.84;
+        contentTop += 0.82 * SY;
       }
 
       // Definition Block
       if (s.definition) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: textW,
-          h: 1.35,
+          h: 1.45 * SY,
           fill: { color: C_WHITE },
           line: { color: C_TEAL, width: 2 },
           rectRadius: 0.08
@@ -1405,68 +1482,71 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: `Term: ${s.definition.term}\n`, options: { bold: true, fontSize: 13, color: C_TEAL } },
-            { text: `"${cleanText(s.definition.formalDefinition || s.definition.formalText || '')}"\n\n`, options: { italic: true, fontSize: 10.5, color: C_NAVY } },
-            { text: s.definition.standardReference ? `Standard: ${s.definition.standardReference}` : '', options: { fontSize: 8.5, color: C_MUTED } }
+            { text: `Term: ${s.definition.term}\n`, options: { bold: true, fontSize: pt(14.5, 20), color: C_TEAL } },
+            { text: `"${cleanText(s.definition.formalDefinition || s.definition.formalText || '')}"\n`, options: { italic: true, fontSize: pt(12, 18), color: C_NAVY } },
+            ...(s.definition.standardReference ? [{ text: `${s.definition.standardReference}`, options: { fontSize: pt(9.5, 18), color: C_MUTED } }] : [])
           ],
           {
-            x: 0.95,
-            y: contentTop + 0.08,
-            w: textW - 0.3,
-            h: 1.2,
-            fontFace: 'Arial'
+            x: 0.95 * SX,
+            y: contentTop + 0.06 * SY,
+            w: textW - 0.3 * SX,
+            h: 1.32 * SY,
+            fontFace: 'Arial',
+            valign: 'middle'
           }
         );
 
-        contentTop += 1.45;
+        contentTop += 1.54 * SY;
 
         if (s.definition.operationalMeaning) {
           slide.addShape(pptx.ShapeType.roundRect, {
-            x: 0.8,
+            x: 0.8 * SX,
             y: contentTop,
             w: textW,
-            h: 1.22,
+            h: 1.42 * SY,
             fill: { color: 'F8FAFC' },
             line: { color: C_BORDER, width: 1 },
             rectRadius: 0.06
           });
           slide.addText(
             [
-              { text: 'Operational Meaning:\n', options: { bold: true, fontSize: 9.5, color: C_NAVY } },
-              { text: cleanText(s.definition.operationalMeaning), options: { fontSize: 9, color: C_SLATE } }
+              { text: 'Operational Steps:\n', options: { bold: true, fontSize: pt(10.5, 18), color: C_NAVY } },
+              { text: cleanText(s.definition.operationalMeaning), options: { fontSize: pt(10.2, 18), color: C_SLATE } }
             ],
             {
-              x: 0.95,
-              y: contentTop + 0.06,
-              w: textW - 0.3,
-              h: 1.1,
-              fontFace: 'Arial'
+              x: 0.95 * SX,
+              y: contentTop + 0.06 * SY,
+              w: textW - 0.3 * SX,
+              h: 1.3 * SY,
+              fontFace: 'Arial',
+              valign: 'middle'
             }
           );
-          contentTop += 1.3;
+          contentTop += 1.5 * SY;
         }
 
-        if (s.definition.keyImplication && contentTop < 4.55) {
+        if (s.definition.keyImplication && contentTop < 4.55 * SY) {
           slide.addShape(pptx.ShapeType.roundRect, {
-            x: 0.8,
-            y: 4.55,
+            x: 0.8 * SX,
+            y: 4.55 * SY,
             w: textW,
-            h: 0.5,
+            h: 0.54 * SY,
             fill: { color: 'F1F5F9' },
             line: { color: C_TEAL, width: 1 },
             rectRadius: 0.06
           });
           slide.addText(
             [
-              { text: 'Key Intuition: ', options: { bold: true, color: C_TEAL, fontSize: 9 } },
-              { text: cleanText(s.definition.keyImplication), options: { color: C_NAVY, fontSize: 9 } }
+              { text: 'Key Intuition: ', options: { bold: true, color: C_TEAL, fontSize: pt(9, 18) } },
+              { text: cleanText(s.definition.keyImplication), options: { color: C_NAVY, fontSize: pt(9, 18) } }
             ],
             {
-              x: 0.95,
-              y: 4.58,
-              w: textW - 0.3,
-              h: 0.42,
-              fontFace: 'Arial'
+              x: 0.95 * SX,
+              y: 4.58 * SY,
+              w: textW - 0.3 * SX,
+              h: 0.48 * SY,
+              fontFace: 'Arial',
+              valign: 'middle'
             }
           );
         }
@@ -1476,16 +1556,16 @@ export async function exportChapterToPptx(
       if (s.typesGrid && s.typesGrid.length > 0) {
         const items = s.typesGrid.slice(0, 4);
         const cols = items.length <= 3 ? items.length : 2;
-        const gapX = 0.18;
+        const gapX = 0.16 * SX;
         const cardW = (textW - (cols - 1) * gapX) / cols;
         const rows = Math.ceil(items.length / cols);
-        const cardH = Math.min(2.75, (4.45 - contentTop) / rows - 0.1);
+        const cardH = Math.min(2.95 * SY, (4.48 * SY - contentTop) / rows - 0.06 * SY);
 
         items.forEach((t, idx) => {
           const r = Math.floor(idx / cols);
           const c = idx % cols;
-          const cx = 0.8 + c * (cardW + gapX);
-          const cy = contentTop + r * (cardH + 0.12);
+          const cx = 0.8 * SX + c * (cardW + gapX);
+          const cy = contentTop + r * (cardH + 0.1 * SY);
 
           slide.addShape(pptx.ShapeType.roundRect, {
             x: cx,
@@ -1499,32 +1579,31 @@ export async function exportChapterToPptx(
 
           slide.addText(
             [
-              ...(t.badge ? [{ text: `[${cleanText(t.badge)}]\n`, options: { bold: true, color: C_AMBER, fontSize: 8 } }] : []),
-              { text: `${formatMathFormula(cleanText(t.typeName))}\n\n`, options: { bold: true, color: C_TEAL, fontSize: cols === 3 ? 10.5 : 11 } },
-              { text: `${formatMathFormula(cleanText(t.description))}\n\n`, options: { color: C_SLATE, fontSize: cols === 3 ? 8.5 : 9 } },
-              ...(t.keyFeature ? [{ text: `Mechanism: ${formatMathFormula(cleanText(t.keyFeature))}\n`, options: { bold: true, color: C_NAVY, fontSize: 8 } }] : []),
-              { text: `Ex: ${formatMathFormula(cleanText(t.example))}`, options: { italic: true, color: C_MUTED, fontSize: 8 } }
+              { text: `${formatMathFormula(cleanText(t.typeName))}\n`, options: { bold: true, color: C_TEAL, fontSize: pt(cols === 3 ? 10.5 : 11, 20) } },
+              { text: `${formatMathFormula(cleanText(t.description))}\n`, options: { color: C_SLATE, fontSize: pt(cols === 3 ? 8.5 : 9, 18) } },
+              ...(t.keyFeature ? [{ text: `Mechanism: ${formatMathFormula(cleanText(t.keyFeature))}\n`, options: { bold: true, color: C_NAVY, fontSize: pt(8, 18) } }] : []),
+              { text: `Ex: ${formatMathFormula(cleanText(t.example))}`, options: { italic: true, color: C_MUTED, fontSize: pt(8, 18) } }
             ],
             {
-              x: cx + 0.1,
-              y: cy + 0.08,
-              w: cardW - 0.2,
-              h: cardH - 0.16,
+              x: cx + 0.1 * SX,
+              y: cy + 0.08 * SY,
+              w: cardW - 0.2 * SX,
+              h: cardH - 0.16 * SY,
               fontFace: 'Arial',
               valign: 'top'
             }
           );
         });
-        contentTop += rows * (cardH + 0.12);
+        contentTop += rows * (cardH + 0.1 * SY);
       }
 
       // Physical Analogy Block
       if (s.analogy) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: textW,
-          h: 2.85,
+          h: 2.85 * SY,
           fill: { color: 'FFFBEB' },
           line: { color: C_AMBER, width: 1.5 },
           rectRadius: 0.08
@@ -1532,32 +1611,32 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: `Mental Model: ${cleanText(s.analogy.everydayConcept)}\n\n`, options: { bold: true, color: C_AMBER, fontSize: 11.5 } },
-            { text: 'Engineering Mapping: ', options: { bold: true, color: C_NAVY, fontSize: 9.8 } },
-            { text: `${cleanText(s.analogy.technicalMapping)}\n\n`, options: { color: C_SLATE, fontSize: 9.8 } },
-            { text: 'Why It Works: ', options: { bold: true, color: '15803D', fontSize: 9.8 } },
-            { text: `${cleanText(s.analogy.whyItWorks)}\n\n`, options: { color: C_SLATE, fontSize: 9.8 } },
-            { text: 'Limit of Analogy: ', options: { bold: true, color: 'B91C1C', fontSize: 9.2 } },
-            { text: cleanText(s.analogy.limitsOfAnalogy), options: { color: C_MUTED, fontSize: 9.2 } }
+            { text: `Mental Model: ${cleanText(s.analogy.everydayConcept)}\n\n`, options: { bold: true, color: C_AMBER, fontSize: pt(11.5, 20) } },
+            { text: 'Engineering Mapping: ', options: { bold: true, color: C_NAVY, fontSize: pt(9.8, 18) } },
+            { text: `${cleanText(s.analogy.technicalMapping)}\n\n`, options: { color: C_SLATE, fontSize: pt(9.8, 18) } },
+            { text: 'Why It Works: ', options: { bold: true, color: '15803D', fontSize: pt(9.8, 18) } },
+            { text: `${cleanText(s.analogy.whyItWorks)}\n\n`, options: { color: C_SLATE, fontSize: pt(9.8, 18) } },
+            { text: 'Limit of Analogy: ', options: { bold: true, color: 'B91C1C', fontSize: pt(9.2, 18) } },
+            { text: cleanText(s.analogy.limitsOfAnalogy), options: { color: C_MUTED, fontSize: pt(9.2, 18) } }
           ],
           {
-            x: 0.98,
-            y: contentTop + 0.12,
-            w: textW - 0.36,
-            h: 2.6,
+            x: 0.98 * SX,
+            y: contentTop + 0.12 * SY,
+            w: textW - 0.36 * SX,
+            h: 2.6 * SY,
             fontFace: 'Arial'
           }
         );
-        contentTop += 2.95;
+        contentTop += 2.95 * SY;
       }
 
       // Pros-Cons Trade-off Columns
       if (s.prosCons) {
-        const colW = (textW - 0.25) / 2;
-        const colH = 2.85;
+        const colW = (textW - 0.25 * SX) / 2;
+        const colH = 2.85 * SY;
 
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: colW,
           h: colH,
@@ -1567,17 +1646,17 @@ export async function exportChapterToPptx(
         });
         slide.addText(
           [
-            { text: 'Advantages / Strengths\n\n', options: { bold: true, color: '15803D', fontSize: 11 } },
+            { text: 'Advantages / Strengths\n\n', options: { bold: true, color: '15803D', fontSize: pt(11, 20) } },
             ...s.prosCons.advantages.slice(0, 4).map((a) => ({
               text: `✓ ${cleanText(a)}\n\n`,
-              options: { color: C_SLATE, fontSize: 9.2 }
+              options: { color: C_SLATE, fontSize: pt(9.2, 18) }
             }))
           ],
-          { x: 0.95, y: contentTop + 0.1, w: colW - 0.3, h: colH - 0.2, fontFace: 'Arial' }
+          { x: 0.95 * SX, y: contentTop + 0.1 * SY, w: colW - 0.3 * SX, h: colH - 0.2 * SY, fontFace: 'Arial' }
         );
 
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8 + colW + 0.25,
+          x: 0.8 * SX + colW + 0.25 * SX,
           y: contentTop,
           w: colW,
           h: colH,
@@ -1587,15 +1666,15 @@ export async function exportChapterToPptx(
         });
         slide.addText(
           [
-            { text: 'Limitations / Trade-offs\n\n', options: { bold: true, color: 'B91C1C', fontSize: 11 } },
+            { text: 'Limitations / Trade-offs\n\n', options: { bold: true, color: 'B91C1C', fontSize: pt(11, 20) } },
             ...s.prosCons.disadvantages.slice(0, 4).map((d) => ({
               text: `✕ ${cleanText(d)}\n\n`,
-              options: { color: C_SLATE, fontSize: 9.2 }
+              options: { color: C_SLATE, fontSize: pt(9.2, 18) }
             }))
           ],
-          { x: 0.95 + colW + 0.25, y: contentTop + 0.1, w: colW - 0.3, h: colH - 0.2, fontFace: 'Arial' }
+          { x: 0.95 * SX + colW + 0.25 * SX, y: contentTop + 0.1 * SY, w: colW - 0.3 * SX, h: colH - 0.2 * SY, fontFace: 'Arial' }
         );
-        contentTop += colH + 0.1;
+        contentTop += colH + 0.1 * SY;
       }
 
       // Structured Comparison / Difference Table
@@ -1618,7 +1697,7 @@ export async function exportChapterToPptx(
                     : '1E3A8A'
               },
               color: 'FFFFFF',
-              fontSize: 9.2,
+              fontSize: pt(10.5, 18),
               valign: 'middle'
             }
           })),
@@ -1629,7 +1708,7 @@ export async function exportChapterToPptx(
                 bold: cIdx === 0,
                 fill: { color: rIdx % 2 === 0 ? 'FFFFFF' : 'F8FAFC' },
                 color: cIdx === 0 ? C_NAVY : C_SLATE,
-                fontSize: isFourCol ? 8.3 : 8.6,
+                fontSize: pt(isFourCol ? 9.5 : 10.2, 18),
                 valign: 'middle'
               }
             }))
@@ -1638,56 +1717,58 @@ export async function exportChapterToPptx(
 
         const colW =
           headers.length === 3
-            ? [1.85, 3.275, 3.275]
+            ? [1.85 * SX, 3.275 * SX, 3.275 * SX]
             : headers.length === 4
-            ? [1.50, 2.30, 2.30, 2.30]
+            ? [1.50 * SX, 2.30 * SX, 2.30 * SX, 2.30 * SX]
             : headers.map(() => textW / headers.length);
         slide.addTable(rows, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: textW,
           colW,
           border: { type: 'solid', pt: 0.6, color: 'CBD5E1' }
         });
 
-        contentTop += s.comparisonTable.rows.length <= 4 ? 2.65 : 3.05;
+        contentTop += (s.comparisonTable.rows.length <= 4 ? 2.65 : 3.05) * SY;
         if (s.comparisonTable.verdict) {
           slide.addShape(pptx.ShapeType.roundRect, {
-            x: 0.8,
-            y: Math.min(contentTop, 4.5),
+            x: 0.8 * SX,
+            y: Math.min(contentTop, 4.52 * SY),
             w: textW,
-            h: 0.44,
+            h: 0.54 * SY,
             fill: { color: 'EEF2FF' },
             line: { color: '6366F1', width: 1 },
             rectRadius: 0.06
           });
           slide.addText(`Key Rule: ${formatMathFormula(cleanText(s.comparisonTable.verdict))}`, {
-            x: 0.95,
-            y: Math.min(contentTop, 4.5) + 0.06,
-            w: textW - 0.3,
-            h: 0.32,
-            fontSize: 8.4,
+            x: 0.95 * SX,
+            y: Math.min(contentTop, 4.52 * SY) + 0.05 * SY,
+            w: textW - 0.3 * SX,
+            h: 0.44 * SY,
+            fontSize: pt(9.8, 18),
             bold: true,
             color: '312E81',
-            fontFace: 'Arial'
+            fontFace: 'Arial',
+            valign: 'middle'
           });
+          contentTop = 5.1 * SY;
         }
       }
 
       // Quiz Slide
       if (s.quiz) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
+          x: 0.8 * SX,
           y: contentTop,
           w: textW,
-          h: 2.95,
+          h: 2.95 * SY,
           fill: { color: C_WHITE },
           line: { color: C_TEAL, width: 1.5 },
           rectRadius: 0.08
         });
 
         const quizRuns: any[] = [
-          { text: `Question: ${cleanText(s.quiz.question)}\n\n`, options: { bold: true, color: C_NAVY, fontSize: 10.5 } }
+          { text: `Question: ${cleanText(s.quiz.question)}\n\n`, options: { bold: true, color: C_NAVY, fontSize: pt(12.5, 20) } }
         ];
         s.quiz.options.forEach((opt, idx) => {
           const letter = String.fromCharCode(65 + idx);
@@ -1697,49 +1778,52 @@ export async function exportChapterToPptx(
             options: {
               bold: isCorrect,
               color: isCorrect ? '15803D' : C_SLATE,
-              fontSize: 9.8
+              fontSize: pt(11.5, 18)
             }
           });
         });
         quizRuns.push({
           text: `\nExplanation: ${cleanText(s.quiz.explanation)}`,
-          options: { italic: true, color: C_TEAL, fontSize: 9 }
+          options: { italic: true, color: C_TEAL, fontSize: pt(10.2, 18) }
         });
 
         slide.addText(quizRuns, {
-          x: 0.98,
-          y: contentTop + 0.1,
-          w: textW - 0.36,
-          h: 2.75,
-          fontFace: 'Arial'
+          x: 0.98 * SX,
+          y: contentTop + 0.1 * SY,
+          w: textW - 0.36 * SX,
+          h: 2.75 * SY,
+          fontFace: 'Arial',
+          valign: 'top'
         });
-        contentTop += 3.0;
+        contentTop += 3.0 * SY;
       }
 
       // Bullets
       if (s.bullets && s.bullets.length > 0) {
         const bulletRuns: any[] = [];
         const maxBullets = hasImg ? 4 : 6;
+        const bulletFontPt = hasImg ? pt(11, 18) : s.bullets.length <= 4 ? pt(13, 19) : pt(11.5, 18);
 
         for (let b = 0; b < Math.min(s.bullets.length, maxBullets); b++) {
           const item = s.bullets[b];
           const { lead, body } = parseBulletParts(item);
 
           if (lead) {
-            bulletRuns.push({ text: `• ${lead}: `, options: { bold: true, color: C_NAVY, fontSize: hasImg ? 9.8 : 10.5, fontFace: 'Arial' } });
-            bulletRuns.push({ text: `${body}\n\n`, options: { bold: false, color: C_SLATE, fontSize: hasImg ? 9.8 : 10.5, fontFace: 'Arial' } });
+            bulletRuns.push({ text: `• ${lead}: `, options: { bold: true, color: C_NAVY, fontSize: bulletFontPt, fontFace: 'Arial' } });
+            bulletRuns.push({ text: `${body}\n`, options: { bold: false, color: C_SLATE, fontSize: bulletFontPt, fontFace: 'Arial' } });
           } else {
-            bulletRuns.push({ text: `• ${body}\n\n`, options: { color: C_SLATE, fontSize: hasImg ? 9.8 : 10.5, fontFace: 'Arial' } });
+            bulletRuns.push({ text: `• ${body}\n`, options: { color: C_SLATE, fontSize: bulletFontPt, fontFace: 'Arial' } });
           }
         }
 
-        const boxH = Math.min(2.85, 4.5 - contentTop);
-        if (boxH > 0.3) {
+        const boxH = Math.min(2.95 * SY, 4.5 * SY - contentTop);
+        if (boxH > 0.3 * SY) {
           slide.addText(bulletRuns, {
-            x: 0.8,
+            x: 0.8 * SX,
             y: contentTop,
             w: textW,
-            h: boxH
+            h: boxH,
+            valign: 'top'
           });
           contentTop += boxH;
         }
@@ -1751,19 +1835,19 @@ export async function exportChapterToPptx(
           const imgSource = await imageResolver(s.imageUrl);
           slide.addImage({
             ...imgSource,
-            x: 6.0,
-            y: 1.35,
-            w: 3.2,
-            h: 3.1,
-            sizing: { type: 'contain', w: 3.2, h: 3.1 }
+            x: 6.1 * SX,
+            y: 1.35 * SY,
+            w: 3.1 * SX,
+            h: 2.95 * SY,
+            sizing: { type: 'contain', w: 3.1 * SX, h: 2.95 * SY }
           } as any);
           if (s.imageCaption) {
             slide.addText(cleanText(s.imageCaption), {
-              x: 6.0,
-              y: 4.55,
-              w: 3.2,
-              h: 0.45,
-              fontSize: 8.5,
+              x: 6.1 * SX,
+              y: 4.38 * SY,
+              w: 3.1 * SX,
+              h: 0.72 * SY,
+              fontSize: pt(8.5, 18),
               fontFace: 'Arial',
               color: C_MUTED,
               align: 'center'
@@ -1775,12 +1859,12 @@ export async function exportChapterToPptx(
       }
 
       // Takeaway Callout (if space permits)
-      if (s.takeaway && contentTop < 4.65) {
+      if (s.takeaway && contentTop < 4.65 * SY) {
         slide.addShape(pptx.ShapeType.roundRect, {
-          x: 0.8,
-          y: 4.55,
+          x: 0.8 * SX,
+          y: 4.54 * SY,
           w: textW,
-          h: 0.5,
+          h: 0.56 * SY,
           fill: { color: 'F1F5F9' },
           line: { color: C_TEAL, width: 1 },
           rectRadius: 0.06
@@ -1788,15 +1872,16 @@ export async function exportChapterToPptx(
 
         slide.addText(
           [
-            { text: 'Key Takeaway: ', options: { bold: true, color: C_TEAL, fontSize: 9 } },
-            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: 9 } }
+            { text: 'Key Takeaway: ', options: { bold: true, color: C_TEAL, fontSize: pt(10, 18) } },
+            { text: cleanText(s.takeaway), options: { color: C_NAVY, fontSize: pt(10, 18) } }
           ],
           {
-            x: 0.95,
-            y: 4.58,
-            w: textW - 0.3,
-            h: 0.42,
-            fontFace: 'Arial'
+            x: 0.95 * SX,
+            y: 4.57 * SY,
+            w: textW - 0.3 * SX,
+            h: 0.5 * SY,
+            fontFace: 'Arial',
+            valign: 'middle'
           }
         );
       }

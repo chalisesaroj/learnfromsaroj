@@ -623,22 +623,22 @@ export const TEXTBOOK_UNIT3_CHAPTER: {
       whyItMatters:
         'Now that we know +25°C sun heat can mimic 75 MPa of false stress, how do engineers fix it? We have two classic methods: compare against an unloaded twin (Adjacent-Arm Dummy Balancing), or match the gauge alloy itself (Self-Temperature Compensation).',
       paragraphs: [
-        '**3.4.1 Adjacent-Arm Balancing (Dummy Gauge):** Imagine two identical students standing in the exact same hot room. Student 1 (Active) does push-ups while Student 2 (Dummy) stands completely still. Both experience identical room heat—so subtracting Student 2 from Student 1 leaves ONLY the push-ups! In practice, bond an identical **dummy gauge ($R_2$)** onto an **unloaded** piece of the exact same metal sitting right next to the active gauge ($R_1$). Wired in adjacent Wheatstone arms, equal heat shifts subtract algebraically: $(\\Delta R_{\\text{mech}} + \\Delta R_T) - \\Delta R_T = \\Delta R_{\\text{mech}}$.',
-        '**3.4.2 Self-Temperature Compensation (STC):** What if you have no spare space or weight allowance for a dummy block? Rather than fixing the problem afterward with two gauges, why not engineer the gauge to avoid the thermal error in the first place! Metallurgists heat-treat foil alloys so their negative TCR ($\\beta$) cancels the expansion mismatch of a specific metal: $\\beta = -GF(\\alpha_s - \\alpha_g)$. Commercial codes match common metals: **STC-13** for steel, **STC-23** for aluminum, and **STC-06** for titanium.'
+        '**3.4.1 Adjacent-Arm Balancing (Active vs. Dummy Gauge):** An **active gauge ($R_1$)** is bonded directly onto the loaded test specimen, so its resistance changes due to both mechanical strain and temperature ($R_1 = R_0 + \\Delta R_\\varepsilon + \\Delta R_T$). A **dummy gauge ($R_2$)** is an identical gauge bonded onto an **unloaded** block of the exact same metal sitting at the same temperature ($T_1 = T_2$), so it senses temperature drift only ($R_2 = R_0 + \\Delta R_T$). Wired in adjacent Wheatstone arms ($R_3 = R_4 = R_0$), the bridge numerator $R_1 R_3 - R_2 R_4 = R_0\\,\\Delta R_\\varepsilon$ cancels $\\Delta R_T$ identically. Meanwhile, in the denominator $(R_1+R_4)(R_2+R_3) = (2R_0 + \\Delta R_\\varepsilon + \\Delta R_T)(2R_0 + \\Delta R_T)$, since $\\Delta R_\\varepsilon, \\Delta R_T \\ll 2R_0$ ($<0.1\\%$), the denominator reduces to $(2R_0)(2R_0) = 4R_0^2$—eliminating all $T$-dependent terms and yielding $V_0 \\approx \\frac{1}{4}V_s\\,GF\\,\\varepsilon$ (and $V_0 = 0\\text{ V}$ exactly at $\\varepsilon = 0$ for any $\\Delta T$).',
+        '**3.4.2 Self-Temperature Compensation (STC):** When there is no space or weight allowance for a dummy block, **Self-Temperature Compensation (STC)** engineers a **single** gauge’s alloy metallurgy so the thermally induced change in resistance equals zero: electrical resistance drift cancels mechanical thermal expansion mismatch between the gauge and the substrate, giving $\\beta_G + F_G(\\alpha_S - \\alpha_G) = 0$. Here $\\beta_G$ is the gauge foil TCR, $F_G$ is the gauge factor, $\\alpha_S$ is the substrate CTE, and $\\alpha_G$ is the gauge foil CTE.'
       ],
       equations: [
         {
-          label: 'Eq. 3.8 — Dummy Arm Subtraction vs STC Alloy Matching',
-          tex: '\\Delta R_1 - \\Delta R_2 = (\\Delta R_{\\text{mech}} + \\Delta R_T) - \\Delta R_T = \\Delta R_{\\text{mech}}; \\qquad \\beta_{\\text{STC}} = -GF\\,(\\alpha_s - \\alpha_g)',
-          meaning: 'Dummy gauges cancel heat in the bridge; STC gauges cancel heat inside the single foil metallurgy.',
+          label: 'Eq. 3.8 — Dummy Gauge Bridge Cancellation vs STC Condition',
+          tex: 'V_0 = V_s\\,\\frac{R_0\\,\\Delta R_\\varepsilon}{(2R_0+\\Delta R_\\varepsilon+\\Delta R_T)(2R_0+\\Delta R_T)} \\approx \\frac{1}{4}V_s\\,GF\\,\\varepsilon; \\qquad \\beta_G + F_G(\\alpha_S - \\alpha_G) = 0',
+          meaning: 'Dummy gauges cancel ΔR_T in the numerator and simplify the denominator to 4R₀²; STC gauges cancel thermal resistance shift inside a single foil.',
           symbols: [
-            { symbol: '\\Delta R_1, \\Delta R_2', name: 'Active and Dummy Gauge Shifts', unit: 'Ω' },
-            { symbol: '\\beta_{\\text{STC}}', name: 'Engineered Foil TCR', unit: 'ppm/°C' }
+            { symbol: 'R_1, R_2', name: 'Active Gauge (R₀ + ΔR_ε + ΔR_T) & Dummy Gauge (R₀ + ΔR_T)', unit: 'Ω' },
+            { symbol: '\\beta_G', name: 'Gauge Foil Temperature Coefficient of Resistance (TCR)', unit: 'ppm/°C' },
+            { symbol: 'F_G', name: 'Gauge Factor', unit: 'dim-less' },
+            { symbol: '\\alpha_S, \\alpha_G', name: 'Substrate CTE & Gauge Foil CTE', unit: 'ppm/°C' }
           ]
         }
       ],
-      figureRef: 'u3_fig6',
-      figureCaption: 'Figure 3.6: Adjacent-arm dummy gauge balancing showing exact cancellation of ΔR_T.',
       keyIdea:
         'Dummy gauges work on ANY material (even plastics or composites) provided both blocks share the exact same temperature; STC gauges save space using one gauge—but ONLY on the exact metal they were matched for!',
       workedExamples: [

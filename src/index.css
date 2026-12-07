@@ -6,8 +6,8 @@
    ========================================================================= */
 
 .math-responsive {
-  font-size: 1.05rem;
-  line-height: 1.45;
+  font-size: 1.2rem;
+  line-height: 1.48;
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -15,7 +15,7 @@
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.55rem 0.25rem;
+  padding: 0.65rem 0.35rem;
   margin: 0.5rem 0;
   -webkit-overflow-scrolling: touch;
 }
@@ -26,22 +26,22 @@
 
 @media (min-width: 640px) {
   .math-responsive {
-    font-size: 1.15rem;
-    padding: 0.65rem 0.5rem;
+    font-size: 1.35rem;
+    padding: 0.75rem 0.5rem;
   }
 }
 
 @media (min-width: 768px) {
   .math-responsive {
-    font-size: 1.28rem;
-    padding: 0.75rem 0.5rem;
+    font-size: 1.5rem;
+    padding: 0.85rem 0.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .math-responsive {
-    font-size: 1.38rem;
-    padding: 0.85rem 0.5rem;
+    font-size: 1.68rem;
+    padding: 0.95rem 0.5rem;
   }
 }
 
@@ -81,5 +81,32 @@
   .slide-body-text {
     font-size: 26px;
     line-height: 1.65;
+  }
+}
+
+/* Unit IV Strict Projector Legibility: 18px minimum, 22px maximum */
+.unit4-projector-strict .math-responsive {
+  font-size: 20px !important;
+  line-height: 1.45;
+  padding: 0.45rem 0.35rem;
+  margin: 0.25rem 0;
+}
+
+@media (min-width: 768px) {
+  .unit4-projector-strict .math-responsive {
+    font-size: 21px !important;
+    padding: 0.55rem 0.5rem;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  .print\\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
 }

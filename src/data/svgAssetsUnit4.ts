@@ -1,779 +1,694 @@
 import { SvgAsset } from './svgAssets';
 
 export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
-  u4_fig1: {
-    id: 'u4_fig1',
-    filename: 'u4_fig1_sensor_transducer_classification.svg',
-    title: 'Figure 4.1: Sensor vs. Transducer Architecture & Active/Passive Taxonomy',
-    topicRef: '4.1 Sensors and Transducers',
+  u4_fig1a: {
+    id: 'u4_fig1a',
+    filename: 'u4_fig1a_sensor_transducer_chain.svg',
+    title: 'Figure 4.1A: Sensor vs. Transducer Signal Chain',
+    topicRef: '3.1 Sensors and Transducers',
     description:
-      'Functional block diagram differentiating sensing element from transduction stage, paired with active (self-generating) vs passive (externally excited) transducer taxonomy.',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Signal flow from physical measurand through primary sensor, transduction converter, conditioning, and host display.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.1: Sensor &amp; Transducer Anatomy · Active vs. Passive
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.1
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.1A: Sensor vs. Transducer Signal Chain</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.1</text>
 
-  <!-- Left: Sensor vs Transducer Signal Chain -->
-  <rect x="48" y="130" width="734" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="76" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    A. Sensor vs. Transducer Signal Chain
-  </text>
-  <text x="76" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Physical measurand to usable electrical output
-  </text>
+  <!-- Dashed Complete Transducer Boundary -->
+  <rect x="228" y="84" width="440" height="196" rx="10" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,4" />
+  <text x="448" y="266" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">Complete Transducer Assembly</text>
 
-  <!-- Input Measurand Block -->
-  <rect x="76" y="248" width="168" height="114" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="160" y="294" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af" text-anchor="middle">Physical</text>
-  <text x="160" y="326" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af" text-anchor="middle">Measurand</text>
-  <text x="160" y="392" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#334155" text-anchor="middle">Force, Temp</text>
+  <!-- 1. Physical Measurand -->
+  <rect x="30" y="114" width="164" height="114" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+  <text x="112" y="156" font-size="20" font-weight="800" fill="#1e40af" text-anchor="middle">Physical</text>
+  <text x="112" y="182" font-size="20" font-weight="800" fill="#1e40af" text-anchor="middle">Measurand</text>
+  <text x="112" y="212" font-size="19" fill="#334155" text-anchor="middle">Force, Pressure</text>
 
-  <path d="M 244 305 L 284 305" stroke="#3b82f6" stroke-width="3.5" />
-  <polygon points="284,305 272,298 272,312" fill="#3b82f6" />
+  <line x1="194" y1="171" x2="238" y2="171" stroke="#3b82f6" stroke-width="3" />
+  <polygon points="242,171 230,164 230,178" fill="#3b82f6" />
 
-  <!-- Sensing Element Block -->
-  <rect x="288" y="248" width="204" height="114" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
-  <text x="390" y="284" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#92400e" text-anchor="middle">Primary Sensor</text>
-  <text x="390" y="314" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#78350f" text-anchor="middle">(Detector)</text>
-  <text x="390" y="344" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#b45309" text-anchor="middle">Diaphragm</text>
-  <text x="390" y="392" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#334155" text-anchor="middle">Strain / Motion</text>
+  <!-- 2. Primary Sensor -->
+  <rect x="244" y="114" width="190" height="114" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+  <text x="339" y="150" font-size="20" font-weight="800" fill="#92400e" text-anchor="middle">Primary Sensor</text>
+  <text x="339" y="178" font-size="19" fill="#78350f" text-anchor="middle">(Feels Input)</text>
+  <text x="339" y="208" font-size="19" font-weight="700" fill="#b45309" text-anchor="middle">Diaphragm / Bar</text>
 
-  <path d="M 492 305 L 532 305" stroke="#d97706" stroke-width="3.5" />
-  <polygon points="532,305 520,298 520,312" fill="#d97706" />
+  <line x1="434" y1="171" x2="466" y2="171" stroke="#d97706" stroke-width="3" />
+  <polygon points="470,171 458,164 458,178" fill="#d97706" />
 
-  <!-- Transduction Element Block -->
-  <rect x="536" y="248" width="214" height="114" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
-  <text x="643" y="284" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#065f46" text-anchor="middle">Transducer</text>
-  <text x="643" y="314" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#047857" text-anchor="middle">(Converter)</text>
-  <text x="643" y="344" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#047857" text-anchor="middle">Foil, LVDT</text>
-  <text x="643" y="392" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#334155" text-anchor="middle">ΔR, ΔC, ΔV</text>
+  <!-- 3. Transduction Stage -->
+  <rect x="472" y="114" width="184" height="114" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+  <text x="564" y="150" font-size="20" font-weight="800" fill="#065f46" text-anchor="middle">Transducer</text>
+  <text x="564" y="178" font-size="19" fill="#047857" text-anchor="middle">(Converts)</text>
+  <text x="564" y="208" font-size="19" font-weight="700" fill="#047857" text-anchor="middle">Foil / LVDT / Coil</text>
 
-  <!-- Transducer Boundary Box -->
-  <rect x="274" y="226" width="488" height="190" rx="10" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6,4" />
-  <text x="518" y="446" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1d4ed8" text-anchor="middle">Complete Transducer Assembly</text>
+  <line x1="656" y1="171" x2="704" y2="171" stroke="#10b981" stroke-width="3" />
+  <polygon points="708,171 696,164 696,178" fill="#10b981" />
 
-  <!-- Signal Conditioning & Display Row -->
-  <path d="M 643 416 L 643 506 L 594 506" stroke="#10b981" stroke-width="3.5" />
-  <polygon points="594,506 606,499 606,513" fill="#10b981" />
+  <!-- 4. Conditioning & Display -->
+  <rect x="710" y="102" width="220" height="140" rx="8" fill="#faf5ff" stroke="#9333ea" stroke-width="2" />
+  <text x="820" y="142" font-size="20" font-weight="800" fill="#6b21a8" text-anchor="middle">Conditioning</text>
+  <text x="820" y="170" font-size="19" fill="#581c87" text-anchor="middle">Bridge, Amp, ADC</text>
+  <line x1="736" y1="186" x2="904" y2="186" stroke="#d8b4fe" stroke-width="1.5" />
+  <text x="820" y="218" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle">DAQ / PLC Screen</text>
 
-  <rect x="356" y="464" width="234" height="92" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2" />
-  <text x="473" y="502" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#0f172a" text-anchor="middle">Conditioning</text>
-  <text x="473" y="534" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#334155" text-anchor="middle">Bridge, Amp, ADC</text>
-
-  <path d="M 356 506 L 304 506" stroke="#475569" stroke-width="3.5" />
-  <polygon points="304,506 316,499 316,513" fill="#475569" />
-
-  <rect x="86" y="464" width="214" height="92" rx="8" fill="#faf5ff" stroke="#9333ea" stroke-width="2" />
-  <text x="193" y="502" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#6b21a8" text-anchor="middle">Host / Display</text>
-  <text x="193" y="534" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#6b21a8" text-anchor="middle">DAQ, PLC, Screen</text>
-
-  <!-- Key Distinction Note -->
-  <rect x="76" y="588" width="676" height="250" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="96" y="626" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#0f172a">Technical Distinction:</text>
-  <text x="96" y="666" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• Sensor: Senses physical change (e.g., Bourdon tube tip)</text>
-  <text x="96" y="704" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• Transducer: Converts energy into electrical output</text>
-  <text x="96" y="742" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">• Sensitivity: Static slope K = ΔOutput / ΔInput</text>
-  <text x="96" y="786" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1d4ed8" font-weight="700">• Every transducer is a sensor; not every sensor</text>
-  <text x="112" y="814" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1d4ed8" font-weight="700">produces an electrical output.</text>
-
-  <!-- Right: Active vs Passive Transducers -->
-  <rect x="810" y="130" width="742" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="838" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    B. Classification: Active vs. Passive
-  </text>
-  <text x="838" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Power source requirement for signal conversion
-  </text>
-
-  <!-- Active Column -->
-  <rect x="836" y="232" width="336" height="336" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" />
-  <text x="1004" y="268" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="800" fill="#15803d" text-anchor="middle">Active (Self-Generating)</text>
-  <text x="852" y="306" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• No external power needed</text>
-  <text x="852" y="338" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Generates voltage or charge</text>
-  <text x="852" y="378" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#14532d">Core Examples:</text>
-  <text x="862" y="410" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">1. Thermocouple (Seebeck)</text>
-  <text x="862" y="440" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">2. Piezo crystal (Force → Q)</text>
-  <text x="862" y="470" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">3. Solar cell (Light → V)</text>
-  <text x="862" y="500" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#166534">4. Tachometer (RPM → V)</text>
-  <rect x="852" y="518" width="304" height="38" rx="6" fill="#dcfce7" stroke="#86efac" />
-  <text x="1004" y="544" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#14532d" text-anchor="middle">Input Energy → Output</text>
-
-  <!-- Passive Column -->
-  <rect x="1192" y="232" width="336" height="336" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="1360" y="268" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="23" font-weight="800" fill="#1e40af" text-anchor="middle">Passive (Ext. Excited)</text>
-  <text x="1208" y="306" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Needs excitation supply</text>
-  <text x="1208" y="338" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Modulates R, L, or C value</text>
-  <text x="1208" y="378" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#172554">Core Examples:</text>
-  <text x="1218" y="410" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">1. Strain gauge (ΔR)</text>
-  <text x="1218" y="440" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">2. RTD &amp; Thermistor (ΔR)</text>
-  <text x="1218" y="470" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">3. LVDT core coil (ΔL)</text>
-  <text x="1218" y="500" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">4. Capacitive cell (ΔC)</text>
-  <rect x="1208" y="518" width="304" height="38" rx="6" fill="#dbeafe" stroke="#93c5fd" />
-  <text x="1360" y="544" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e3a8a" text-anchor="middle">Excitation + Δ(R, L, C)</text>
-
-  <!-- Static vs Dynamic Characteristics Comparison -->
-  <rect x="836" y="588" width="692" height="250" rx="8" fill="#fafaf9" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="858" y="626" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#0f172a">Sensor Selection Criteria:</text>
-  <text x="858" y="666" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">1. Static: Accuracy, Sensitivity, Linearity, Hysteresis</text>
-  <text x="858" y="704" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">2. Dynamic: Time constant (τ), Natural freq (ωn), ζ</text>
-  <text x="858" y="742" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e293b">3. Environment: Temp drift, sealing, shock &amp; EMI</text>
-  <text x="858" y="786" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#047857">Rule: Keep sensor bandwidth well above signal</text>
-  <text x="858" y="814" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#047857">frequency to prevent lag and attenuation.</text>
-</svg>`,
+  <!-- Technical Distinction Card -->
+  <rect x="30" y="302" width="900" height="212" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="54" y="340" font-size="21" font-weight="800" fill="#0f172a">Technical Distinction (Exam Rule):</text>
+  <text x="54" y="380" font-size="19" fill="#1e293b">• Primary Sensor: Reacts directly to physical change (e.g., Bourdon tube, mercury bulb).</text>
+  <text x="54" y="416" font-size="19" fill="#1e293b">• Transducer: Converts sensed physical energy into an electrical signal (mV, 4–20 mA).</text>
+  <text x="54" y="452" font-size="19" fill="#1e293b">• Sensitivity: Ratio of output signal change per unit physical input change.</text>
+  <text x="54" y="492" font-size="20" font-weight="800" fill="#1d4ed8">Rule: Every electrical transducer contains a sensor, but mechanical sensors use no electricity.</text>
+</svg>`
   },
 
-  u4_fig2: {
-    id: 'u4_fig2',
-    filename: 'u4_fig2_force_moment_torque_loadcells.svg',
-    title: 'Figure 4.2: Force, Moment & Torque Measurement: Load Cell Architectures',
-    topicRef: '4.2 Force, Moment and Torque Measurement',
+  u4_fig1b: {
+    id: 'u4_fig1b',
+    filename: 'u4_fig1b_active_vs_passive.svg',
+    title: 'Figure 4.1B: Active vs. Passive Transducers & Selection Criteria',
+    topicRef: '3.1 Active vs. Passive',
     description:
-      'Structural engineering schematics of S-beam, Shear-beam, Column canister load cells, multi-axis 6-DOF force/moment decoupling, and rotary torque shaft telemetry.',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Comparison between self-generating active transducers and externally excited passive transducers with static/dynamic selection rules.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.2: Force, Moment &amp; Torque · Load Cells &amp; Telemetry
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.2
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.1B: Active vs. Passive Transducers</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.1</text>
 
-  <!-- Panel 1: S-Type & Shear Beam Load Cells -->
-  <rect x="48" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="72" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">1. Force Load Cells</text>
-  <text x="72" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">S-Beam &amp; Shear-Beam Flexures</text>
+  <!-- Left: Active -->
+  <rect x="24" y="78" width="446" height="316" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2" />
+  <text x="247" y="114" font-size="21" font-weight="800" fill="#15803d" text-anchor="middle">Active (Self-Generating)</text>
+  <text x="44" y="152" font-size="19" fill="#14532d">• No external power supply required</text>
+  <text x="44" y="186" font-size="19" fill="#14532d">• Generates own voltage or charge</text>
+  <text x="44" y="228" font-size="20" font-weight="800" fill="#14532d">Core Examples:</text>
+  <text x="54" y="262" font-size="19" fill="#166534">1. Thermocouple (Heat → mV)</text>
+  <text x="54" y="294" font-size="19" fill="#166534">2. Piezo Crystal (Shake → Charge)</text>
+  <text x="54" y="326" font-size="19" fill="#166534">3. Solar / Tachometer (Light/RPM → V)</text>
+  <rect x="44" y="344" width="406" height="36" rx="6" fill="#dcfce7" stroke="#86efac" />
+  <text x="247" y="369" font-size="19" font-weight="800" fill="#14532d" text-anchor="middle">Input Energy → Electrical Output</text>
 
-  <!-- S-Beam Diagram -->
-  <rect x="72" y="224" width="436" height="226" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <path d="M 154 258 L 314 258 L 314 298 L 214 298 L 214 358 L 314 358 L 314 428 L 154 428 L 154 388 L 254 388 L 254 328 L 154 328 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" />
-  <line x1="234" y1="236" x2="234" y2="258" stroke="#dc2626" stroke-width="4" />
-  <text x="252" y="252" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626">Force F (Tension)</text>
-  <circle cx="234" cy="343" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-  <text x="234" y="350" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#854d0e" text-anchor="middle">SG</text>
+  <!-- Right: Passive -->
+  <rect x="490" y="78" width="446" height="316" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+  <text x="713" y="114" font-size="21" font-weight="800" fill="#1e40af" text-anchor="middle">Passive (Externally Excited)</text>
+  <text x="510" y="152" font-size="19" fill="#1e3a8a">• Needs DC or AC power supply</text>
+  <text x="510" y="186" font-size="19" fill="#1e3a8a">• Modulates R, L, or C values</text>
+  <text x="510" y="228" font-size="20" font-weight="800" fill="#172554">Core Examples:</text>
+  <text x="520" y="262" font-size="19" fill="#1e3a8a">1. Strain Gauge (Stretch → ΔR)</text>
+  <text x="520" y="294" font-size="19" fill="#1e3a8a">2. RTD &amp; Thermistor (Heat → ΔR)</text>
+  <text x="520" y="326" font-size="19" fill="#1e3a8a">3. LVDT Coil (ΔL) &amp; Capacitive (ΔC)</text>
+  <rect x="510" y="344" width="406" height="36" rx="6" fill="#dbeafe" stroke="#93c5fd" />
+  <text x="713" y="369" font-size="19" font-weight="800" fill="#1e3a8a" text-anchor="middle">External Power + Circuit Shift</text>
 
-  <text x="72" y="482" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0f172a">S-Type Tension / Compression:</text>
-  <text x="72" y="514" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#334155">Full bridge on central web cancels</text>
-  <text x="72" y="544" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#334155">off-axis bending &amp; thermal drift.</text>
-
-  <!-- Shear Beam Specs -->
-  <rect x="72" y="572" width="436" height="266" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
-  <text x="92" y="610" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af">Shear &amp; Column Cells:</text>
-  <text x="92" y="648" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Shear Web: ±45° gauges measure</text>
-  <text x="108" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">principal shear τ = VQ/(Ib)</text>
-  <text x="92" y="714" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Column Cell: Heavy (&gt;100 kN)</text>
-  <text x="108" y="742" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">truck scales &amp; silo hoppers</text>
-  <text x="92" y="786" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">Rated Output: 2.0 mV/V typical</text>
-
-  <!-- Panel 2: Multi-Axis 6-DOF Force & Moment Measurement -->
-  <rect x="558" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="582" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">2. 6-DOF Decoupling</text>
-  <text x="582" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Multi-axis Fx, Fy, Fz &amp; Mx, My, Mz</text>
-
-  <!-- 3D Coordinate Axis Diagram -->
-  <rect x="582" y="224" width="436" height="226" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <circle cx="792" cy="338" r="40" fill="#e2e8f0" stroke="#334155" stroke-width="3" />
-  <line x1="792" y1="338" x2="932" y2="338" stroke="#2563eb" stroke-width="4" />
-  <polygon points="932,338 920,331 920,345" fill="#2563eb" />
-  <text x="944" y="345" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#2563eb">Fx</text>
-
-  <line x1="792" y1="338" x2="792" y2="248" stroke="#dc2626" stroke-width="4" />
-  <polygon points="792,248 785,260 799,260" fill="#dc2626" />
-  <text x="806" y="264" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#dc2626">Fz</text>
-
-  <line x1="792" y1="338" x2="702" y2="398" stroke="#16a34a" stroke-width="4" />
-  <polygon points="702,398 708,386 718,396" fill="#16a34a" />
-  <text x="666" y="416" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#15803d">Fy</text>
-
-  <path d="M 852 316 A 26 26 0 0 1 852 360" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="4,2" />
-  <text x="866" y="378" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#2563eb">Mx</text>
-
-  <path d="M 772 280 A 26 26 0 0 1 812 280" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="4,2" />
-  <text x="822" y="294" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626">Mz</text>
-
-  <!-- Calibration Decoupling Matrix -->
-  <rect x="582" y="472" width="436" height="366" rx="8" fill="#faf5ff" stroke="#c084fc" stroke-width="1.4" />
-  <text x="602" y="510" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#7e22ce">Cross-Talk Decoupling:</text>
-  <text x="602" y="548" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#581c87">[F] = [C] · [V]</text>
-  <text x="602" y="590" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">• Single axis load induces</text>
-  <text x="616" y="618" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">cross-talk on other axes.</text>
-  <text x="602" y="658" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">• 6×6 matrix [C] decouples</text>
-  <text x="616" y="686" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4c1d95">raw bridge voltages [V].</text>
-  <text x="602" y="732" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#6b21a8">Applications:</text>
-  <text x="602" y="768" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• Wind tunnel model balances</text>
-  <text x="602" y="802" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• Robotic wrist haptic sensors</text>
-
-  <!-- Panel 3: Torque Measurement Systems -->
-  <rect x="1068" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="1092" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">3. Torque Transducers</text>
-  <text x="1092" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Shaft Torsion &amp; Rotary Telemetry</text>
-
-  <!-- Shaft Torsion Diagram -->
-  <rect x="1092" y="224" width="436" height="226" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <rect x="1142" y="302" width="336" height="72" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
-  <path d="M 1130 306 A 32 32 0 0 1 1130 370" fill="none" stroke="#d97706" stroke-width="4.5" />
-  <polygon points="1136,370 1124,378 1132,360" fill="#d97706" />
-  <text x="1114" y="284" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#b45309">Torque T</text>
-
-  <rect x="1280" y="318" width="60" height="40" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2" transform="rotate(45 1310 338)" />
-  <text x="1310" y="422" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#854d0e" text-anchor="middle">±45° Shear Rosette</text>
-
-  <!-- Formula & Transmission methods -->
-  <rect x="1092" y="472" width="436" height="366" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
-  <text x="1112" y="510" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#854d0e">Torsional Mechanics:</text>
-  <text x="1112" y="546" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#713f12">τ_max = 16·T / (π·d³)</text>
-  <text x="1112" y="584" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• ±45° full bridge cancels axial</text>
-  <text x="1126" y="612" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">&amp; bending loads cleanly!</text>
-  <text x="1112" y="654" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#78350f">Rotating Shaft Telemetry:</text>
-  <text x="1112" y="690" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">1. Slip-Rings: Carbon brushes</text>
-  <text x="1136" y="718" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">(wears at high RPM)</text>
-  <text x="1112" y="756" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">2. Wireless RF / Inductive:</text>
-  <text x="1136" y="784" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">Contactless (&gt;20k RPM)</text>
-  <text x="1112" y="822" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d">Reaction sensors: non-rotating</text>
-</svg>`,
+  <!-- Bottom Selection Rules -->
+  <rect x="24" y="408" width="912" height="108" rx="10" fill="#fafaf9" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="442" font-size="20" font-weight="800" fill="#0f172a">Engineering Selection Criteria:</text>
+  <text x="44" y="474" font-size="19" fill="#1e293b">1. Static: Accuracy, Sensitivity, Linearity, Hysteresis   |   2. Dynamic: Speed &amp; Bandwidth</text>
+  <text x="44" y="504" font-size="19" font-weight="700" fill="#047857">Rule: Keep sensor natural frequency well above the fastest signal frequency.</text>
+</svg>`
   },
 
-  u4_fig3: {
-    id: 'u4_fig3',
-    filename: 'u4_fig3_pressure_sensors_manometer_bourdon.svg',
-    title: 'Figure 4.3: Pressure Measurement: U-Tube Manometer, Bourdon Tube & MEMS',
-    topicRef: '4.3.2 Pressure gauge/sensors',
+  u4_fig2a: {
+    id: 'u4_fig2a',
+    filename: 'u4_fig2a_load_cell_constructions.svg',
+    title: 'Figure 4.2A: Force Load Cells (S-Beam, Shear Beam & Column)',
+    topicRef: '3.2.1 Load Cells',
     description:
-      'Comparative engineering diagrams of primary liquid manometer hydrostatic balance, mechanical C-type Bourdon tube elasticity, and piezoresistive silicon MEMS diaphragm.',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Schematic view of S-beam flexure with Wheatstone gauges alongside shear-beam pocket and heavy column canister architectures.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.3: Pressure Sensors · Manometer, Bourdon &amp; MEMS
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.3.2
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.2A: Force Load Cell Construction</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.2.1</text>
 
-  <!-- Panel 1: U-Tube Manometer -->
-  <rect x="48" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="72" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">1. U-Tube Manometer</text>
-  <text x="72" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Primary Hydrostatic Standard</text>
+  <!-- Left: S-Beam Load Cell -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. S-Beam (Tension / Compression)</text>
 
-  <!-- U-Tube Glass Drawing -->
-  <rect x="72" y="224" width="436" height="278" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="172" y="274" width="44" height="196" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-  <rect x="172" y="430" width="168" height="40" fill="#0284c7" stroke="#0284c7" />
-  <rect x="296" y="274" width="44" height="196" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-  <rect x="174" y="382" width="40" height="56" fill="#0284c7" />
-  <rect x="298" y="320" width="40" height="118" fill="#0284c7" />
+  <rect x="44" y="128" width="406" height="226" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <path d="M 140 162 L 320 162 L 320 202 L 210 202 L 210 264 L 320 264 L 320 330 L 140 330 L 140 290 L 250 290 L 250 228 L 140 228 Z" fill="#cbd5e1" stroke="#334155" stroke-width="2.5" />
+  <line x1="230" y1="136" x2="230" y2="162" stroke="#dc2626" stroke-width="4" />
+  <polygon points="230,132 223,144 237,144" fill="#dc2626" />
+  <text x="248" y="152" font-size="19" font-weight="800" fill="#dc2626">Load F (Pull/Push)</text>
+  <circle cx="230" cy="246" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+  <text x="230" y="253" font-size="19" font-weight="800" fill="#854d0e" text-anchor="middle">SG</text>
 
-  <text x="150" y="258" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">P₁ (Process)</text>
-  <text x="336" y="258" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#15803d" text-anchor="middle">P₂ (Ref)</text>
-  <line x1="220" y1="382" x2="294" y2="382" stroke="#475569" stroke-width="2" stroke-dasharray="4,2" />
-  <line x1="348" y1="320" x2="388" y2="320" stroke="#dc2626" stroke-width="2" />
-  <line x1="348" y1="382" x2="388" y2="382" stroke="#dc2626" stroke-width="2" />
-  <line x1="376" y1="320" x2="376" y2="382" stroke="#dc2626" stroke-width="3" />
-  <text x="396" y="358" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#dc2626">Δh</text>
+  <rect x="44" y="368" width="406" height="130" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="62" y="402" font-size="19" font-weight="800" fill="#854d0e">How S-Beam Works:</text>
+  <text x="62" y="436" font-size="19" fill="#713f12">• Full bridge on central web cancels</text>
+  <text x="74" y="466" font-size="19" fill="#713f12">off-axis bending &amp; room temp drift.</text>
 
-  <!-- Governing Equation & Notes -->
-  <rect x="72" y="522" width="436" height="316" rx="8" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4" />
-  <text x="92" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#0369a1">Hydrostatic Balance:</text>
-  <text x="92" y="598" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#0369a1">ΔP = ρ_m · g · Δh</text>
-  <text x="92" y="638" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#0c4a6e">• Primary standard: No cal needed</text>
-  <text x="92" y="674" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#0c4a6e">• Water (1000) / Mercury (13,546)</text>
-  <text x="92" y="712" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#0c4a6e">• Inclined Tube: L = Δh / sin(θ)</text>
-  <text x="108" y="742" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#0c4a6e">amplifies low ΔP reading</text>
-  <text x="92" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0369a1">Con: Slow response, glass tube</text>
+  <!-- Right: Shear Beam & Column Cell -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Shear Beam &amp; Column Cells</text>
 
-  <!-- Panel 2: Bourdon Tube Gauge -->
-  <rect x="558" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="582" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">2. C-Type Bourdon Tube</text>
-  <text x="582" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Elastic Tube &amp; Sector Gearing</text>
+  <!-- Shear Beam Pocket Drawing -->
+  <rect x="510" y="128" width="406" height="154" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <rect x="536" y="170" width="260" height="72" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+  <rect x="536" y="170" width="70" height="72" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+  <circle cx="676" cy="206" r="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <line x1="664" y1="194" x2="688" y2="218" stroke="#dc2626" stroke-width="3" />
+  <line x1="688" y1="194" x2="664" y2="218" stroke="#dc2626" stroke-width="3" />
+  <line x1="772" y1="142" x2="772" y2="170" stroke="#dc2626" stroke-width="4" />
+  <polygon points="772,172 765,160 779,160" fill="#dc2626" />
+  <text x="802" y="162" font-size="19" font-weight="800" fill="#dc2626">Load F</text>
+  <text x="676" y="268" font-size="19" font-weight="700" fill="#0369a1" text-anchor="middle">±45° Gauges in Web Pocket</text>
 
-  <!-- Bourdon Mechanism Schematic -->
-  <rect x="582" y="224" width="436" height="278" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <path d="M 716 462 A 96 96 0 1 1 872 326" fill="none" stroke="#64748b" stroke-width="18" stroke-linecap="round" />
-  <rect x="686" y="446" width="60" height="32" rx="4" fill="#334155" />
-  <text x="634" y="486" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Press. P</text>
+  <!-- Comparison Specs -->
+  <rect x="510" y="296" width="406" height="202" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
+  <text x="530" y="330" font-size="20" font-weight="800" fill="#1e40af">Platform &amp; Heavy-Duty Designs:</text>
+  <text x="530" y="366" font-size="19" fill="#1e3a8a">• Shear Beam: Ignores off-center loads</text>
+  <text x="544" y="396" font-size="19" fill="#1e3a8a">on floor scales &amp; pallet weighers.</text>
+  <text x="530" y="432" font-size="19" fill="#1e3a8a">• Column Cell: Solid steel cylinder for</text>
+  <text x="544" y="462" font-size="19" fill="#1e3a8a">truck bridges (20–500+ tonnes).</text>
+  <text x="530" y="490" font-size="19" font-weight="800" fill="#1d4ed8">6-wire cable cancels lead voltage drops</text>
+</svg>`
+  },
 
-  <line x1="872" y1="326" x2="922" y2="298" stroke="#dc2626" stroke-width="3.5" />
-  <polygon points="922,298 910,302 915,313" fill="#dc2626" />
-  <text x="922" y="282" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Tip Motion</text>
+  u4_fig2b: {
+    id: 'u4_fig2b',
+    filename: 'u4_fig2b_multiaxis_torque_telemetry.svg',
+    title: 'Figure 4.2B: 6-DOF Force/Moment & ±45° Torque Telemetry',
+    topicRef: '3.2.3 & 3.2.4 Multi-Axis & Torque',
+    description:
+      'Six-axis orthogonal force and moment decoupling beside ±45 degree torsional shaft gauges and contactless telemetry.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <line x1="872" y1="326" x2="804" y2="372" stroke="#d97706" stroke-width="3.5" />
-  <circle cx="804" cy="372" r="10" fill="#d97706" />
-  <line x1="804" y1="372" x2="762" y2="312" stroke="#0f172a" stroke-width="4.5" />
-  <text x="720" y="306" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0f172a">Pointer</text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.2B: 6-DOF Balance &amp; Rotary Torque</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.2.3–3.2.4</text>
 
-  <!-- Bourdon Notes -->
-  <rect x="582" y="522" width="436" height="316" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
-  <text x="602" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#854d0e">Elastic Principle:</text>
-  <text x="602" y="600" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Oval tube uncurls toward circular</text>
-  <text x="616" y="628" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">shape as pressure rises</text>
-  <text x="602" y="668" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Gear amplifies 2–3 mm tip</text>
-  <text x="616" y="696" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">motion to 270° dial sweep</text>
-  <text x="602" y="738" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Range: 100 kPa to 700 MPa</text>
-  <text x="602" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#854d0e">Types: C-tube, Helical, Spiral</text>
+  <!-- Left: 6-DOF Multi-Axis -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. 6-DOF Force &amp; Moment Sensor</text>
 
-  <!-- Panel 3: MEMS Piezoresistive Diaphragm -->
-  <rect x="1068" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="1092" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">3. MEMS Pressure</text>
-  <text x="1092" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Silicon Diaphragm Transducer</text>
+  <rect x="44" y="128" width="406" height="176" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <circle cx="240" cy="218" r="32" fill="#e2e8f0" stroke="#334155" stroke-width="3" />
+  <line x1="240" y1="218" x2="365" y2="218" stroke="#2563eb" stroke-width="4" />
+  <polygon points="369,218 357,211 357,225" fill="#2563eb" />
+  <text x="382" y="224" font-size="20" font-weight="800" fill="#2563eb">Fx</text>
 
-  <!-- MEMS Diaphragm Schematic -->
-  <rect x="1092" y="224" width="436" height="278" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="1136" y="362" width="90" height="82" fill="#94a3b8" />
-  <rect x="1394" y="362" width="90" height="82" fill="#94a3b8" />
-  <rect x="1136" y="362" width="348" height="16" fill="#38bdf8" />
-  <path d="M 1226 362 Q 1310 390 1394 362" fill="none" stroke="#0284c7" stroke-width="6" />
-  <text x="1310" y="328" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#dc2626" text-anchor="middle">Pressure P ↓</text>
-  <circle cx="1244" cy="362" r="7" fill="#dc2626" />
-  <circle cx="1376" cy="362" r="7" fill="#dc2626" />
-  <text x="1310" y="472" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle">Etched Reference Cavity</text>
+  <line x1="240" y1="218" x2="240" y2="146" stroke="#dc2626" stroke-width="4" />
+  <polygon points="240,142 233,154 247,154" fill="#dc2626" />
+  <text x="256" y="160" font-size="20" font-weight="800" fill="#dc2626">Fz</text>
 
-  <!-- MEMS Specs -->
-  <rect x="1092" y="522" width="436" height="316" rx="8" fill="#fdf4ff" stroke="#e879f9" stroke-width="1.4" />
-  <text x="1112" y="560" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#86198f">MEMS Architecture:</text>
-  <text x="1112" y="600" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">• Doped silicon bridge at</text>
-  <text x="1126" y="628" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">high-stress diaphragm edges</text>
-  <text x="1112" y="668" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">• High GF (100–150 vs 2.0 foil)</text>
-  <text x="1112" y="706" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">• On-chip ASIC calibration &amp;</text>
-  <text x="1126" y="734" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#701a75">I2C / SPI digital readout</text>
-  <text x="1112" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#86198f">Piezo crystal used for blast P</text>
-</svg>`,
+  <line x1="240" y1="218" x2="156" y2="274" stroke="#16a34a" stroke-width="4" />
+  <polygon points="152,277 160,264 168,274" fill="#16a34a" />
+  <text x="120" y="286" font-size="20" font-weight="800" fill="#15803d">Fy</text>
+
+  <path d="M 294 198 A 22 22 0 0 1 294 238" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="4,2" />
+  <text x="312" y="256" font-size="19" font-weight="800" fill="#2563eb">Mx</text>
+  <path d="M 222 172 A 22 22 0 0 1 258 172" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="4,2" />
+  <text x="274" y="184" font-size="19" font-weight="800" fill="#dc2626">Mz</text>
+
+  <rect x="44" y="318" width="406" height="180" rx="8" fill="#faf5ff" stroke="#c084fc" stroke-width="1.4" />
+  <text x="64" y="352" font-size="20" font-weight="800" fill="#7e22ce">Spoked Flexure &amp; Un-Mixing:</text>
+  <text x="64" y="388" font-size="19" fill="#4c1d95">• Senses 3 pushes + 3 twists at once.</text>
+  <text x="64" y="422" font-size="19" fill="#4c1d95">• Factory weight table un-mixes</text>
+  <text x="78" y="450" font-size="19" fill="#4c1d95">crosstalk cleanly across spokes.</text>
+  <text x="64" y="484" font-size="19" font-weight="700" fill="#6b21a8">Uses: Robot wrists &amp; wind tunnels</text>
+
+  <!-- Right: Rotary Torque Shaft -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. ±45° Shaft Torque &amp; Telemetry</text>
+
+  <rect x="510" y="128" width="406" height="176" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <rect x="556" y="182" width="314" height="62" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+  <path d="M 544 186 A 28 28 0 0 1 544 242" fill="none" stroke="#d97706" stroke-width="4" />
+  <polygon points="550,242 538,248 545,232" fill="#d97706" />
+  <text x="530" y="168" font-size="19" font-weight="800" fill="#b45309">Torque T</text>
+  <rect x="688" y="196" width="50" height="34" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2" transform="rotate(45 713 213)" />
+  <text x="713" y="284" font-size="19" font-weight="800" fill="#854d0e" text-anchor="middle">±45° Shear Rosette</text>
+
+  <rect x="510" y="318" width="406" height="180" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="530" y="352" font-size="20" font-weight="800" fill="#854d0e">Torsion &amp; Shaft Readout:</text>
+  <text x="530" y="388" font-size="19" fill="#713f12">• Twist stretches +45°, squeezes −45°;</text>
+  <text x="544" y="416" font-size="19" fill="#713f12">full bridge ignores bending &amp; sag.</text>
+  <text x="530" y="452" font-size="19" fill="#713f12">• Slip-rings wear; Wireless RF collar</text>
+  <text x="544" y="482" font-size="19" font-weight="700" fill="#15803d">runs contactless above 20,000 RPM.</text>
+</svg>`
+  },
+
+  u4_fig3a: {
+    id: 'u4_fig3a',
+    filename: 'u4_fig3a_manometer_orientations.svg',
+    title: 'Figure 4.3A: Manometer Orientations & Hydrostatic Equations',
+    topicRef: '3.3.2 Manometers',
+    description:
+      'Vertical U-tube and inclined reservoir manometer geometry paired with vertical, inclined, well-type, and differential formulas.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.3A: Manometer Orientations &amp; Formulas</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.2</text>
+
+  <!-- Left: U-Tube & Inclined Geometry -->
+  <rect x="24" y="78" width="430" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. U-Tube &amp; Inclined Geometry</text>
+
+  <!-- U-Tube Drawing -->
+  <rect x="44" y="128" width="390" height="206" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <rect x="112" y="164" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <rect x="112" y="280" width="136" height="32" fill="#0284c7" />
+  <rect x="212" y="164" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <rect x="114" y="246" width="32" height="40" fill="#0284c7" />
+  <rect x="214" y="194" width="32" height="92" fill="#0284c7" />
+
+  <text x="130" y="152" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₁</text>
+  <text x="230" y="152" font-size="19" font-weight="800" fill="#15803d" text-anchor="middle">P₂</text>
+  <line x1="152" y1="246" x2="210" y2="246" stroke="#475569" stroke-width="2" stroke-dasharray="4,2" />
+  <line x1="254" y1="194" x2="294" y2="194" stroke="#dc2626" stroke-width="2" />
+  <line x1="254" y1="246" x2="294" y2="246" stroke="#dc2626" stroke-width="2" />
+  <line x1="282" y1="194" x2="282" y2="246" stroke="#dc2626" stroke-width="3" />
+  <text x="298" y="226" font-size="20" font-weight="800" fill="#dc2626">Δh</text>
+
+  <!-- Inclined Mini Diagram below -->
+  <rect x="44" y="348" width="390" height="150" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" />
+  <rect x="74" y="422" width="48" height="58" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+  <line x1="122" y1="472" x2="360" y2="386" stroke="#dc2626" stroke-width="10" stroke-linecap="round" />
+  <line x1="122" y1="472" x2="360" y2="472" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3" />
+  <text x="192" y="464" font-size="19" font-weight="800" fill="#0f172a">θ</text>
+  <text x="236" y="408" font-size="19" font-weight="800" fill="#dc2626">Slanted L = h / sinθ</text>
+
+  <!-- Right: Governing Formulas -->
+  <rect x="470" y="78" width="466" height="436" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5" />
+  <text x="490" y="116" font-size="21" font-weight="800" fill="#0369a1">B. Governing Manometer Formulas</text>
+
+  <text x="490" y="160" font-size="20" font-weight="800" fill="#0f172a">1. Vertical U-Tube:</text>
+  <text x="506" y="192" font-size="20" font-weight="800" fill="#1d4ed8">ΔP = (ρₘ − ρ_f) · g · h</text>
+
+  <text x="490" y="236" font-size="20" font-weight="800" fill="#0f172a">2. Inclined Tube (Tilt θ):</text>
+  <text x="506" y="268" font-size="20" font-weight="800" fill="#dc2626">ΔP = (ρₘ − ρ_f) · g · L · sinθ</text>
+
+  <text x="490" y="312" font-size="20" font-weight="800" fill="#0f172a">3. Well-Type (Reservoir A₁ ≫ A₂):</text>
+  <text x="506" y="344" font-size="20" font-weight="800" fill="#0369a1">ΔP = ρₘ · g · h₂ · (1 + A₂ / A₁)</text>
+
+  <text x="490" y="388" font-size="20" font-weight="800" fill="#0f172a">4. Hydrostatic Line-Tracing Rule:</text>
+  <text x="506" y="420" font-size="19" fill="#0c4a6e">Step down → +ρgh  |  Step up → −ρgh</text>
+
+  <rect x="490" y="446" width="426" height="50" rx="8" fill="#dbeafe" stroke="#60a5fa" />
+  <text x="703" y="478" font-size="19" font-weight="800" fill="#1e3a8a" text-anchor="middle">Flow link: ΔP = ½ ρ_f v² → h ∝ v²</text>
+</svg>`
+  },
+
+  u4_fig3b: {
+    id: 'u4_fig3b',
+    filename: 'u4_fig3b_bourdon_mems_pressure.svg',
+    title: 'Figure 4.3B: C-Type Bourdon Tube & MEMS Pressure Sensor',
+    topicRef: '3.3.2 Mechanical & Digital Pressure Sensors',
+    description:
+      'Cutaway schematics of mechanical C-type Bourdon oval tube sector gearing and etched silicon MEMS piezoresistive diaphragm.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.3B: Bourdon Tube &amp; MEMS Diaphragm</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.2</text>
+
+  <!-- Left: Bourdon Tube -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. C-Type Bourdon Gauge</text>
+
+  <rect x="44" y="128" width="406" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <path d="M 180 314 A 80 80 0 1 1 304 198" fill="none" stroke="#64748b" stroke-width="16" stroke-linecap="round" />
+  <rect x="150" y="298" width="56" height="30" rx="4" fill="#334155" />
+  <text x="106" y="330" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Press. P</text>
+
+  <line x1="304" y1="198" x2="352" y2="174" stroke="#dc2626" stroke-width="3.5" />
+  <polygon points="356,172 343,174 348,186" fill="#dc2626" />
+  <text x="352" y="158" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Tip Uncurls</text>
+
+  <line x1="304" y1="198" x2="246" y2="242" stroke="#d97706" stroke-width="3.5" />
+  <circle cx="246" cy="242" r="9" fill="#d97706" />
+  <line x1="246" y1="242" x2="206" y2="188" stroke="#0f172a" stroke-width="4" />
+  <text x="172" y="182" font-size="19" font-weight="800" fill="#0f172a">Dial Needle</text>
+
+  <rect x="44" y="366" width="406" height="132" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="64" y="398" font-size="19" font-weight="800" fill="#854d0e">Elastic Mechanical Dial:</text>
+  <text x="64" y="432" font-size="19" fill="#713f12">• Oval tube rounds &amp; uncurls under P.</text>
+  <text x="64" y="464" font-size="19" fill="#713f12">• Sector gear turns tip motion to 270°.</text>
+
+  <!-- Right: MEMS Silicon -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. MEMS Silicon Diaphragm</text>
+
+  <rect x="510" y="128" width="406" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <rect x="556" y="236" width="84" height="72" fill="#94a3b8" />
+  <rect x="786" y="236" width="84" height="72" fill="#94a3b8" />
+  <rect x="556" y="236" width="314" height="14" fill="#38bdf8" />
+  <path d="M 640 236 Q 713 266 786 236" fill="none" stroke="#0284c7" stroke-width="6" />
+  <text x="713" y="206" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Pressure P ↓</text>
+  <circle cx="654" cy="236" r="7" fill="#dc2626" />
+  <circle cx="772" cy="236" r="7" fill="#dc2626" />
+  <text x="713" y="334" font-size="19" font-weight="800" fill="#0f172a" text-anchor="middle">Etched Reference Cavity</text>
+
+  <rect x="510" y="366" width="406" height="132" rx="8" fill="#fdf4ff" stroke="#e879f9" stroke-width="1.4" />
+  <text x="530" y="398" font-size="19" font-weight="800" fill="#86198f">Silicon Micro-Transducer:</text>
+  <text x="530" y="432" font-size="19" fill="#701a75">• Doped piezoresistors at flexed edges.</text>
+  <text x="530" y="464" font-size="19" fill="#701a75">• Microsecond response &amp; 4–20 mA out.</text>
+</svg>`
   },
 
   u4_fig4: {
     id: 'u4_fig4',
     filename: 'u4_fig4_flow_measurement_pitot_venturi.svg',
-    title: 'Figure 4.4: Flow Measurement: Pitot-Static Probe & Obstruction Meters',
-    topicRef: '4.3.1 Flow meter and pitot probes',
+    title: 'Figure 4.4: Pitot-Static Probe & Venturi Flow Meter',
+    topicRef: '3.3.1 Flow meter and pitot probes',
     description:
-      'Governing aerodynamics of Pitot-static tube Bernoulli stagnation derivation alongside Venturi tube differential pressure and discharge coefficients.',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Pitot-static stagnation vs. static port geometry alongside Venturi tapered inlet, throat, and recovery diffuser.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.4: Flow &amp; Velocity · Pitot-Static Tube &amp; Venturi
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.3.1
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.4: Pitot-Static Probe &amp; Venturi Meter</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.1</text>
 
   <!-- Left: Pitot-Static Tube -->
-  <rect x="48" y="130" width="734" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="76" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    A. Pitot-Static Probe Aerodynamics
-  </text>
-  <text x="76" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Stagnation vs. static pressure &amp; Bernoulli law
-  </text>
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. Pitot-Static Probe</text>
 
-  <!-- Pitot Probe Drawing -->
-  <rect x="76" y="224" width="678" height="274" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <line x1="98" y1="306" x2="294" y2="306" stroke="#38bdf8" stroke-width="3.5" />
-  <line x1="98" y1="346" x2="254" y2="346" stroke="#38bdf8" stroke-width="3.5" />
-  <line x1="98" y1="386" x2="254" y2="386" stroke="#38bdf8" stroke-width="3.5" />
-  <line x1="98" y1="426" x2="294" y2="426" stroke="#38bdf8" stroke-width="3.5" />
-  <text x="98" y="280" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0369a1">Freestream: v, P_s</text>
+  <rect x="44" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <line x1="58" y1="186" x2="156" y2="186" stroke="#38bdf8" stroke-width="3" />
+  <line x1="58" y1="226" x2="146" y2="226" stroke="#38bdf8" stroke-width="3" />
+  <line x1="58" y1="266" x2="156" y2="266" stroke="#38bdf8" stroke-width="3" />
+  <text x="60" y="166" font-size="19" font-weight="800" fill="#0369a1">Airflow V</text>
 
-  <path d="M 276 346 L 520 346 L 520 282" fill="none" stroke="#475569" stroke-width="9" />
-  <path d="M 276 386 L 520 386 L 520 456" fill="none" stroke="#475569" stroke-width="9" />
-  <path d="M 256 366 L 610 366 L 610 282" fill="none" stroke="#dc2626" stroke-width="6.5" />
+  <path d="M 164 206 L 340 206 L 340 162" fill="none" stroke="#475569" stroke-width="8" />
+  <path d="M 164 246 L 340 246 L 340 294" fill="none" stroke="#475569" stroke-width="8" />
+  <path d="M 150 226 L 404 226 L 404 162" fill="none" stroke="#dc2626" stroke-width="5.5" />
 
-  <circle cx="380" cy="342" r="5" fill="#0284c7" />
-  <circle cx="380" cy="390" r="5" fill="#0284c7" />
-  <text x="380" y="326" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0369a1" text-anchor="middle">Static Ports (P_s)</text>
+  <circle cx="240" cy="202" r="5" fill="#0284c7" />
+  <circle cx="240" cy="250" r="5" fill="#0284c7" />
+  <text x="234" y="186" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">Static Ports</text>
 
-  <circle cx="256" cy="366" r="7" fill="#dc2626" />
-  <text x="278" y="454" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Stagnation Pt (P_t)</text>
+  <circle cx="150" cy="226" r="6.5" fill="#dc2626" />
+  <text x="150" y="294" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Nose Port</text>
 
-  <rect x="492" y="236" width="236" height="52" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" />
-  <text x="610" y="270" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af" text-anchor="middle">ΔP = P_t − P_s</text>
+  <rect x="44" y="338" width="406" height="160" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
+  <text x="64" y="372" font-size="20" font-weight="800" fill="#1e40af">Stagnation Principle:</text>
+  <text x="64" y="408" font-size="19" fill="#1e3a8a">• Nose stops air dead → P_total</text>
+  <text x="64" y="440" font-size="19" fill="#1e3a8a">• Side ports feel calm → P_static</text>
+  <text x="64" y="476" font-size="19" font-weight="800" fill="#dc2626">V = Cp · √(2·ΔP / ρ)  (±10° align)</text>
 
-  <!-- Derivation Card -->
-  <rect x="76" y="518" width="678" height="320" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
-  <text x="96" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#1e40af">Bernoulli Flow Velocity Derivation:</text>
-  <text x="96" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1d4ed8">P_total = P_static + 0.5 · ρ · v²</text>
-  <text x="96" y="636" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#dc2626">v = C_p · sqrt( 2 · (P_t - P_s) / ρ )</text>
-  <text x="96" y="680" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• C_p: Probe calibration factor (0.98 – 1.00 typical)</text>
-  <text x="96" y="716" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Alignment: Error stays &lt;1% within ±10° yaw angle</text>
-  <text x="96" y="752" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• High speed: Use compressible Pitot law at M &gt; 0.3</text>
-  <text x="96" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">Uses: Aircraft airspeed (ASI) &amp; wind tunnels</text>
+  <!-- Right: Venturi Tube -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Venturi Obstruction Meter</text>
 
-  <!-- Right: Venturi & Obstruction Flow Meters -->
-  <rect x="810" y="130" width="742" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="838" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    B. Obstruction Flow Meters
-  </text>
-  <text x="838" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Venturi tube, flow nozzle &amp; orifice plate
-  </text>
+  <rect x="510" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <path d="M 526 178 L 604 178 L 648 206 L 692 206 L 804 178 L 896 178 L 896 278 L 804 278 L 692 250 L 648 250 L 604 278 L 526 278 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" />
 
-  <!-- Venturi Tube Drawing -->
-  <rect x="838" y="224" width="686" height="274" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <path d="M 868 298 L 1020 298 L 1094 342 L 1164 342 L 1344 298 L 1492 298 L 1492 436 L 1344 436 L 1164 396 L 1094 396 L 1020 436 L 868 436 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" />
+  <circle cx="566" cy="178" r="5.5" fill="#2563eb" />
+  <line x1="566" y1="178" x2="566" y2="154" stroke="#2563eb" stroke-width="3" />
+  <text x="566" y="148" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">P₁ Inlet</text>
 
-  <circle cx="950" cy="298" r="6" fill="#2563eb" />
-  <line x1="950" y1="298" x2="950" y2="266" stroke="#2563eb" stroke-width="3.5" />
-  <text x="950" y="256" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8" text-anchor="middle">P₁, A₁, v₁</text>
+  <circle cx="670" cy="206" r="5.5" fill="#dc2626" />
+  <line x1="670" y1="206" x2="670" y2="154" stroke="#dc2626" stroke-width="3" />
+  <text x="692" y="148" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₂ Throat</text>
 
-  <circle cx="1128" cy="342" r="6" fill="#dc2626" />
-  <line x1="1128" y1="342" x2="1128" y2="266" stroke="#dc2626" stroke-width="3.5" />
-  <text x="1128" y="256" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">P₂, A₂, v₂</text>
+  <text x="720" y="308" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">Smooth 5°–7° Recovery Cone</text>
 
-  <text x="1285" y="476" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#334155" text-anchor="middle">Diffuser (5°–7° recovery cone)</text>
-
-  <!-- Discharge Equation Card -->
-  <rect x="838" y="518" width="686" height="320" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
-  <text x="858" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#166534">Volumetric Discharge Rate Q:</text>
-  <text x="858" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#15803d">Q = C_d · A₂ · √[ 2·ΔP / (ρ·(1 - β⁴)) ]</text>
-  <text x="858" y="636" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">Diameter ratio β = d₂ / d₁</text>
-  <text x="858" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#166534">Obstruction Meter Comparison:</text>
-  <text x="858" y="714" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Venturi: C_d ≈ 0.98 (only 10–15% head loss)</text>
-  <text x="858" y="750" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Flow Nozzle: C_d ≈ 0.96 (30–50% head loss)</text>
-  <text x="858" y="786" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">• Orifice Plate: C_d ≈ 0.61 (low cost, 60–80% loss)</text>
-</svg>`,
+  <rect x="510" y="338" width="406" height="160" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
+  <text x="530" y="372" font-size="20" font-weight="800" fill="#166534">Obstruction Head Loss:</text>
+  <text x="530" y="408" font-size="19" fill="#14532d">• Venturi: Cd ≈ 0.98 (10–15% loss)</text>
+  <text x="530" y="440" font-size="19" fill="#14532d">• Nozzle: Cd ≈ 0.96 (30–50% loss)</text>
+  <text x="530" y="476" font-size="19" fill="#14532d">• Orifice: Cd ≈ 0.61 (60–80% loss)</text>
+</svg>`
   },
 
   u4_fig5: {
     id: 'u4_fig5',
     filename: 'u4_fig5_flow_visualization_piv_schlieren_bos.svg',
-    title: 'Figure 4.5: Optical Flow Visualization: PIV, Schlieren & BOS',
-    topicRef: '4.3.3 Flow visualization: PIV, Schlieren, and BOS',
+    title: 'Figure 4.5: Optical Flow Visualization (PIV, Schlieren & BOS)',
+    topicRef: '3.3.3 Flow Visualization',
     description:
-      'Optical setups for Particle Image Velocimetry (PIV laser sheet & cross-correlation), Z-type Schlieren imaging with knife-edge, and Background Oriented Schlieren (BOS).',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Optical layouts for pulsed laser sheet PIV tracking alongside Z-type twin-mirror Schlieren and Background Oriented Schlieren.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.5: Optical Flow · PIV, Z-Type Schlieren &amp; BOS
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.3.3
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.5: Optical Flow (PIV, Schlieren &amp; BOS)</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.3</text>
 
-  <!-- Left: Particle Image Velocimetry (PIV) -->
-  <rect x="48" y="130" width="734" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="76" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    A. Particle Image Velocimetry (PIV)
-  </text>
-  <text x="76" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Planar velocity vectors via laser sheet &amp; camera
-  </text>
+  <!-- Left: PIV -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. Particle Image Velocimetry</text>
 
-  <!-- PIV Schematic Diagram -->
-  <rect x="76" y="224" width="678" height="278" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="94" y="266" width="166" height="84" rx="6" fill="#fee2e2" stroke="#ef4444" stroke-width="2" />
-  <text x="177" y="302" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#b91c1c" text-anchor="middle">Nd:YAG Laser</text>
-  <text x="177" y="332" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#991b1b" text-anchor="middle">532 nm Green</text>
+  <rect x="44" y="128" width="406" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <rect x="56" y="160" width="118" height="60" rx="6" fill="#fee2e2" stroke="#ef4444" stroke-width="2" />
+  <text x="115" y="186" font-size="19" font-weight="800" fill="#b91c1c" text-anchor="middle">Nd:YAG</text>
+  <text x="115" y="210" font-size="19" fill="#991b1b" text-anchor="middle">532 nm</text>
 
-  <path d="M 260 308 L 322 308" stroke="#ef4444" stroke-width="4.5" />
-  <rect x="322" y="278" width="24" height="60" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
-  <text x="334" y="264" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#334155" text-anchor="middle">Lens</text>
+  <line x1="174" y1="190" x2="210" y2="190" stroke="#ef4444" stroke-width="4" />
+  <rect x="210" y="168" width="18" height="44" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+  <polygon points="228,190 434,142 434,296" fill="#86efac" opacity="0.35" stroke="#16a34a" stroke-width="2" />
+  <text x="336" y="214" font-size="19" font-weight="800" fill="#15803d" text-anchor="middle">Laser Sheet</text>
 
-  <polygon points="346,308 690,242 690,468" fill="#86efac" opacity="0.35" stroke="#16a34a" stroke-width="2.5" />
-  <text x="530" y="352" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#15803d" text-anchor="middle">Laser Light Sheet</text>
-  <text x="530" y="382" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#166534" text-anchor="middle">&amp; Tracer Particles</text>
+  <rect x="260" y="264" width="136" height="48" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+  <text x="328" y="295" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">PIV Camera</text>
 
-  <rect x="410" y="424" width="164" height="64" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="492" y="464" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1d4ed8" text-anchor="middle">PIV Camera</text>
-  <line x1="492" y1="424" x2="492" y2="388" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="4,2" />
-
-  <!-- PIV Method Notes -->
-  <rect x="76" y="520" width="678" height="318" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
-  <text x="96" y="558" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#166534">PIV Measurement Principle:</text>
-  <text x="96" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">1. Seeding: 1–5 μm oil/TiO₂ particles track flow</text>
-  <text x="114" y="624" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">without slip (Stokes number St &lt;&lt; 0.1)</text>
-  <text x="96" y="662" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">2. Double Pulse: Laser fires two flashes at Δt</text>
-  <text x="96" y="700" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#14532d">3. Cross-Correlation across 32×32 px windows</text>
-  <text x="96" y="738" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#15803d">   Velocity Vector: v = Δs / Δt</text>
-  <text x="96" y="782" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d">4. Non-intrusive 2D / 3D velocity field map</text>
+  <rect x="44" y="342" width="406" height="156" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
+  <text x="64" y="376" font-size="20" font-weight="800" fill="#166534">Velocity Field Measurement:</text>
+  <text x="64" y="412" font-size="19" fill="#14532d">1. Seed flow with 1–5 μm fog droplets.</text>
+  <text x="64" y="446" font-size="19" fill="#14532d">2. Twin flash freezes particle shift Δs.</text>
+  <text x="64" y="480" font-size="19" font-weight="800" fill="#15803d">3. Computes 2D vector field V = Δs / Δt.</text>
 
   <!-- Right: Z-Type Schlieren & BOS -->
-  <rect x="810" y="130" width="742" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="838" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    B. Schlieren Imaging &amp; BOS
-  </text>
-  <text x="838" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Density gradient (∂n/∂y) shock visualization
-  </text>
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Z-Type Schlieren &amp; BOS</text>
 
-  <!-- Z-Type Schlieren Diagram -->
-  <rect x="838" y="224" width="686" height="278" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <circle cx="886" cy="430" r="14" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
-  <text x="900" y="476" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#b45309" text-anchor="middle">LED Source</text>
+  <rect x="510" y="128" width="406" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <circle cx="542" cy="274" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+  <text x="546" y="308" font-size="19" font-weight="800" fill="#b45309" text-anchor="middle">LED</text>
 
-  <path d="M 960 368 Q 946 426 960 484" fill="none" stroke="#2563eb" stroke-width="8" />
-  <text x="960" y="348" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8" text-anchor="middle">Mirror M₁</text>
+  <path d="M 594 230 Q 582 272 594 314" fill="none" stroke="#2563eb" stroke-width="7" />
+  <text x="594" y="216" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₁</text>
 
-  <line x1="960" y1="426" x2="1376" y2="294" stroke="#f59e0b" stroke-width="3" />
-  <rect x="1102" y="318" width="154" height="84" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
-  <text x="1179" y="366" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Shock Flow</text>
+  <line x1="594" y1="272" x2="826" y2="176" stroke="#f59e0b" stroke-width="3" />
+  <rect x="654" y="196" width="114" height="58" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
+  <text x="711" y="232" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Shock Flow</text>
 
-  <path d="M 1376 246 Q 1390 294 1376 342" fill="none" stroke="#2563eb" stroke-width="8" />
-  <text x="1426" y="256" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">Mirror M₂</text>
+  <path d="M 826 142 Q 838 176 826 210" fill="none" stroke="#2563eb" stroke-width="7" />
+  <text x="868" y="160" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₂</text>
 
-  <line x1="1376" y1="294" x2="1466" y2="424" stroke="#f59e0b" stroke-width="3" />
-  <line x1="1460" y1="404" x2="1460" y2="438" stroke="#0f172a" stroke-width="6" />
-  <text x="1436" y="476" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle">Knife Edge</text>
+  <line x1="826" y1="176" x2="880" y2="270" stroke="#f59e0b" stroke-width="3" />
+  <line x1="876" y1="254" x2="876" y2="282" stroke="#0f172a" stroke-width="5" />
+  <text x="850" y="310" font-size="19" font-weight="800" fill="#0f172a" text-anchor="middle">Knife Edge</text>
 
-  <!-- Schlieren Physics Card -->
-  <rect x="838" y="520" width="686" height="318" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
-  <text x="858" y="558" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#854d0e">Gladstone-Dale Physics &amp; Deflection:</text>
-  <text x="858" y="598" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#713f12">n - 1 = K · ρ,   ε_y = (1/n) · ∫ (∂n/∂y) dz</text>
-  <text x="858" y="640" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Light bends toward higher density fluid zones</text>
-  <text x="858" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Knife-edge converts refraction angle into contrast</text>
-  <text x="858" y="722" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#78350f">Background Oriented Schlieren (BOS):</text>
-  <text x="858" y="758" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• No mirrors needed — uses random dot backdrop</text>
-  <text x="858" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Tracks pixel shift δ from refractive index gradients</text>
-</svg>`,
+  <rect x="510" y="342" width="406" height="156" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="530" y="376" font-size="20" font-weight="800" fill="#854d0e">Refractive Density Imaging:</text>
+  <text x="530" y="412" font-size="19" fill="#713f12">• Schlieren: Knife-edge turns ray bends</text>
+  <text x="544" y="440" font-size="19" fill="#713f12">into bright/dark shock waves (no fog).</text>
+  <text x="530" y="476" font-size="19" font-weight="800" fill="#78350f">• BOS: 1 camera tracks shifted dot backdrop.</text>
+</svg>`
   },
 
   u4_fig6: {
     id: 'u4_fig6',
     filename: 'u4_fig6_temperature_rtd_thermocouple.svg',
-    title: 'Figure 4.6: Thermal Sensors: RTD (PT100) vs. Thermocouple (Seebeck Effect)',
-    topicRef: '4.4 Thermal measurement',
+    title: 'Figure 4.6: Thermal Sensors — 3-Wire RTD & Thermocouple CJC',
+    topicRef: '3.4 Thermal Measurement',
     description:
-      'Comparison of RTD resistance thermometry with 3/4-wire Kelvin lead compensation and Thermocouple thermoelectric Seebeck loop with Cold Junction Compensation (CJC).',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Bridge lead-wire cancellation for PT100 RTDs compared against Seebeck thermocouple loop with Cold Junction Compensation.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.6: Temperature · RTD (PT100) &amp; Thermocouple (CJC)
-  </text>
-  <text x="1310" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · Sec 4.4
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.6: 3-Wire PT100 RTD &amp; Thermocouple CJC</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.4</text>
 
-  <!-- Left: RTD (PT100) Resistance Thermometer -->
-  <rect x="48" y="130" width="734" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="76" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    A. Resistance Detector (RTD PT100)
-  </text>
-  <text x="76" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Positive temp coefficient (PTC) &amp; 3-wire compensation
-  </text>
+  <!-- Left: PT100 RTD -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. 3-Wire PT100 RTD Bridge</text>
 
-  <!-- RTD Circuit Diagram -->
-  <rect x="76" y="224" width="678" height="274" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="134" y="270" width="76" height="40" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
-  <text x="172" y="297" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#9a3412" text-anchor="middle">R₁</text>
+  <rect x="44" y="128" width="406" height="186" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <rect x="66" y="156" width="52" height="34" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
+  <text x="92" y="180" font-size="19" font-weight="800" fill="#9a3412" text-anchor="middle">R₁</text>
+  <rect x="164" y="156" width="52" height="34" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
+  <text x="190" y="180" font-size="19" font-weight="800" fill="#9a3412" text-anchor="middle">R₂</text>
+  <rect x="66" y="250" width="52" height="34" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
+  <text x="92" y="274" font-size="19" font-weight="800" fill="#9a3412" text-anchor="middle">R₃</text>
 
-  <rect x="304" y="270" width="76" height="40" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
-  <text x="342" y="297" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#9a3412" text-anchor="middle">R₂</text>
+  <rect x="316" y="196" width="114" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <text x="373" y="232" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">PT100</text>
 
-  <rect x="134" y="394" width="76" height="40" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="2" />
-  <text x="172" y="421" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#9a3412" text-anchor="middle">R₃</text>
+  <line x1="216" y1="173" x2="316" y2="206" stroke="#dc2626" stroke-width="3" />
+  <text x="268" y="178" font-size="19" font-weight="700" fill="#dc2626" text-anchor="middle">Lead 1</text>
 
-  <rect x="572" y="344" width="150" height="72" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-  <text x="647" y="388" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#0369a1" text-anchor="middle">PT100 RTD</text>
+  <line x1="150" y1="224" x2="316" y2="224" stroke="#16a34a" stroke-width="3" />
+  <text x="242" y="216" font-size="19" font-weight="700" fill="#15803d" text-anchor="middle">Sense</text>
 
-  <line x1="380" y1="290" x2="572" y2="356" stroke="#dc2626" stroke-width="3" />
-  <text x="480" y="310" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">Lead 1 (r_L)</text>
+  <line x1="118" y1="268" x2="373" y2="268" stroke="#dc2626" stroke-width="3" />
+  <text x="250" y="294" font-size="19" font-weight="700" fill="#dc2626" text-anchor="middle">Lead 3 Wire</text>
 
-  <line x1="256" y1="364" x2="572" y2="380" stroke="#16a34a" stroke-width="3" />
-  <text x="414" y="362" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#15803d" text-anchor="middle">Sense Lead</text>
+  <rect x="44" y="328" width="406" height="170" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
+  <text x="64" y="362" font-size="20" font-weight="800" fill="#1e40af">Platinum RTD Rules:</text>
+  <text x="64" y="398" font-size="19" fill="#1e3a8a">• Reads 100 Ω at 0 °C (PTC metal wire).</text>
+  <text x="64" y="432" font-size="19" fill="#1e3a8a">• Opposite bridge leads cancel cable Ω.</text>
+  <text x="64" y="468" font-size="19" font-weight="800" fill="#1d4ed8">• Keep I &lt; 1 mA to stop self-heating.</text>
 
-  <line x1="210" y1="422" x2="647" y2="422" stroke="#dc2626" stroke-width="3" />
-  <text x="430" y="456" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#dc2626" text-anchor="middle">Lead 3 (r_L)</text>
+  <!-- Right: Thermocouple CJC -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Thermocouple &amp; CJC Plug</text>
 
-  <!-- RTD Specs -->
-  <rect x="76" y="518" width="678" height="320" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
-  <text x="96" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#1e40af">Callendar-Van Dusen Equation:</text>
-  <text x="96" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1d4ed8">R(T) = R₀ · [ 1 + A·T + B·T² ]   (T ≥ 0 °C)</text>
-  <text x="96" y="638" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• PT100: R₀ = 100.0 Ω at 0 °C (α = 0.00385 /°C)</text>
-  <text x="96" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• 3-Wire Bridge cancels matching lead r_L drift</text>
-  <text x="112" y="704" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">across opposite Wheatstone bridge arms</text>
-  <text x="96" y="744" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Keep excitation I &lt; 1 mA to avoid self-heating</text>
-  <text x="96" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">Best accuracy (±0.05 °C), slower than TC</text>
+  <rect x="510" y="128" width="406" height="186" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <circle cx="556" cy="222" r="10" fill="#dc2626" />
+  <text x="560" y="196" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Hot Tip</text>
 
-  <!-- Right: Thermocouple & CJC -->
-  <rect x="810" y="130" width="742" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="838" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">
-    B. Thermocouple &amp; Cold Junction (CJC)
-  </text>
-  <text x="838" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">
-    Seebeck loop voltage &amp; isothermal reference
-  </text>
+  <path d="M 556 222 C 600 170, 666 170, 718 190" fill="none" stroke="#2563eb" stroke-width="4" />
+  <text x="638" y="166" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">Alloy A</text>
 
-  <!-- Thermocouple Circuit Diagram -->
-  <rect x="838" y="224" width="686" height="274" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <circle cx="940" cy="364" r="12" fill="#dc2626" />
-  <text x="940" y="330" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626" text-anchor="middle">Hot (T_hot)</text>
-  <text x="940" y="418" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="600" fill="#334155" text-anchor="middle">Weld Bead</text>
+  <path d="M 556 222 C 600 274, 666 274, 718 254" fill="none" stroke="#ea580c" stroke-width="4" />
+  <text x="638" y="294" font-size="19" font-weight="800" fill="#c2410c" text-anchor="middle">Alloy B</text>
 
-  <path d="M 940 364 C 1020 298, 1130 298, 1226 324" fill="none" stroke="#2563eb" stroke-width="4.5" />
-  <text x="1084" y="294" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8" text-anchor="middle">Metal A (Chromel)</text>
+  <rect x="718" y="168" width="114" height="106" rx="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+  <text x="775" y="198" font-size="19" font-weight="800" fill="#854d0e" text-anchor="middle">Cold Plug</text>
+  <rect x="728" y="214" width="94" height="36" rx="6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.5" />
+  <text x="775" y="239" font-size="19" font-weight="800" fill="#854d0e" text-anchor="middle">CJC</text>
 
-  <path d="M 940 364 C 1020 430, 1130 430, 1226 404" fill="none" stroke="#ea580c" stroke-width="4.5" />
-  <text x="1084" y="456" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#c2410c" text-anchor="middle">Metal B (Alumel)</text>
+  <circle cx="876" cy="222" r="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
+  <text x="876" y="229" font-size="19" font-weight="800" fill="#1e40af" text-anchor="middle">mV</text>
+  <line x1="832" y1="196" x2="856" y2="212" stroke="#0f172a" stroke-width="2" />
+  <line x1="832" y1="248" x2="856" y2="232" stroke="#0f172a" stroke-width="2" />
 
-  <rect x="1226" y="292" width="184" height="148" rx="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-  <text x="1318" y="328" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#854d0e" text-anchor="middle">CJC (T_ref)</text>
-  <rect x="1244" y="352" width="148" height="44" rx="6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.5" />
-  <text x="1318" y="381" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#854d0e" text-anchor="middle">IC / RTD</text>
-
-  <circle cx="1478" cy="364" r="26" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" />
-  <text x="1478" y="372" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="24" font-weight="800" fill="#1e40af" text-anchor="middle">V</text>
-  <line x1="1410" y1="330" x2="1454" y2="352" stroke="#0f172a" stroke-width="2.5" />
-  <line x1="1410" y1="398" x2="1454" y2="376" stroke="#0f172a" stroke-width="2.5" />
-
-  <!-- Thermocouple Physics Notes -->
-  <rect x="838" y="518" width="686" height="320" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
-  <text x="858" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#854d0e">Seebeck Effect &amp; CJC:</text>
-  <text x="858" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#713f12">V_net ≈ S_AB · (T_hot − T_ref)</text>
-  <text x="858" y="638" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Reads ΔT between Hot &amp; Cold junctions only</text>
-  <text x="858" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• CJC measures T_ref and adds software offset</text>
-  <text x="858" y="722" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#78350f">Common Calibration Types:</text>
-  <text x="858" y="758" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Type K: 41 μV/°C, -200 to +1250 °C (general)</text>
-  <text x="858" y="794" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#713f12">• Type J: 51 μV/°C  ·  Type T: high cryogenic stability</text>
-</svg>`,
+  <rect x="510" y="328" width="406" height="170" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="530" y="362" font-size="20" font-weight="800" fill="#854d0e">Seebeck + CJC Working:</text>
+  <text x="530" y="398" font-size="19" fill="#713f12">• Reads ΔT between Tip &amp; Cold Plug.</text>
+  <text x="530" y="432" font-size="19" fill="#713f12">• CJC chip adds plug ambient temp.</text>
+  <text x="530" y="468" font-size="19" font-weight="800" fill="#78350f">• Type K covers −200 to +1,250 °C.</text>
+</svg>`
   },
 
-  u4_fig7: {
-    id: 'u4_fig7',
-    filename: 'u4_fig7_pyrometry_speed_distance.svg',
-    title: 'Figure 4.7: Radiation Pyrometry, Ultrasonic TOF & Vibration Sensors',
-    topicRef: '4.5 & 4.6 Pyrometry, Distance and Speed Sensors',
+  u4_fig7a: {
+    id: 'u4_fig7a',
+    filename: 'u4_fig7a_radiation_pyrometry.svg',
+    title: 'Figure 4.7A: Radiation Pyrometry & Infrared Thermography',
+    topicRef: '3.5 Pyrometry and Infrared Measurements',
     description:
-      'Thermal radiation blackbody curves for pyrometry, ultrasonic pulse-echo time-of-flight distance ranging, and seismic piezoelectric vibration accelerometer.',
-    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
-  <!-- Pure White Background -->
-  <rect width="1600" height="900" fill="#ffffff" />
-  <rect x="20" y="20" width="1560" height="860" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+      'Blackbody thermal glow shift curves alongside disappearing-filament, spot IR, and microbolometer thermal imaging instruments.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
-  <!-- Header Banner -->
-  <rect x="48" y="42" width="1504" height="68" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="72" y="86" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="30" font-weight="800" fill="#0f172a">
-    Figure 4.7: Pyrometry, Ultrasonic TOF &amp; Accelerometers
-  </text>
-  <text x="1290" y="85" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="700" fill="#2563eb">
-    Unit IV · 4.5–4.6
-  </text>
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.7A: Radiation Pyrometry &amp; IR Thermal Glow</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.5</text>
 
-  <!-- Panel 1: Radiation Pyrometry & Infrared -->
-  <rect x="48" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="72" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">1. Radiation Pyrometry</text>
-  <text x="72" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Stefan-Boltzmann &amp; Wien Laws</text>
+  <!-- Left: Thermal Glow Curve -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="114" font-size="21" font-weight="800" fill="#0f172a">A. Blackbody Glow vs. Color</text>
 
-  <!-- Radiation Curve Canvas -->
-  <rect x="72" y="224" width="436" height="236" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <line x1="114" y1="422" x2="478" y2="422" stroke="#0f172a" stroke-width="2.5" />
-  <line x1="114" y1="422" x2="114" y2="250" stroke="#0f172a" stroke-width="2.5" />
-  <text x="296" y="450" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1e293b" text-anchor="middle">Wavelength λ (μm)</text>
-  <text x="86" y="264" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1e293b">Eλ</text>
+  <rect x="44" y="132" width="406" height="310" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <line x1="88" y1="392" x2="424" y2="392" stroke="#0f172a" stroke-width="2.5" />
+  <line x1="88" y1="392" x2="88" y2="164" stroke="#0f172a" stroke-width="2.5" />
+  <text x="256" y="424" font-size="19" font-weight="700" fill="#1e293b" text-anchor="middle">Wavelength (Visible → Infrared μm)</text>
+  <text x="64" y="182" font-size="19" font-weight="800" fill="#1e293b">Glow</text>
 
-  <path d="M 120 417 Q 166 254 236 364 T 456 417" fill="none" stroke="#dc2626" stroke-width="3.5" />
-  <text x="206" y="268" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#dc2626">T = 2000 K</text>
-  <path d="M 120 420 Q 186 304 266 384 T 456 420" fill="none" stroke="#d97706" stroke-width="3" />
-  <text x="272" y="324" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#b45309">1500 K</text>
-  <path d="M 120 421 Q 216 364 316 402 T 456 421" fill="none" stroke="#2563eb" stroke-width="2.5" />
-  <text x="330" y="378" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">1000 K</text>
+  <path d="M 94 387 Q 144 166 218 310 T 404 387" fill="none" stroke="#dc2626" stroke-width="3.5" />
+  <text x="190" y="196" font-size="19" font-weight="800" fill="#dc2626">White-Hot</text>
+  <path d="M 94 390 Q 168 242 252 338 T 404 390" fill="none" stroke="#d97706" stroke-width="3" />
+  <text x="260" y="274" font-size="19" font-weight="800" fill="#b45309">Orange</text>
+  <path d="M 94 391 Q 204 316 306 368 T 404 391" fill="none" stroke="#2563eb" stroke-width="2.5" />
+  <text x="314" y="344" font-size="19" font-weight="800" fill="#1d4ed8">Dull Red</text>
 
-  <!-- Stefan-Boltzmann Law Card -->
-  <rect x="72" y="480" width="436" height="358" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" />
-  <text x="92" y="518" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#991b1b">Stefan-Boltzmann Law:</text>
-  <text x="92" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#b91c1c">E = ε · σ · T⁴</text>
-  <text x="92" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• σ = 5.67 × 10⁻⁸ W/(m²·K⁴)</text>
-  <text x="92" y="630" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• Emissivity ε (0–1): surface factor</text>
-  <text x="92" y="664" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• Wien Law: λ_max · T = 2898 μm·K</text>
-  <text x="92" y="710" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#991b1b">Instruments:</text>
-  <text x="92" y="746" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• Optical filament pyrometer</text>
-  <text x="92" y="778" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• IR gun (8–14 μm band)</text>
-  <text x="92" y="810" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#7f1d1d">• Microbolometer IR camera</text>
+  <text x="247" y="486" font-size="19" font-weight="800" fill="#b91c1c" text-anchor="middle">Hotter T → Shorter Peak Wavelength</text>
 
-  <!-- Panel 2: Ultrasonic Distance & Speed Sensors -->
-  <rect x="558" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="582" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">2. Ultrasonic Ranging</text>
-  <text x="582" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Time-of-Flight &amp; Doppler</text>
+  <!-- Right: Pyrometer Instruments & Rules -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5" />
+  <text x="510" y="114" font-size="21" font-weight="800" fill="#991b1b">B. Non-Contact IR Instruments</text>
 
-  <!-- Ultrasonic Pulse Echo Diagram -->
-  <rect x="582" y="224" width="436" height="236" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <rect x="600" y="300" width="96" height="84" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
-  <text x="648" y="336" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#3730a3" text-anchor="middle">TX / RX</text>
-  <text x="648" y="366" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#4338ca" text-anchor="middle">40 kHz</text>
+  <text x="510" y="156" font-size="20" font-weight="800" fill="#b91c1c">1. Optical Filament (&gt;700 °C)</text>
+  <text x="524" y="188" font-size="19" fill="#7f1d1d">Matches tungsten glow to furnace.</text>
 
-  <path d="M 708 320 A 30 30 0 0 1 708 364" fill="none" stroke="#2563eb" stroke-width="3.5" />
-  <path d="M 738 306 A 50 50 0 0 1 738 378" fill="none" stroke="#2563eb" stroke-width="3.5" />
-  <path d="M 768 292 A 70 70 0 0 1 768 392" fill="none" stroke="#2563eb" stroke-width="3.5" />
-  <text x="724" y="274" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1d4ed8">TX Burst</text>
+  <text x="510" y="232" font-size="20" font-weight="800" fill="#b91c1c">2. Spot IR Gun (Thermopile)</text>
+  <text x="524" y="264" font-size="19" fill="#7f1d1d">Averages target inside D:S spot cone.</text>
 
-  <path d="M 848 304 A 60 60 0 0 0 848 384" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6,3" />
-  <text x="824" y="422" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#b45309">Echo</text>
+  <text x="510" y="308" font-size="20" font-weight="800" fill="#b91c1c">3. Thermal Camera (Microbolometer)</text>
+  <text x="524" y="340" font-size="19" fill="#7f1d1d">2D heat map through Germanium lens.</text>
 
-  <rect x="944" y="272" width="32" height="156" rx="4" fill="#64748b" />
-  <text x="954" y="256" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle">Target</text>
-
-  <!-- TOF Formula Card -->
-  <rect x="582" y="480" width="436" height="358" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
-  <text x="602" y="518" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af">Time-of-Flight Physics:</text>
-  <text x="602" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="22" font-weight="800" fill="#1d4ed8">d = ( c_air · Δt ) / 2</text>
-  <text x="602" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• c ≈ 331.3 + 0.606·T(°C) m/s</text>
-  <text x="602" y="630" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• Temp sensing avoids ±10% drift</text>
-  <text x="602" y="676" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#1e40af">Doppler Radar / Ultrasound:</text>
-  <text x="602" y="714" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="700" fill="#1d4ed8">f_d = (2 · v · f₀ · cosθ) / c</text>
-  <text x="602" y="756" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">• LiDAR uses laser pulse TOF</text>
-  <text x="616" y="786" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#1e3a8a">(c = 3×10⁸ m/s, mm accuracy)</text>
-
-  <!-- Panel 3: Piezoelectric Vibration Accelerometer -->
-  <rect x="1068" y="130" width="484" height="730" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="1092" y="172" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="25" font-weight="800" fill="#0f172a">3. Accelerometers</text>
-  <text x="1092" y="204" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="500" fill="#334155">Piezoelectric Seismic Mass</text>
-
-  <!-- Accelerometer Schematic -->
-  <rect x="1092" y="224" width="436" height="236" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
-  <rect x="1142" y="244" width="336" height="176" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
-  <rect x="1212" y="264" width="196" height="46" rx="4" fill="#94a3b8" stroke="#334155" />
-  <text x="1310" y="294" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#0f172a" text-anchor="middle">Seismic Mass m</text>
-
-  <rect x="1212" y="320" width="196" height="34" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
-  <text x="1310" y="344" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#854d0e" text-anchor="middle">Piezo PZT (q=d₃₃F)</text>
-
-  <rect x="1174" y="366" width="272" height="40" fill="#cbd5e1" stroke="#334155" />
-  <text x="1310" y="394" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" font-weight="800" fill="#1e293b" text-anchor="middle">Machine Mount Base</text>
-
-  <line x1="1310" y1="422" x2="1310" y2="452" stroke="#dc2626" stroke-width="4.5" />
-  <polygon points="1310,452 1303,438 1317,438" fill="#dc2626" />
-  <text x="1334" y="448" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#dc2626">a(t)</text>
-
-  <!-- Accelerometer Physics Card -->
-  <rect x="1092" y="480" width="436" height="358" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.4" />
-  <text x="1112" y="518" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#7e22ce">Seismic Mass Mechanics:</text>
-  <text x="1112" y="556" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#6b21a8">F = m·a,  q = d₃₃·(m·a)</text>
-  <text x="1112" y="596" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• Charge q proportional to a(t)</text>
-  <text x="1112" y="630" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• Linear flat band up to 0.2 × fn</text>
-  <text x="1126" y="658" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">(typically 10–50 kHz natural fn)</text>
-  <text x="1112" y="706" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="21" font-weight="800" fill="#6b21a8">Monitoring Standards:</text>
-  <text x="1112" y="744" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• ISO 10816 Vibration (mm/s)</text>
-  <text x="1112" y="778" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">• IEPE / ICP builds FET preamp</text>
-  <text x="1126" y="806" font-family="'Times New Roman', Times, 'Liberation Serif', serif" font-size="20" fill="#581c87">inside sensor housing</text>
-</svg>`,
+  <rect x="510" y="368" width="406" height="128" rx="8" fill="#ffffff" stroke="#fca5a5" stroke-width="1.4" />
+  <text x="530" y="402" font-size="19" font-weight="800" fill="#991b1b">Critical Field Rules:</text>
+  <text x="530" y="436" font-size="19" fill="#7f1d1d">• Set emissivity (or tape shiny metals).</text>
+  <text x="530" y="468" font-size="19" fill="#7f1d1d">• Never shoot IR through ordinary glass.</text>
+</svg>`
   },
+
+  u4_fig7b: {
+    id: 'u4_fig7b',
+    filename: 'u4_fig7b_ultrasonic_vibration_accelerometer.svg',
+    title: 'Figure 4.7B: Ultrasonic Pulse-Echo & IEPE Accelerometer',
+    topicRef: '3.6 & 3.7 Distance, Speed & Vibration',
+    description:
+      'Ultrasonic 40 kHz pulse-echo time-of-flight ranging paired with piezoelectric seismic accelerometer construction.',
+    svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <rect width="960" height="540" fill="#ffffff" />
+  <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+
+  <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.7B: Ultrasonic ToF &amp; Piezo Accelerometer</text>
+  <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.6–3.7</text>
+
+  <!-- Left: Ultrasonic Pulse-Echo -->
+  <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. Ultrasonic Pulse-Echo Ranging</text>
+
+  <rect x="44" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <rect x="60" y="186" width="84" height="76" rx="6" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
+  <text x="102" y="218" font-size="19" font-weight="800" fill="#3730a3" text-anchor="middle">TX/RX</text>
+  <text x="102" y="244" font-size="19" fill="#4338ca" text-anchor="middle">40 kHz</text>
+
+  <path d="M 162 204 A 28 28 0 0 1 162 246" fill="none" stroke="#2563eb" stroke-width="3.5" />
+  <path d="M 192 190 A 46 46 0 0 1 192 260" fill="none" stroke="#2563eb" stroke-width="3.5" />
+  <text x="184" y="164" font-size="19" font-weight="800" fill="#1d4ed8">Chirp</text>
+
+  <path d="M 288 192 A 54 54 0 0 0 288 262" fill="none" stroke="#d97706" stroke-width="3.5" stroke-dasharray="6,3" />
+  <text x="276" y="294" font-size="19" font-weight="800" fill="#b45309">Echo</text>
+
+  <rect x="378" y="160" width="28" height="132" rx="4" fill="#64748b" />
+  <text x="392" y="150" font-size="19" font-weight="800" fill="#1e293b" text-anchor="middle">Target</text>
+
+  <rect x="44" y="338" width="406" height="160" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
+  <text x="64" y="372" font-size="20" font-weight="800" fill="#1e40af">Echo &amp; Doppler Principle:</text>
+  <text x="64" y="408" font-size="19" fill="#1e3a8a">• Echo round-trip gives d = c·Δt / 2.</text>
+  <text x="64" y="440" font-size="19" fill="#1e3a8a">• Pitch shift Δf measures target speed.</text>
+  <text x="64" y="474" font-size="19" font-weight="800" fill="#1d4ed8">• Radar ignores fog; Laser hits mm scale.</text>
+
+  <!-- Right: Piezoelectric Accelerometer -->
+  <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Piezoelectric Accelerometer</text>
+
+  <rect x="510" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4" />
+  <rect x="556" y="142" width="314" height="148" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
+  <rect x="614" y="156" width="198" height="38" rx="4" fill="#94a3b8" stroke="#334155" />
+  <text x="713" y="182" font-size="19" font-weight="800" fill="#0f172a" text-anchor="middle">Seismic Mass</text>
+
+  <rect x="614" y="202" width="198" height="32" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+  <text x="713" y="225" font-size="19" font-weight="800" fill="#854d0e" text-anchor="middle">Piezo Crystal</text>
+
+  <rect x="582" y="242" width="262" height="36" fill="#cbd5e1" stroke="#334155" />
+  <text x="713" y="267" font-size="19" font-weight="800" fill="#1e293b" text-anchor="middle">Mount Base</text>
+
+  <line x1="713" y1="294" x2="713" y2="318" stroke="#dc2626" stroke-width="4" />
+  <polygon points="713,322 706,308 720,308" fill="#dc2626" />
+  <text x="734" y="314" font-size="19" font-weight="800" fill="#dc2626">Shake</text>
+
+  <rect x="510" y="338" width="406" height="160" rx="8" fill="#faf5ff" stroke="#d8b4fe" stroke-width="1.4" />
+  <text x="530" y="372" font-size="20" font-weight="800" fill="#7e22ce">Seismic IEPE Working:</text>
+  <text x="530" y="408" font-size="19" fill="#581c87">• Inertia squeezes crystal under base shake.</text>
+  <text x="530" y="440" font-size="19" fill="#581c87">• Built-in IEPE amp drives coax cables.</text>
+  <text x="530" y="474" font-size="19" font-weight="800" fill="#6b21a8">• Bolt stud mount preserves high-Hz range.</text>
+</svg>`
+  }
 };

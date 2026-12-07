@@ -31,6 +31,12 @@ export async function svgToPngDataUrl(svgString: string, width = 1600, height = 
       if (!cleaned.includes('xmlns=')) {
         cleaned = cleaned.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
       }
+      cleaned = cleaned.replace(/<svg\b([^>]*)>/i, (_m, attrs: string) => {
+        const stripped = attrs
+          .replace(/\swidth\s*=\s*["'][^"']*["']/gi, '')
+          .replace(/\sheight\s*=\s*["'][^"']*["']/gi, '');
+        return `<svg${stripped} width="${width}" height="${height}">`;
+      });
 
       const blob = new Blob([cleaned], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);

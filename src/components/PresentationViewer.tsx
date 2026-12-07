@@ -4,6 +4,7 @@ import { SlideData, TypeItem } from '../types/chapterDeck';
 import { FormattedMathText } from './FormattedMathText';
 import { MathRenderer } from './MathRenderer';
 import { DspInteractiveDemos, DspDemoTab } from './DspInteractiveDemos';
+import { Unit4InteractiveSims, Unit4SimType } from './Unit4InteractiveSims';
 import {
   ChevronLeft,
   ChevronRight,
@@ -48,34 +49,50 @@ export interface PresentationViewerProps {
   onOpenPdfModal?: () => void;
 }
 
-const InteractiveQuizSlide: React.FC<{ quiz: any; title: string }> = ({ quiz, title }) => {
+const InteractiveQuizSlide: React.FC<{ quiz: any; title: string; strict18To22?: boolean }> = ({
+  quiz,
+  title,
+  strict18To22 = false
+}) => {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [showExplanation, setShowExplanation] = useState(false);
 
   return (
-    <div className="space-y-4 md:space-y-6 max-w-4xl mx-auto my-auto w-full">
-      <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+    <div className="space-y-4 md:space-y-5 max-w-5xl mx-auto my-auto w-full">
+      <h2
+        className={`${
+          strict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'
+        } font-extrabold text-slate-900 dark:text-white border-b pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}
+      >
         {title}
       </h2>
 
-      <div className="p-4 sm:p-6 md:p-7 rounded-2xl md:rounded-3xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md space-y-4 md:space-y-6">
-        <div className="text-lg sm:text-xl md:text-3xl font-semibold text-slate-900 dark:text-white leading-relaxed">
+      <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md space-y-4">
+        <div
+          className={`${
+            strict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-3xl'
+          } font-semibold text-slate-900 dark:text-white leading-relaxed`}
+        >
           <FormattedMathText text={quiz.question} />
         </div>
 
-        <div className="space-y-2.5 md:space-y-3">
+        <div className="space-y-2.5">
           {quiz.options.map((opt: string, idx: number) => {
             const isSelected = selectedIdx === idx;
             const isCorrect = idx === quiz.correctIndex;
-            let btnClass = 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-200';
+            let btnClass =
+              'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-800 dark:text-slate-200';
             if (showExplanation) {
               if (isCorrect) {
-                btnClass = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold';
+                btnClass =
+                  'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold';
               } else if (isSelected) {
-                btnClass = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-100 line-through';
+                btnClass =
+                  'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-100 line-through';
               }
             } else if (isSelected) {
-              btnClass = 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-900 dark:text-indigo-100 font-bold';
+              btnClass =
+                'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 text-indigo-900 dark:text-indigo-100 font-bold';
             }
 
             return (
@@ -85,16 +102,30 @@ const InteractiveQuizSlide: React.FC<{ quiz: any; title: string }> = ({ quiz, ti
                   setSelectedIdx(idx);
                   setShowExplanation(true);
                 }}
-                className={`w-full text-left p-3 md:p-4 min-h-[48px] rounded-xl border text-base sm:text-lg md:text-xl transition-all flex items-center justify-between gap-2 ${btnClass}`}
+                className={`w-full text-left p-3.5 min-h-[52px] rounded-xl border ${
+                  strict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-[22px]'
+                } transition-all flex items-center justify-between gap-2 ${btnClass}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-sm font-bold shrink-0">
+                  <span
+                    className={`w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center ${
+                      strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base'
+                    } font-bold shrink-0`}
+                  >
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  <span className="break-words"><FormattedMathText text={opt} /></span>
+                  <span className="break-words">
+                    <FormattedMathText text={opt} />
+                  </span>
                 </div>
                 {showExplanation && isCorrect && (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm shrink-0">✓ Correct</span>
+                  <span
+                    className={`text-emerald-600 dark:text-emerald-400 font-bold ${
+                      strict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm md:text-base'
+                    } shrink-0`}
+                  >
+                    ✓ Correct
+                  </span>
                 )}
               </button>
             );
@@ -102,7 +133,11 @@ const InteractiveQuizSlide: React.FC<{ quiz: any; title: string }> = ({ quiz, ti
         </div>
 
         {showExplanation && (
-          <div className="p-3.5 sm:p-4 md:p-5 rounded-xl md:rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-sm sm:text-base md:text-lg text-slate-800 dark:text-slate-200 space-y-1">
+          <div
+            className={`p-3.5 sm:p-4 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 ${
+              strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-xl'
+            } text-slate-800 dark:text-slate-200 space-y-1`}
+          >
             <strong className="text-indigo-600 dark:text-indigo-400 block mb-1">Explanation:</strong>
             <FormattedMathText text={quiz.explanation} />
           </div>
@@ -112,30 +147,79 @@ const InteractiveQuizSlide: React.FC<{ quiz: any; title: string }> = ({ quiz, ti
   );
 };
 
-const StructuredWorkedExampleSlide: React.FC<{ example: any; title: string }> = ({ example, title }) => {
+const SmartWorkedText: React.FC<{ value: string }> = ({ value }) => {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed.includes('$') || trimmed.includes('\\(')) {
+    return <FormattedMathText text={trimmed} />;
+  }
+  const hasLatexCmd = /\\[a-zA-Z]+|[_^]\{/.test(trimmed);
+  const isSimpleMathSymbol = /^[A-Za-z](_[A-Za-z0-9]+)?$/.test(trimmed);
+  if (hasLatexCmd || isSimpleMathSymbol) {
+    return <MathRenderer math={trimmed} display={false} />;
+  }
+  return <FormattedMathText text={trimmed} />;
+};
+
+const StructuredWorkedExampleSlide: React.FC<{ example: any; title: string; strict18To22?: boolean }> = ({
+  example,
+  title,
+  strict18To22 = false
+}) => {
   return (
-    <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-      <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+    <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+      <h2
+        className={`${
+          strict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'
+        } font-extrabold text-slate-900 dark:text-white border-b pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}
+      >
         {title}
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
         {/* Left Column: Problem & Given */}
         <div className="md:col-span-5 space-y-3 md:space-y-4">
-          <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 md:space-y-4">
-            <h3 className="font-bold text-slate-900 dark:text-white text-lg sm:text-xl md:text-2xl">Problem Statement:</h3>
-            <div className="text-base sm:text-lg md:text-[22px] text-slate-800 dark:text-slate-200 leading-relaxed">
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3
+              className={`font-bold text-slate-900 dark:text-white ${
+                strict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'
+              }`}
+            >
+              Problem Statement:
+            </h3>
+            <div
+              className={`${
+                strict18To22 ? 'text-[19px]' : 'text-base sm:text-xl md:text-[23px]'
+              } text-slate-800 dark:text-slate-200 leading-relaxed`}
+            >
               <FormattedMathText text={example.problem} />
             </div>
 
             {example.given && Object.keys(example.given).length > 0 && (
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 md:space-y-2.5">
-                <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500">Given Parameters:</h4>
-                <div className="space-y-2 font-mono text-xs sm:text-sm md:text-base text-indigo-700 dark:text-indigo-300">
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <h4
+                  className={`${
+                    strict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'
+                  } font-bold text-slate-600 dark:text-slate-300`}
+                >
+                  Given Parameters:
+                </h4>
+                <div
+                  className={`space-y-2 ${
+                    strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-[18px]'
+                  } text-indigo-700 dark:text-indigo-300`}
+                >
                   {Object.entries(example.given).map(([key, val]) => (
-                    <div key={key} className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-3 p-2 rounded bg-slate-100 dark:bg-slate-950 overflow-x-auto">
-                      <span className="text-slate-600 dark:text-slate-400">{key}:</span>
-                      <span className="font-bold sm:text-right break-words">{String(val)}</span>
+                    <div
+                      key={key}
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-950 overflow-x-auto"
+                    >
+                      <span className="text-slate-700 dark:text-slate-300 font-semibold shrink-0">
+                        <SmartWorkedText value={key} />:
+                      </span>
+                      <span className="font-bold sm:text-right break-words">
+                        <SmartWorkedText value={String(val)} />
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -146,32 +230,63 @@ const StructuredWorkedExampleSlide: React.FC<{ example: any; title: string }> = 
 
         {/* Right Column: Step-by-Step Derivation */}
         <div className="md:col-span-7 space-y-3 md:space-y-4">
-          <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 md:space-y-4">
-            <h3 className="font-bold text-slate-900 dark:text-white text-lg sm:text-xl md:text-2xl">Step-by-Step Solution:</h3>
-            <div className="space-y-3 md:space-y-3.5 md:max-h-[480px] md:overflow-y-auto md:pr-1">
+          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <h3
+              className={`font-bold text-slate-900 dark:text-white ${
+                strict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'
+              }`}
+            >
+              Step-by-Step Solution:
+            </h3>
+            <div className="space-y-3 md:max-h-[460px] md:overflow-y-auto md:pr-1">
               {example.steps.map((st: any, idx: number) => (
-                <div key={idx} className="p-3 sm:p-4 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-2">
-                  <div className="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white text-sm sm:text-base md:text-lg">
-                    <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs sm:text-sm shrink-0">
+                <div
+                  key={idx}
+                  className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-2"
+                >
+                  <div
+                    className={`flex items-center gap-2.5 font-bold text-slate-900 dark:text-white ${
+                      strict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-xl'
+                    }`}
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center ${
+                        strict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'
+                      } font-bold shrink-0`}
+                    >
                       {st.stepNumber || idx + 1}
                     </span>
                     <span>{st.title}</span>
                   </div>
                   {st.math && (
-                    <div className="my-1 text-base md:text-lg text-indigo-600 dark:text-cyan-400 font-mono overflow-x-auto max-w-full">
+                    <div
+                      className={`my-1 ${
+                        strict18To22 ? 'text-[20px]' : 'text-base md:text-xl'
+                      } text-indigo-600 dark:text-cyan-400 overflow-x-auto max-w-full`}
+                    >
                       <MathRenderer math={st.math} display />
                     </div>
                   )}
-                  <div className="text-sm sm:text-base md:text-[17px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div
+                    className={`${
+                      strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'
+                    } text-slate-700 dark:text-slate-300 leading-relaxed`}
+                  >
                     <FormattedMathText text={st.explanation} />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="p-3 sm:p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm sm:text-base md:text-xl font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
+            <div
+              className={`p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 ${
+                strict18To22 ? 'text-[20px]' : 'text-base sm:text-lg md:text-2xl'
+              } font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2 sm:gap-3 flex-wrap`}
+            >
               <span>Final Answer:</span>
-              <span className="font-mono text-emerald-700 dark:text-emerald-400 break-words">{example.finalAnswer}</span>
+              <span className="text-emerald-700 dark:text-emerald-300 break-words">
+                <SmartWorkedText value={String(example.finalAnswer || '')} />
+              </span>
             </div>
           </div>
         </div>
@@ -221,21 +336,35 @@ const SlideImageCard: React.FC<{
   maxHeight?: string;
 }> = ({ imageUrl, imageCaption, className = '', maxHeight = 'max-h-[70vh]' }) => {
   const [isZoomed, setIsZoomed] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const resolvedUrl = resolvePublicAssetUrl(imageUrl);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
 
   return (
     <>
       <div className={`flex flex-col h-full justify-center w-full ${className}`}>
         <div
-          onClick={() => setIsZoomed(true)}
-          className={`relative group cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-lg transition-all hover:shadow-2xl hover:border-blue-500/50 flex flex-col items-center justify-center ${maxHeight}`}
+          onClick={() => !imgError && setIsZoomed(true)}
+          className={`relative group ${imgError ? 'cursor-default' : 'cursor-zoom-in'} overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 shadow-lg transition-all hover:shadow-2xl hover:border-blue-500/50 flex flex-col items-center justify-center ${maxHeight}`}
         >
-          <img
-            src={resolvedUrl}
-            alt={imageCaption || 'Technical presentation visual'}
-            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-            loading="eager"
-          />
+          {imgError ? (
+            <div className="w-full min-h-[200px] p-6 flex flex-col items-center justify-center text-center gap-2 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+              <Camera className="w-8 h-8 text-blue-500" />
+              <span className="text-[18px] font-semibold">{imageCaption || 'Sensor Hardware Visual'}</span>
+            </div>
+          ) : (
+            <img
+              src={resolvedUrl}
+              alt={imageCaption || 'Technical presentation visual'}
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+              loading="eager"
+            />
+          )}
           <div className="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               type="button"
@@ -243,21 +372,21 @@ const SlideImageCard: React.FC<{
                 e.stopPropagation();
                 downloadPhotoHighRes(imageUrl, imageCaption);
               }}
-              className="px-2.5 py-1 rounded-md bg-slate-900/85 hover:bg-blue-600 backdrop-blur-sm text-[11px] font-semibold text-white flex items-center gap-1 shadow-md transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-slate-900/85 hover:bg-blue-600 backdrop-blur-sm text-[18px] font-semibold text-white flex items-center gap-1.5 shadow-md transition-colors cursor-pointer"
               title="Download High-Resolution Image"
             >
-              <Download className="w-3 h-3" />
-              <span>Save HD</span>
+              <Download className="w-4 h-4" />
+              <span>Save</span>
             </button>
-            <div className="px-2 py-1 rounded-md bg-black/65 backdrop-blur-sm text-[11px] font-medium text-white/90 flex items-center gap-1 pointer-events-none">
-              <Eye className="w-3 h-3" />
-              <span>Inspect</span>
+            <div className="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-sm text-[18px] font-medium text-white/90 flex items-center gap-1.5 pointer-events-none">
+              <Eye className="w-4 h-4" />
+              <span>Zoom</span>
             </div>
           </div>
         </div>
         {imageCaption && (
-          <div className="mt-2.5 px-1 flex items-start gap-2 text-xs md:text-sm text-slate-600 dark:text-slate-400">
-            <Camera className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+          <div className="mt-2.5 px-1 flex items-start gap-2 text-[18px] text-slate-700 dark:text-slate-300">
+            <Camera className="w-5 h-5 text-blue-500 shrink-0 mt-1" />
             <span className="leading-snug">{imageCaption}</span>
           </div>
         )}
@@ -276,10 +405,11 @@ const SlideImageCard: React.FC<{
             <img
               src={resolvedUrl}
               alt={imageCaption || 'Zoomed view'}
-              className="max-w-full max-h-[82vh] object-contain rounded-xl shadow-2xl border border-white/20"
+              referrerPolicy="no-referrer"
+              className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl border border-white/20"
             />
             {imageCaption && (
-              <p className="mt-3 text-center text-sm md:text-base text-slate-200 max-w-2xl bg-black/50 px-4 py-2 rounded-lg">
+              <p className="mt-3 text-center text-[18px] text-slate-200 max-w-3xl bg-black/50 px-4 py-2 rounded-lg">
                 {imageCaption}
               </p>
             )}
@@ -287,11 +417,11 @@ const SlideImageCard: React.FC<{
               <button
                 type="button"
                 onClick={() => downloadPhotoHighRes(imageUrl, imageCaption)}
-                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-lg transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[18px] font-semibold flex items-center gap-1.5 shadow-lg transition-colors"
                 title="Download original high-resolution photograph"
               >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Original HD</span>
+                <Download className="w-4 h-4" />
+                <span>Download HD</span>
               </button>
               <button
                 type="button"
@@ -536,6 +666,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
   const currentFigure = currentSlide.figureKey ? figures[currentSlide.figureKey] : null;
   const svgToRender = currentSlide.figureSvg || (currentFigure ? currentFigure.svgContent : null);
+  const isStrict18To22 = chapter.id === 'unit4';
 
   const chapterList = availableChapters && availableChapters.length > 0 ? availableChapters : Object.values(CHAPTERS);
 
@@ -1214,7 +1345,15 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   {s.title}
                 </p>
                 <div className="text-[10px] text-slate-500 flex items-center justify-between gap-1">
-                  <span>{s.type === 'figure' ? '🖼 Figure' : s.type === 'section-divider' ? '📌 Section' : '📄 Slide'}</span>
+                  <span>
+                    {s.type === 'figure'
+                      ? '🖼 Figure'
+                      : s.type === 'simulation'
+                      ? '⚡ Simulation'
+                      : s.type === 'section-divider'
+                      ? '📌 Section'
+                      : '📄 Slide'}
+                  </span>
                   {s.youtubeVideo && (
                     <span className="text-rose-600 dark:text-rose-400 font-semibold">▶ Video</span>
                   )}
@@ -1251,10 +1390,12 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                 <span>Slide {currentSlideIndex + 1} of {totalSlides}</span>
               </div>
               <div className={`w-full min-h-[260px] md:min-h-0 md:aspect-[16/9] rounded-xl border shadow-xl flex flex-col justify-between overflow-hidden ${
+                isStrict18To22 ? 'unit4-projector-strict ' : ''
+              }${
                 isDarkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
               }`}>
                 {/* Render Slide */}
-                <div className={`flex-1 ${currentSlide.type === 'figure' ? 'p-2 md:p-3' : 'p-4 sm:p-6 md:p-8'} flex flex-col justify-center overflow-y-auto`}>
+                <div className={`flex-1 ${currentSlide.type === 'figure' ? 'p-2 md:p-3' : 'p-4 sm:p-6'} flex flex-col justify-center overflow-y-auto`}>
                   {currentSlide.type === 'figure' && currentFigure ? (
                     <div className="h-full flex flex-col items-center justify-center w-full">
                       <div
@@ -1267,16 +1408,26 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   ) : currentSlide.type === 'title' ? (
                     <div className="text-center my-auto space-y-3 md:space-y-4">
-                      <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold">{currentSlide.title}</h1>
-                      <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300">{currentSlide.subtitle}</p>
-                      <div className="text-sm text-blue-600 font-semibold">Er. Saroj Chalise</div>
+                      <h1 className={`${isStrict18To22 ? 'text-[22px]' : 'text-2xl sm:text-3xl md:text-4xl'} font-bold`}>{currentSlide.title}</h1>
+                      <p className={`${isStrict18To22 ? 'text-[19px]' : 'text-sm sm:text-base md:text-lg'} text-slate-600 dark:text-slate-300`}>{currentSlide.subtitle}</p>
+                      <div className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm'} text-blue-600 font-semibold`}>Er. Saroj Chalise</div>
+                    </div>
+                  ) : currentSlide.type === 'simulation' && currentSlide.interactiveLabRef?.startsWith('u4_') ? (
+                    <div className="space-y-2 my-auto w-full">
+                      <h2 className="text-[22px] font-bold border-b pb-1.5 border-slate-200 dark:border-slate-800">
+                        {currentSlide.title}
+                      </h2>
+                      <Unit4InteractiveSims
+                        key={currentSlide.interactiveLabRef}
+                        simType={currentSlide.interactiveLabRef.replace('u4_', '') as Unit4SimType}
+                      />
                     </div>
                   ) : (
                     <div className="space-y-3 md:space-y-4 my-auto">
-                      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold border-b pb-2 border-slate-200 dark:border-slate-800">
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-2xl md:text-3xl'} font-bold border-b pb-2 border-slate-200 dark:border-slate-800`}>
                         {currentSlide.title}
                       </h2>
-                      <div className="space-y-2.5 md:space-y-3 text-sm sm:text-base md:text-lg leading-relaxed text-slate-700 dark:text-slate-300">
+                      <div className={`space-y-2.5 md:space-y-3 ${isStrict18To22 ? 'text-[19px]' : 'text-sm sm:text-base md:text-lg'} leading-relaxed text-slate-700 dark:text-slate-300`}>
                         {currentSlide.bullets?.map((b, i) => (
                           <div key={i} className="leading-relaxed">
                             <FormattedMathText text={b} />
@@ -1293,6 +1444,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                           <img
                             src={resolvePublicAssetUrl(currentSlide.imageUrl)}
                             alt={currentSlide.imageCaption || 'Slide visual'}
+                            referrerPolicy="no-referrer"
                             className="max-h-28 w-auto object-cover rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm"
                           />
                         </div>
@@ -1306,7 +1458,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   )}
                 </div>
                 {/* Slide Footer */}
-                <div className="px-4 py-2 border-t text-xs text-slate-500 flex justify-between">
+                <div className={`px-4 py-2 border-t ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} text-slate-500 flex justify-between`}>
                   <span>{chapter.unitNumber || 'Unit I'} · Er. Saroj Chalise</span>
                   <span>{currentSlideIndex + 1} / {totalSlides}</span>
                 </div>
@@ -1358,6 +1510,8 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               ? 'h-full max-w-none rounded-none border-0 shadow-none'
               : 'max-w-7xl min-h-[60vh] md:min-h-0 md:aspect-[16/9] rounded-xl border shadow-2xl'
           } relative flex flex-col justify-between overflow-hidden transition-colors ${
+            isStrict18To22 ? 'unit4-projector-strict ' : ''
+          }${
             isDarkMode
               ? 'bg-slate-900 border-slate-800 text-slate-100'
               : 'bg-white border-slate-300 text-slate-900'
@@ -1403,7 +1557,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       setCurrentSlideIndex((p) => Math.max(p - 1, 0));
                     }}
                     disabled={currentSlideIndex === 0}
-                    className="pointer-events-auto min-h-[44px] min-w-[44px] px-3 rounded-full bg-slate-900/80 text-white backdrop-blur-md shadow-lg border border-white/15 flex items-center gap-1 text-xs font-semibold disabled:opacity-30"
+                    className={`pointer-events-auto min-h-[44px] min-w-[44px] px-3 rounded-full bg-slate-900/80 text-white backdrop-blur-md shadow-lg border border-white/15 flex items-center gap-1 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold disabled:opacity-30`}
                     aria-label="Previous slide"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -1415,7 +1569,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       setCurrentSlideIndex((p) => Math.min(p + 1, totalSlides - 1));
                     }}
                     disabled={currentSlideIndex === totalSlides - 1}
-                    className="pointer-events-auto min-h-[44px] min-w-[44px] px-3 rounded-full bg-blue-600/90 text-white backdrop-blur-md shadow-lg border border-white/15 flex items-center gap-1 text-xs font-semibold disabled:opacity-30"
+                    className={`pointer-events-auto min-h-[44px] min-w-[44px] px-3 rounded-full bg-blue-600/90 text-white backdrop-blur-md shadow-lg border border-white/15 flex items-center gap-1 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold disabled:opacity-30`}
                     aria-label="Next slide"
                   >
                     <span>Next</span>
@@ -1428,30 +1582,32 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
             {/* SLIDE CONTENT AREA (Responsive mobile sizing, laptop md:22px+ untouched) */}
             <div className={`flex-1 ${
               currentSlide.type === 'figure'
-                ? isFullscreen ? 'p-2.5 sm:p-4 md:p-8 pb-16 md:pb-8' : 'p-3 sm:p-4 md:p-6'
+                ? isFullscreen ? 'p-2.5 sm:p-4 md:p-6 pb-16 md:pb-6' : 'p-3 sm:p-4 md:p-5'
+                : isStrict18To22
+                ? isFullscreen ? 'p-4 sm:p-6 md:p-8 pb-20 md:pb-8' : 'p-4 sm:p-5 md:p-7'
                 : isFullscreen ? 'p-4 sm:p-8 md:p-14 lg:p-16 pb-20 md:pb-16' : 'p-4 sm:p-6 md:p-11'
             } flex flex-col justify-center overflow-y-auto overflow-x-hidden`}>
               {/* 1. Title Slide */}
               {currentSlide.type === 'title' && (
                 currentSlide.imageUrl ? (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-center max-w-6xl mx-auto my-auto w-full">
-                    <div className="lg:col-span-7 space-y-4 md:space-y-6 text-left">
+                    <div className="lg:col-span-7 space-y-4 md:space-y-5 text-left">
                       {currentSlide.sectionTag && (
-                        <span className="text-xs md:text-sm font-mono font-bold tracking-widest text-blue-600 dark:text-cyan-400 uppercase">
+                        <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs md:text-sm'} font-mono font-bold tracking-widest text-blue-600 dark:text-cyan-400 uppercase`}>
                           {currentSlide.sectionTag}
                         </span>
                       )}
-                      <h1 className="text-2xl sm:text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                      <h1 className={`${isStrict18To22 ? 'text-[22px]' : 'text-2xl sm:text-4xl md:text-6xl'} font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight`}>
                         {currentSlide.title}
                       </h1>
-                      <p className="text-base sm:text-xl md:text-2xl text-amber-600 dark:text-amber-400 font-semibold leading-relaxed">
+                      <p className={`${isStrict18To22 ? 'text-[20px]' : 'text-base sm:text-xl md:text-2xl'} text-amber-600 dark:text-amber-400 font-semibold leading-relaxed`}>
                         <FormattedMathText text={currentSlide.subtitle || ''} />
                       </p>
 
                       {currentSlide.bullets && currentSlide.bullets.length > 0 && (
                         <div className="space-y-2 md:space-y-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-800">
                           {currentSlide.bullets.map((b, i) => (
-                            <div key={i} className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-snug">
+                            <div key={i} className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-700 dark:text-slate-300 leading-snug`}>
                               <FormattedMathText text={b} />
                             </div>
                           ))}
@@ -1459,10 +1615,10 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       <div className="pt-2">
-                        <div className="text-base sm:text-lg md:text-xl font-bold text-blue-600 dark:text-blue-400">
+                        <div className={`${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-xl'} font-bold text-blue-600 dark:text-blue-400`}>
                           Er. Saroj Chalise
                         </div>
-                        <div className="text-xs md:text-sm text-slate-500 dark:text-slate-400">
+                        <div className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs md:text-sm'} text-slate-500 dark:text-slate-400`}>
                           IOE Pulchowk · Department of Mechanical &amp; Hydropower Engineering
                         </div>
                       </div>
@@ -1478,17 +1634,17 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   </div>
                 ) : (
                   <div className="text-center max-w-5xl mx-auto my-auto space-y-5 md:space-y-8">
-                    <h1 className="text-2xl sm:text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    <h1 className={`${isStrict18To22 ? 'text-[22px]' : 'text-2xl sm:text-4xl md:text-6xl'} font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight`}>
                       {currentSlide.title}
                     </h1>
-                    <p className="text-lg sm:text-2xl md:text-[28px] text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-4xl mx-auto">
+                    <p className={`${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-2xl md:text-[28px]'} text-slate-600 dark:text-slate-300 font-normal leading-relaxed max-w-4xl mx-auto`}>
                       <FormattedMathText text={currentSlide.subtitle || ''} />
                     </p>
                     <div className="pt-2 md:pt-4 space-y-1.5 md:space-y-2">
-                      <div className="text-xl sm:text-[24px] md:text-[28px] font-bold text-blue-600 dark:text-blue-400">
+                      <div className={`${isStrict18To22 ? 'text-[20px]' : 'text-xl sm:text-[24px] md:text-[28px]'} font-bold text-blue-600 dark:text-blue-400`}>
                         Er. Saroj Chalise
                       </div>
-                      <div className="text-sm sm:text-base md:text-[20px] text-slate-500 dark:text-slate-400">
+                      <div className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-[20px]'} text-slate-500 dark:text-slate-400`}>
                         2026-10-21 · Department of Electrical &amp; Instrumentation Engineering
                       </div>
                     </div>
@@ -1498,24 +1654,24 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 2. Lecture Roadmap */}
               {currentSlide.type === 'roadmap' && currentSlide.columns && (
-                <div className="space-y-5 md:space-y-8 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
                     {/* Left Column */}
-                    <div className="space-y-3 md:space-y-5">
+                    <div className="space-y-3 md:space-y-4">
                       {currentSlide.columns.left.map((item, i) => (
-                        <div key={i} className="flex items-start gap-2.5 md:gap-3.5 text-base sm:text-lg md:text-[25px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <div key={i} className={`flex items-start gap-2.5 md:gap-3.5 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-[25px]'} text-slate-700 dark:text-slate-200 leading-relaxed`}>
                           <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-0.5">•</span>
                           <FormattedMathText text={item} />
                         </div>
                       ))}
                     </div>
                     {/* Right Column */}
-                    <div className="space-y-3 md:space-y-5">
+                    <div className="space-y-3 md:space-y-4">
                       {currentSlide.columns.right.map((item, i) => (
-                        <div key={i} className="flex items-start gap-2.5 md:gap-3.5 text-base sm:text-lg md:text-[25px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <div key={i} className={`flex items-start gap-2.5 md:gap-3.5 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-[25px]'} text-slate-700 dark:text-slate-200 leading-relaxed`}>
                           <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-0.5">•</span>
                           <FormattedMathText text={item} />
                         </div>
@@ -1528,13 +1684,13 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {/* 3. Section Title Slide (Level 1 heading center) */}
               {currentSlide.type === 'section-divider' && (
                 <div className="text-center my-auto space-y-4 md:space-y-6 max-w-5xl mx-auto">
-                  <span className="text-sm sm:text-lg md:text-[22px] uppercase tracking-widest text-blue-600 dark:text-blue-400 font-bold block">
+                  <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-[22px]'} uppercase tracking-widest text-blue-600 dark:text-blue-400 font-bold block`}>
                     {chapter.unitNumber} Section Divider
                   </span>
-                  <h1 className="text-3xl sm:text-5xl md:text-7xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                  <h1 className={`${isStrict18To22 ? 'text-[22px]' : 'text-3xl sm:text-5xl md:text-7xl'} font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight`}>
                     {currentSlide.title}
                   </h1>
-                  <p className="text-base sm:text-xl md:text-[28px] text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
+                  <p className={`${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-xl md:text-[28px]'} text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed`}>
                     <FormattedMathText text={currentSlide.takeaway || ''} />
                   </p>
                 </div>
@@ -1544,11 +1700,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {currentSlide.type === 'why-matters' && (
                 currentSlide.youtubeVideo ? (
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-center max-w-6xl mx-auto my-auto w-full">
-                    <div className="lg:col-span-6 space-y-3.5 md:space-y-5 text-left">
-                      <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                    <div className="lg:col-span-6 space-y-3.5 md:space-y-4 text-left">
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                         {currentSlide.title}
                       </h2>
-                      <div className="space-y-2.5 md:space-y-3.5 text-[15px] sm:text-lg md:text-[21px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <div className={`space-y-2.5 md:space-y-3 ${isStrict18To22 ? 'text-[19px]' : 'text-[15px] sm:text-lg md:text-[21px]'} text-slate-700 dark:text-slate-200 leading-relaxed`}>
                         {currentSlide.bullets?.map((b, i) => (
                           <div key={i} className="leading-relaxed">
                             <FormattedMathText text={b} />
@@ -1561,7 +1717,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                         </div>
                       )}
                       {currentSlide.takeaway && (
-                        <div className="p-3 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-lg font-semibold text-indigo-950 dark:text-indigo-200">
+                        <div className={`p-3 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} font-semibold text-indigo-950 dark:text-indigo-200`}>
                           <FormattedMathText text={currentSlide.takeaway} />
                         </div>
                       )}
@@ -1571,11 +1727,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
-                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                  <div className="space-y-4 md:space-y-5 max-w-5xl mx-auto my-auto w-full">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                       {currentSlide.title}
                     </h2>
-                    <div className="space-y-3 md:space-y-4 text-base sm:text-lg md:text-[25px] text-slate-700 dark:text-slate-200 leading-relaxed text-left">
+                    <div className={`space-y-3 md:space-y-4 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-[25px]'} text-slate-700 dark:text-slate-200 leading-relaxed text-left`}>
                       {currentSlide.bullets?.map((b, i) => (
                         <div key={i} className="leading-relaxed">
                           <FormattedMathText text={b} />
@@ -1587,7 +1743,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                         <MathRenderer math={currentSlide.equation} display />
                       </div>
                     )}
-                    <p className="text-lg sm:text-xl md:text-[26px] font-bold text-slate-900 dark:text-white pt-1 md:pt-2">
+                    <p className={`${isStrict18To22 ? 'text-[19px]' : 'text-lg sm:text-xl md:text-[26px]'} font-bold text-slate-900 dark:text-white pt-1 md:pt-2`}>
                       {currentSlide.takeaway ? (
                         <FormattedMathText text={currentSlide.takeaway} />
                       ) : (
@@ -1601,17 +1757,17 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {/* 5. Standard Content, Concept & Objectives Slides */}
               {(currentSlide.type === 'content' || currentSlide.type === 'objectives' || currentSlide.type === 'concept') && (
                 currentSlide.imageUrl ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-center max-w-6xl mx-auto my-auto w-full">
-                    <div className="lg:col-span-7 space-y-3.5 md:space-y-5 text-left">
-                      <div className="border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40">
-                        <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7 items-center max-w-6xl mx-auto my-auto w-full">
+                    <div className="lg:col-span-7 space-y-3 md:space-y-4 text-left">
+                      <div className="border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40">
+                        <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase`}>
                           {currentSlide.sectionTag || 'Topic Content'}
                         </span>
-                        <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                        <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-1`}>
                           {currentSlide.title}
                         </h2>
                         {currentSlide.subtitle && (
-                          <p className="text-sm sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 mt-1">
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-slate-600 dark:text-slate-300 mt-1`}>
                             <FormattedMathText text={currentSlide.subtitle} />
                           </p>
                         )}
@@ -1628,7 +1784,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       {currentSlide.bullets && (
-                        <div className="space-y-2.5 md:space-y-3.5 text-[15px] sm:text-lg md:text-[21px] text-slate-800 dark:text-slate-100 leading-relaxed text-left">
+                        <div className={`space-y-2 md:space-y-3 ${isStrict18To22 ? 'text-[19px]' : 'text-[15px] sm:text-lg md:text-[22px]'} text-slate-800 dark:text-slate-100 leading-relaxed text-left`}>
                           {currentSlide.bullets.map((b, i) => (
                             <div key={i} className="leading-relaxed">
                               <FormattedMathText text={b} />
@@ -1638,7 +1794,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       {currentSlide.takeaway && (
-                        <div className="p-3 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-lg text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5">
+                        <div className={`p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-xl'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5`}>
                           <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
                           <FormattedMathText text={currentSlide.takeaway} />
                         </div>
@@ -1660,14 +1816,14 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7 items-center max-w-6xl mx-auto my-auto w-full">
                     <div className="lg:col-span-6 space-y-3 md:space-y-4 text-left">
                       <div className="border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40">
-                        <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                        <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase`}>
                           {currentSlide.sectionTag || 'Topic Content'}
                         </span>
-                        <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                        <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-1`}>
                           {currentSlide.title}
                         </h2>
                         {currentSlide.subtitle && (
-                          <p className="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 mt-1">
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-slate-600 dark:text-slate-300 mt-1`}>
                             <FormattedMathText text={currentSlide.subtitle} />
                           </p>
                         )}
@@ -1684,10 +1840,12 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       {currentSlide.bullets && (
-                        <div className={`space-y-2 md:space-y-2.5 ${
-                          currentSlide.bullets.length > 6
-                            ? 'text-xs sm:text-sm md:text-[15px]'
-                            : 'text-sm sm:text-base md:text-[18px]'
+                        <div className={`space-y-2 md:space-y-3 ${
+                          isStrict18To22
+                            ? 'text-[18px]'
+                            : currentSlide.bullets.length > 6
+                            ? 'text-xs sm:text-sm md:text-[16px]'
+                            : 'text-sm sm:text-base md:text-[20px]'
                         } text-slate-800 dark:text-slate-100 leading-snug text-left`}>
                           {currentSlide.bullets.map((b, i) => (
                             <div key={i} className="leading-snug">
@@ -1698,7 +1856,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       {currentSlide.takeaway && (
-                        <div className="p-2.5 sm:p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm md:text-base text-indigo-950 dark:text-indigo-200 flex items-start gap-2">
+                        <div className={`p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm md:text-lg'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2`}>
                           <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
                           <FormattedMathText text={currentSlide.takeaway} />
                         </div>
@@ -1710,16 +1868,16 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
+                  <div className="space-y-3.5 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
                     <div className="border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40">
-                      <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                      <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase`}>
                         {currentSlide.sectionTag || 'Topic Content'}
                       </span>
-                      <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-1`}>
                         {currentSlide.title}
                       </h2>
                       {currentSlide.subtitle && (
-                        <p className="text-base sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300 mt-1">
+                        <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-xl md:text-2xl'} text-slate-600 dark:text-slate-300 mt-1`}>
                           <FormattedMathText text={currentSlide.subtitle} />
                         </p>
                       )}
@@ -1737,7 +1895,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     )}
 
                     {currentSlide.bullets && (
-                      <div className="space-y-3 md:space-y-4 text-base sm:text-lg md:text-[25px] text-slate-800 dark:text-slate-100 leading-relaxed text-left">
+                      <div className={`space-y-2.5 md:space-y-3.5 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-xl md:text-[26px]'} text-slate-800 dark:text-slate-100 leading-relaxed text-left`}>
                         {currentSlide.bullets.map((b, i) => (
                           <div key={i} className="leading-relaxed">
                             <FormattedMathText text={b} />
@@ -1747,7 +1905,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     )}
 
                     {currentSlide.takeaway && (
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-xl text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5 md:gap-3">
+                      <div className={`p-3.5 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5 md:gap-3`}>
                         <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
                         <FormattedMathText text={currentSlide.takeaway} />
                       </div>
@@ -1759,17 +1917,17 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {/* 5B. Dedicated Formula & Derivation Slide (Single Idea Focus) */}
               {currentSlide.type === 'formula' && (
                 currentSlide.imageUrl ? (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-8 items-center max-w-6xl mx-auto my-auto w-full">
-                    <div className="lg:col-span-7 space-y-3.5 md:space-y-4 text-left">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7 items-center max-w-6xl mx-auto my-auto w-full">
+                    <div className="lg:col-span-7 space-y-3 md:space-y-4 text-left">
                       <div className="border-b pb-2 border-slate-200/50 dark:border-slate-800/40">
-                        <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                        <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase`}>
                           {currentSlide.sectionTag || 'Mathematical Model'}
                         </span>
-                        <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                        <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-1`}>
                           {currentSlide.title}
                         </h2>
                         {currentSlide.subtitle && (
-                          <p className="text-sm sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 mt-1">
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-slate-600 dark:text-slate-300 mt-1`}>
                             <FormattedMathText text={currentSlide.subtitle} />
                           </p>
                         )}
@@ -1784,7 +1942,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       />
 
                       {currentSlide.bullets && currentSlide.bullets.length > 0 && (
-                        <div className="space-y-2.5 md:space-y-3 p-3.5 sm:p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/50 text-[15px] sm:text-lg md:text-[20px] text-slate-800 dark:text-slate-200 leading-relaxed text-left">
+                        <div className={`space-y-2 md:space-y-2.5 p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/50 ${isStrict18To22 ? 'text-[18px]' : 'text-[15px] sm:text-lg md:text-[20px]'} text-slate-800 dark:text-slate-200 leading-relaxed text-left`}>
                           {currentSlide.bullets.map((b, i) => (
                             <div key={i} className="leading-relaxed">
                               <FormattedMathText text={b} />
@@ -1794,7 +1952,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       )}
 
                       {currentSlide.takeaway && (
-                        <div className="p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-lg text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5">
+                        <div className={`p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5`}>
                           <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
                           <FormattedMathText text={currentSlide.takeaway} />
                         </div>
@@ -1810,16 +1968,16 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
-                    <div className="border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40">
-                      <span className="text-xs sm:text-sm font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase">
+                  <div className="space-y-3.5 md:space-y-4 max-w-6xl mx-auto my-auto w-full">
+                    <div className="border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40">
+                      <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-mono font-bold tracking-widest text-indigo-600 dark:text-indigo-400 uppercase`}>
                         {currentSlide.sectionTag || 'Mathematical Model'}
                       </span>
-                      <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mt-1">
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-1`}>
                         {currentSlide.title}
                       </h2>
                       {currentSlide.subtitle && (
-                        <p className="text-base sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300 mt-1">
+                        <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-xl md:text-2xl'} text-slate-600 dark:text-slate-300 mt-1`}>
                           <FormattedMathText text={currentSlide.subtitle} />
                         </p>
                       )}
@@ -1836,7 +1994,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
                     {/* Single-Focus Narrative Paragraphs */}
                     {currentSlide.bullets && currentSlide.bullets.length > 0 && (
-                      <div className="space-y-2.5 md:space-y-3 p-3.5 sm:p-5 rounded-xl md:rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/50 text-[15px] sm:text-lg md:text-[22px] text-slate-800 dark:text-slate-200 leading-relaxed text-left">
+                      <div className={`space-y-2 md:space-y-2.5 p-3.5 sm:p-4 rounded-xl md:rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/50 ${isStrict18To22 ? 'text-[18px]' : 'text-[15px] sm:text-lg md:text-[23px]'} text-slate-800 dark:text-slate-200 leading-relaxed text-left`}>
                         {currentSlide.bullets.map((b, i) => (
                           <p key={i} className="leading-relaxed">
                             <FormattedMathText text={b} />
@@ -1847,7 +2005,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
                     {/* Single Core Takeaway */}
                     {currentSlide.takeaway && (
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-xl text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5 md:gap-3">
+                      <div className={`p-3 sm:p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5 md:gap-3`}>
                         <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Takeaway:</strong>
                         <FormattedMathText text={currentSlide.takeaway} />
                       </div>
@@ -1861,11 +2019,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                 <div className="h-full flex flex-col items-center justify-between w-full flex-1 gap-2 md:gap-0">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-2 w-full border-slate-200/50 dark:border-slate-800/40">
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                      <h2 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-lg sm:text-2xl md:text-3xl'} font-extrabold text-slate-900 dark:text-white tracking-tight`}>
                         {currentSlide.title}
                       </h2>
                       {(svgToRender && (currentSlide.imageUrl || currentSlide.youtubeVideo)) && (
-                        <div className="flex items-center rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+                        <div className={`flex items-center rounded-lg p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold`}>
                           <button
                             onClick={() => setFigureViewMode('schematic')}
                             className={`px-2.5 py-1.5 sm:py-1 rounded-md transition-colors ${
@@ -1885,7 +2043,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                               }`}
                             >
-                              <Camera className="w-3 h-3" />
+                              <Camera className={isStrict18To22 ? 'w-4 h-4' : 'w-3 h-3'} />
                               <span>Hardware Photo</span>
                             </button>
                           )}
@@ -1898,7 +2056,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                               }`}
                             >
-                              <PlayCircle className="w-3 h-3" />
+                              <PlayCircle className={isStrict18To22 ? 'w-4 h-4' : 'w-3 h-3'} />
                               <span>Video Demo</span>
                             </button>
                           )}
@@ -1919,10 +2077,10 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                                 triggerBlobDownload(pngDataUrl, `${baseName}_3K.png`);
                               }
                             }}
-                            className="px-2.5 py-1.5 md:py-1 rounded-md bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 text-xs font-semibold flex items-center gap-1 transition-colors"
+                            className={`px-2.5 py-1.5 md:py-1 rounded-md bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold flex items-center gap-1 transition-colors`}
                             title="Download ultra-sharp 2880×1620 (3K) PNG diagram"
                           >
-                            <Download className="w-3 h-3" />
+                            <Download className={isStrict18To22 ? 'w-4 h-4' : 'w-3 h-3'} />
                             <span>PNG (3K)</span>
                           </button>
                           <button
@@ -1936,7 +2094,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                               triggerBlobDownload(url, `${baseName}.svg`);
                               setTimeout(() => URL.revokeObjectURL(url), 2500);
                             }}
-                            className="px-2 py-1.5 md:py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors"
+                            className={`px-2 py-1.5 md:py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold transition-colors`}
                             title="Download infinitely scalable vector SVG"
                           >
                             SVG
@@ -1947,15 +2105,15 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                         <button
                           type="button"
                           onClick={() => downloadPhotoHighRes(currentSlide.imageUrl!, currentSlide.imageCaption || currentSlide.title)}
-                          className="px-2.5 py-1.5 md:py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1 transition-colors"
+                          className={`px-2.5 py-1.5 md:py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold flex items-center gap-1 transition-colors`}
                           title="Download high-resolution laboratory photograph"
                         >
-                          <Download className="w-3 h-3" />
+                          <Download className={isStrict18To22 ? 'w-4 h-4' : 'w-3 h-3'} />
                           <span>Save HD Photo</span>
                         </button>
                       )}
                       {currentSlide.sectionTag && (
-                        <span className="text-[11px] sm:text-xs font-mono font-bold px-2.5 sm:px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                        <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-[11px] sm:text-xs'} font-mono font-bold px-2.5 sm:px-3 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20`}>
                           {currentSlide.sectionTag}
                         </span>
                       )}
@@ -1977,17 +2135,17 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   ) : svgToRender ? (
                     <div
                       onClick={() => setIsSvgZoomed(true)}
-                      className="w-full aspect-[16/9] md:aspect-auto md:flex-1 min-h-[210px] sm:min-h-[340px] md:min-h-[520px] max-h-[84vh] flex items-center justify-center bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200/60 p-0.5 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[82vh] [&>svg]:object-contain my-1 relative group cursor-zoom-in"
+                      className="w-full aspect-[16/9] md:aspect-auto md:flex-1 min-h-[210px] sm:min-h-[340px] md:min-h-[500px] max-h-[82vh] flex items-center justify-center bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200/60 p-0.5 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[80vh] [&>svg]:object-contain my-1 relative group cursor-zoom-in"
                       title="Click diagram to inspect full-screen"
                     >
                       <div
                         role="img"
                         aria-label={currentFigure?.title || currentSlide.figureCaption || currentSlide.title}
-                        className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[82vh] [&>svg]:object-contain"
+                        className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[80vh] [&>svg]:object-contain"
                         dangerouslySetInnerHTML={{ __html: svgToRender }}
                       />
-                      <div className="absolute bottom-2 right-2 md:bottom-3 md:right-3 px-2 py-1 md:px-2.5 rounded-md bg-slate-900/80 text-white text-[11px] md:text-xs font-semibold flex items-center gap-1.5 opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none">
-                        <Maximize2 className="w-3 h-3 md:w-3.5 md:h-3.5" />
+                      <div className={`absolute bottom-2 right-2 md:bottom-3 md:right-3 px-2.5 py-1 rounded-md bg-slate-900/80 text-white ${isStrict18To22 ? 'text-[18px]' : 'text-[11px] md:text-xs'} font-semibold flex items-center gap-1.5 opacity-85 md:opacity-0 md:group-hover:opacity-100 transition-opacity pointer-events-none`}>
+                        <Maximize2 className="w-3.5 h-3.5" />
                         <span className="md:hidden">Tap to Zoom</span>
                         <span className="hidden md:inline">Click to Enlarge</span>
                       </div>
@@ -2016,14 +2174,14 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   )}
 
                   {currentSlide.takeaway && (
-                    <div className="w-full p-2.5 sm:p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-sm sm:text-base md:text-lg text-indigo-950 dark:text-indigo-200 flex items-start gap-2 mt-1">
+                    <div className={`w-full p-2.5 sm:p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2 mt-1`}>
                       <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Insight:</strong>
                       <FormattedMathText text={currentSlide.takeaway} />
                     </div>
                   )}
 
                   {currentSlide.figureCaption && (
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1 font-mono text-center">
+                    <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} text-slate-600 dark:text-slate-300 mt-1 font-mono text-center`}>
                       {currentSlide.figureCaption}
                     </p>
                   )}
@@ -2032,44 +2190,44 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 7. Definition Slide */}
               {(currentSlide.type === 'definition' || currentSlide.definition) && currentSlide.definition && (
-                <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
+                <div className="space-y-3.5 md:space-y-5 max-w-5xl mx-auto my-auto w-full">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40">
-                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white tracking-tight`}>
                       {currentSlide.title}
                     </h2>
                     {currentSlide.definition.standardReference && (
-                      <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                      <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-mono font-bold px-3 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30`}>
                         {currentSlide.definition.standardReference}
                       </span>
                     )}
                   </div>
 
-                  <div className="p-4 sm:p-6 md:p-8 rounded-2xl md:rounded-3xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-md space-y-4 md:space-y-6">
+                  <div className="p-4 sm:p-5 md:p-6 rounded-2xl md:rounded-3xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-md space-y-3.5 md:space-y-5">
                     <div className="flex items-baseline gap-3 md:gap-4 flex-wrap">
-                      <h3 className="text-2xl sm:text-4xl md:text-5xl font-black text-indigo-600 dark:text-indigo-400">
+                      <h3 className={`${isStrict18To22 ? 'text-[22px]' : 'text-2xl sm:text-4xl md:text-5xl'} font-black text-indigo-600 dark:text-indigo-400`}>
                         {currentSlide.definition.term}
                       </h3>
                       {currentSlide.definition.symbol && (
-                        <span className="font-mono text-base sm:text-lg md:text-xl font-bold px-3 py-1 md:px-3.5 md:py-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 flex items-center gap-2">
-                          <span className="text-xs uppercase text-slate-500 dark:text-slate-400 font-sans">Symbol:</span>
+                        <span className={`font-mono ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-xl'} font-bold px-3 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 flex items-center gap-2`}>
+                          <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs'} uppercase text-slate-500 dark:text-slate-400 font-sans`}>Symbol:</span>
                           <FormattedMathText text={currentSlide.definition.symbol} />
                         </span>
                       )}
                       {currentSlide.definition.units && (
-                        <span className="font-mono text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                          <span className="text-xs uppercase text-slate-400 font-sans">Units:</span>
+                        <span className={`font-mono ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-600 dark:text-slate-300 flex items-center gap-1.5`}>
+                          <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs'} uppercase text-slate-400 font-sans`}>Units:</span>
                           <span>[<FormattedMathText text={currentSlide.definition.units} />]</span>
                         </span>
                       )}
                     </div>
 
-                    <blockquote className="border-l-4 border-indigo-600 dark:border-indigo-400 pl-3.5 sm:pl-5 md:pl-6 py-1.5 md:py-2 text-lg sm:text-2xl md:text-3xl text-slate-800 dark:text-slate-100 font-serif italic leading-relaxed">
+                    <blockquote className={`border-l-4 border-indigo-600 dark:border-indigo-400 pl-3.5 sm:pl-5 py-1.5 ${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-2xl md:text-3xl'} text-slate-800 dark:text-slate-100 font-serif italic leading-relaxed`}>
                       &ldquo;{currentSlide.definition.formalDefinition || currentSlide.definition.formalText}&rdquo;
                     </blockquote>
 
                     {currentSlide.definition.operationalMeaning && (
-                      <div className="p-3.5 sm:p-5 rounded-xl md:rounded-2xl bg-indigo-50/40 dark:bg-slate-900/50 border border-indigo-100 dark:border-slate-800 text-sm sm:text-lg md:text-xl text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">
-                        <strong className="text-indigo-700 dark:text-indigo-400 block mb-1.5 md:mb-2 font-mono text-xs sm:text-sm uppercase tracking-wider">
+                      <div className={`p-3.5 sm:p-4 rounded-xl md:rounded-2xl bg-indigo-50/40 dark:bg-slate-900/50 border border-indigo-100 dark:border-slate-800 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-lg md:text-xl'} text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed`}>
+                        <strong className={`text-indigo-700 dark:text-indigo-400 block mb-1.5 font-mono ${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} uppercase tracking-wider`}>
                           Operational Values:
                         </strong>
                         <FormattedMathText text={currentSlide.definition.operationalMeaning} />
@@ -2079,7 +2237,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     {currentSlide.bullets && currentSlide.bullets.length > 0 && (
                       <div className="space-y-2 md:space-y-2.5 pt-1 md:pt-2">
                         {currentSlide.bullets.map((b, i) => (
-                          <div key={i} className="flex items-start gap-2.5 md:gap-3 text-base sm:text-lg md:text-xl text-slate-700 dark:text-slate-200">
+                          <div key={i} className={`flex items-start gap-2.5 md:gap-3 ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-xl'} text-slate-700 dark:text-slate-200`}>
                             <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0 mt-0.5">•</span>
                             <FormattedMathText text={b} />
                           </div>
@@ -2088,7 +2246,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     )}
 
                     {currentSlide.definition.keyImplication && (
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 flex items-start gap-2.5 md:gap-3">
+                      <div className={`p-3.5 sm:p-4 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-700 dark:text-slate-300 flex items-start gap-2.5 md:gap-3`}>
                         <span className="font-bold text-indigo-600 dark:text-indigo-400 shrink-0">Key Takeaway:</span>
                         <span>{currentSlide.definition.keyImplication}</span>
                       </div>
@@ -2099,63 +2257,81 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 8. Types & Classification Taxonomy Slide */}
               {(currentSlide.type === 'types' || currentSlide.typesGrid) && currentSlide.typesGrid && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
-                    {currentSlide.title}
-                  </h2>
-                  <div className={`grid gap-4 md:gap-5 ${currentSlide.typesGrid.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
-                    {currentSlide.typesGrid.map((typeItem, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3 md:space-y-4"
-                      >
-                        <div className="space-y-2 md:space-y-3">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
-                              {typeItem.typeName}
-                            </h3>
-                            {typeItem.badge && (
-                              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-                                {typeItem.badge}
-                              </span>
-                            )}
+                <div className="space-y-3.5 md:space-y-4 max-w-6xl mx-auto my-auto w-full">
+                  <div className="border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white tracking-tight`}>
+                      {currentSlide.title}
+                    </h2>
+                    {currentSlide.subtitle && (
+                      <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-600 dark:text-slate-300 mt-1`}>
+                        <FormattedMathText text={currentSlide.subtitle} />
+                      </p>
+                    )}
+                  </div>
+                  <div className={`grid gap-4 md:gap-5 ${currentSlide.imageUrl ? 'grid-cols-1 lg:grid-cols-12 items-stretch' : 'grid-cols-1'}`}>
+                    <div className={`${currentSlide.imageUrl ? 'lg:col-span-8' : 'col-span-1'} grid gap-4 md:gap-4 ${currentSlide.typesGrid.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
+                      {currentSlide.typesGrid.map((typeItem, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-3"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <h3 className={`${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl'} font-bold text-slate-900 dark:text-white`}>
+                                {typeItem.typeName}
+                              </h3>
+                              {typeItem.badge && (
+                                <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold text-blue-700 dark:text-blue-300`}>
+                                  {typeItem.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base'} text-slate-700 dark:text-slate-300 leading-relaxed`}>
+                              <FormattedMathText text={typeItem.description} />
+                            </p>
                           </div>
-                          <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
-                            <FormattedMathText text={typeItem.description} />
-                          </p>
+                          <div className="space-y-2 pt-2.5 border-t border-slate-200/60 dark:border-slate-800">
+                            <div className={isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'}>
+                              <span className="font-semibold text-slate-900 dark:text-white">Key Mechanism: </span>
+                              <span className="text-slate-700 dark:text-slate-300"><FormattedMathText text={typeItem.keyFeature} /></span>
+                            </div>
+                            <div className={isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'}>
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">Examples: </span>
+                              <span className="text-slate-700 dark:text-slate-300"><FormattedMathText text={typeItem.example} /></span>
+                            </div>
+                          </div>
                         </div>
-                        <div className="space-y-2 md:space-y-2.5 pt-2.5 md:pt-3 border-t border-slate-200/60 dark:border-slate-800">
-                          <div className="text-sm md:text-base">
-                            <span className="font-semibold text-slate-900 dark:text-white">Key Mechanism: </span>
-                            <span className="text-slate-700 dark:text-slate-300"><FormattedMathText text={typeItem.keyFeature} /></span>
-                          </div>
-                          <div className="text-sm md:text-base">
-                            <span className="font-semibold text-indigo-600 dark:text-indigo-400">Examples: </span>
-                            <span className="text-slate-700 dark:text-slate-300"><FormattedMathText text={typeItem.example} /></span>
-                          </div>
-                        </div>
+                      ))}
+                    </div>
+                    {currentSlide.imageUrl && (
+                      <div className="lg:col-span-4 flex flex-col justify-center">
+                        <SlideImageCard
+                          imageUrl={currentSlide.imageUrl}
+                          imageCaption={currentSlide.imageCaption}
+                          maxHeight="max-h-[38vh] lg:max-h-[54vh]"
+                        />
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               )}
 
               {/* 9. Advantages vs. Disadvantages (Pros/Cons) Slide */}
               {(currentSlide.type === 'pros-cons' || currentSlide.prosCons) && currentSlide.prosCons && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
-                  <div className={`grid gap-4 md:gap-6 ${currentSlide.imageUrl ? 'grid-cols-1 lg:grid-cols-12 items-center' : 'grid-cols-1 md:grid-cols-2'}`}>
+                  <div className={`grid gap-4 md:gap-5 ${currentSlide.imageUrl ? 'grid-cols-1 lg:grid-cols-12 items-center' : 'grid-cols-1 md:grid-cols-2'}`}>
                     <div className={`${currentSlide.imageUrl ? 'lg:col-span-8' : 'col-span-1'} grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5`}>
                       {/* Advantages */}
-                      <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 shadow-sm space-y-3 md:space-y-4">
-                        <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                      <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 shadow-sm space-y-3">
+                        <h3 className={`${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'} font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-2`}>
                           ✓ Key Advantages
                         </h3>
-                        <ul className="space-y-2.5 md:space-y-3">
+                        <ul className="space-y-2.5">
                           {currentSlide.prosCons.advantages.map((adv, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-base md:text-xl text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <li key={idx} className={`flex items-start gap-2.5 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-xl'} text-slate-800 dark:text-slate-200 leading-relaxed`}>
                               <span className="text-emerald-600 font-bold shrink-0 mt-0.5">•</span>
                               <FormattedMathText text={adv} />
                             </li>
@@ -2164,13 +2340,13 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       </div>
 
                       {/* Disadvantages */}
-                      <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-rose-500/5 border border-rose-500/20 shadow-sm space-y-3 md:space-y-4">
-                        <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                      <div className="p-4 sm:p-5 rounded-2xl bg-rose-500/5 border border-rose-500/20 shadow-sm space-y-3">
+                        <h3 className={`${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'} font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2`}>
                           ✗ Limitations &amp; Trade-offs
                         </h3>
-                        <ul className="space-y-2.5 md:space-y-3">
+                        <ul className="space-y-2.5">
                           {currentSlide.prosCons.disadvantages.map((dis, idx) => (
-                            <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-base md:text-xl text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <li key={idx} className={`flex items-start gap-2.5 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-xl'} text-slate-800 dark:text-slate-200 leading-relaxed`}>
                               <span className="text-rose-600 font-bold shrink-0 mt-0.5">•</span>
                               <FormattedMathText text={dis} />
                             </li>
@@ -2191,7 +2367,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   </div>
 
                   {currentSlide.prosCons.engineeringVerdict && (
-                    <div className="p-3.5 sm:p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-sm sm:text-base md:text-lg text-slate-800 dark:text-slate-200">
+                    <div className={`p-3.5 sm:p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/30 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-800 dark:text-slate-200`}>
                       <strong className="text-indigo-600 dark:text-indigo-400 mr-2">Engineering Verdict:</strong>
                       {currentSlide.prosCons.engineeringVerdict}
                     </div>
@@ -2202,7 +2378,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {/* 9B. Structured Comparison / Difference Table Slide */}
               {(currentSlide.type === 'comparison-table' || currentSlide.comparisonTable) && currentSlide.comparisonTable && (
                 <div className="space-y-3 md:space-y-4 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white border-b pb-2 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
                   <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-950">
@@ -2234,7 +2410,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                             return (
                               <th
                                 key={idx}
-                                className={`px-3 py-2.5 md:px-4 md:py-3 text-xs sm:text-sm md:text-base font-extrabold tracking-wide border-b border-slate-700 ${colWidth} ${headerBg}`}
+                                className={`px-3 py-2.5 md:px-4 md:py-3 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} font-extrabold tracking-wide border-b border-slate-700 ${colWidth} ${headerBg}`}
                               >
                                 <FormattedMathText text={header} />
                               </th>
@@ -2255,7 +2431,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                             {row.map((cell, cIdx) => (
                               <td
                                 key={cIdx}
-                                className={`px-3 py-2 md:px-4 md:py-2.5 text-xs sm:text-sm md:text-[16px] leading-snug align-top ${
+                                className={`px-3 py-2 md:px-4 md:py-2.5 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-[18px]'} leading-snug align-top ${
                                   cIdx === 0
                                     ? 'font-bold text-slate-900 dark:text-white border-r border-slate-200 dark:border-slate-800'
                                     : cIdx < row.length - 1
@@ -2272,7 +2448,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </table>
                   </div>
                   {currentSlide.comparisonTable.verdict && (
-                    <div className="p-3 sm:p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-xs sm:text-sm md:text-base text-slate-800 dark:text-slate-200">
+                    <div className={`p-3 sm:p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-800 dark:text-slate-200`}>
                       <strong className="text-indigo-700 dark:text-indigo-400 mr-2">Selection Rule:</strong>
                       <FormattedMathText text={currentSlide.comparisonTable.verdict} />
                     </div>
@@ -2284,30 +2460,30 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
               {(currentSlide.type === 'analogy' || currentSlide.analogy) && currentSlide.analogy && (
                 currentSlide.youtubeVideo ? (
                   <div className="space-y-3 md:space-y-4 max-w-6xl mx-auto my-auto w-full">
-                    <h2 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2 md:pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                       {currentSlide.title}
                     </h2>
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6 items-center">
                       <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-3">
                         <div className="flex items-center gap-2.5 text-amber-600 dark:text-amber-400">
                           <Sparkles className="w-5 h-5 shrink-0" />
-                          <h3 className="text-base sm:text-xl md:text-2xl font-black">
+                          <h3 className={`${isStrict18To22 ? 'text-[20px]' : 'text-base sm:text-xl md:text-2xl'} font-black`}>
                             Mental Model: {currentSlide.analogy.everydayConcept}
                           </h3>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
-                          <h4 className="font-bold text-slate-900 dark:text-white text-sm md:text-base">How it Maps to Engineering:</h4>
-                          <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-300 leading-snug">
+                          <h4 className={`font-bold text-slate-900 dark:text-white ${isStrict18To22 ? 'text-[18px]' : 'text-sm md:text-base'}`}>How it Maps to Engineering:</h4>
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm md:text-base'} text-slate-700 dark:text-slate-300 leading-snug`}>
                             {currentSlide.analogy.technicalMapping}
                           </p>
                         </div>
                         <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
-                          <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-sm md:text-base">Why the Intuition Holds:</h4>
-                          <p className="text-xs sm:text-sm md:text-base text-slate-700 dark:text-slate-300 leading-snug">
+                          <h4 className={`font-bold text-emerald-600 dark:text-emerald-400 ${isStrict18To22 ? 'text-[18px]' : 'text-sm md:text-base'}`}>Why the Intuition Holds:</h4>
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm md:text-base'} text-slate-700 dark:text-slate-300 leading-snug`}>
                             {currentSlide.analogy.whyItWorks}
                           </p>
                         </div>
-                        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                        <div className={`p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 ${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} text-slate-800 dark:text-slate-200`}>
                           <strong className="text-rose-600 dark:text-rose-400 mr-1.5">Where the Analogy Breaks Down:</strong>
                           {currentSlide.analogy.limitsOfAnalogy}
                         </div>
@@ -2318,35 +2494,35 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                  <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                       {currentSlide.title}
                     </h2>
-                    <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4 md:space-y-5">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/5 border border-amber-500/20 shadow-sm space-y-4">
                       <div className="flex items-center gap-2.5 md:gap-3 text-amber-600 dark:text-amber-400">
                         <Sparkles className="w-5 h-5 md:w-6 md:h-6 shrink-0" />
-                        <h3 className="text-lg sm:text-2xl md:text-3xl font-black">
+                        <h3 className={`${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-2xl md:text-3xl'} font-black`}>
                           Mental Model: {currentSlide.analogy.everydayConcept}
                         </h3>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 pt-1 md:pt-2">
-                        <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
-                          <h4 className="font-bold text-slate-900 dark:text-white text-base md:text-lg">How it Maps to Engineering:</h4>
-                          <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 pt-1">
+                        <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                          <h4 className={`font-bold text-slate-900 dark:text-white ${isStrict18To22 ? 'text-[19px]' : 'text-base md:text-lg'}`}>How it Maps to Engineering:</h4>
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-700 dark:text-slate-300 leading-relaxed`}>
                             {currentSlide.analogy.technicalMapping}
                           </p>
                         </div>
 
-                        <div className="p-4 md:p-5 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5 md:space-y-2">
-                          <h4 className="font-bold text-emerald-600 dark:text-emerald-400 text-base md:text-lg">Why the Intuition Holds:</h4>
-                          <p className="text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1.5">
+                          <h4 className={`font-bold text-emerald-600 dark:text-emerald-400 ${isStrict18To22 ? 'text-[19px]' : 'text-base md:text-lg'}`}>Why the Intuition Holds:</h4>
+                          <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-700 dark:text-slate-300 leading-relaxed`}>
                             {currentSlide.analogy.whyItWorks}
                           </p>
                         </div>
                       </div>
 
-                      <div className="p-3.5 md:p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-sm sm:text-base md:text-lg text-slate-800 dark:text-slate-200">
+                      <div className={`p-3.5 md:p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} text-slate-800 dark:text-slate-200`}>
                         <strong className="text-rose-600 dark:text-rose-400 mr-1.5">Where the Analogy Breaks Down:</strong>
                         {currentSlide.analogy.limitsOfAnalogy}
                       </div>
@@ -2357,41 +2533,45 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 11. Worked Example Slide (Supports structured workedExample or HTML or columns) */}
               {currentSlide.type === 'worked-example' && currentSlide.workedExample && (
-                <StructuredWorkedExampleSlide example={currentSlide.workedExample} title={currentSlide.title} />
+                <StructuredWorkedExampleSlide
+                  example={currentSlide.workedExample}
+                  title={currentSlide.title}
+                  strict18To22={isStrict18To22}
+                />
               )}
 
               {currentSlide.type === 'worked-example' && !currentSlide.workedExample && currentSlide.contentHtml && (
                 <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
                   <div
-                    className="prose prose-slate dark:prose-invert max-w-none text-sm sm:text-base md:text-lg overflow-x-auto"
+                    className={`prose prose-slate dark:prose-invert max-w-none ${isStrict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'} overflow-x-auto`}
                     dangerouslySetInnerHTML={{ __html: currentSlide.contentHtml }}
                   />
                 </div>
               )}
 
               {currentSlide.type === 'worked-example' && !currentSlide.workedExample && !currentSlide.contentHtml && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 text-base md:text-[22px]">
+                  <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 ${isStrict18To22 ? 'text-[18px]' : 'text-base md:text-[22px]'}`}>
                     {/* Left: Problem Statement Card */}
-                    <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 shadow-sm space-y-3 md:space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 shadow-sm space-y-3">
                       {currentSlide.columns ? (
                         <div className="space-y-2.5 md:space-y-3">
                           {currentSlide.columns.left.map((item, idx) => (
-                            <div key={idx} className="text-slate-700 dark:text-slate-200 text-base sm:text-lg md:text-[23px] leading-relaxed">
+                            <div key={idx} className={`text-slate-700 dark:text-slate-200 ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-[23px]'} leading-relaxed`}>
                               <FormattedMathText text={item} />
                             </div>
                           ))}
                         </div>
                       ) : (
                         <>
-                          <h3 className="font-bold text-slate-900 dark:text-white text-lg sm:text-xl md:text-[26px]">Problem Statement:</h3>
-                          <p className="text-slate-700 dark:text-slate-300 text-base sm:text-lg md:text-[22px] leading-relaxed">
+                          <h3 className={`font-bold text-slate-900 dark:text-white ${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-[26px]'}`}>Problem Statement:</h3>
+                          <p className={`text-slate-700 dark:text-slate-300 ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-[22px]'} leading-relaxed`}>
                             A pressure transducer follows the transfer function:
                           </p>
                           <div className="my-3 overflow-x-auto max-w-full">
@@ -2402,11 +2582,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                     </div>
 
                     {/* Right: Step-by-Step Solution Card */}
-                    <div className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 shadow-sm space-y-3 md:space-y-4">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 shadow-sm space-y-3">
                       {currentSlide.columns && (
                         <div className="space-y-2.5 md:space-y-3">
                           {currentSlide.columns.right.map((item, idx) => (
-                            <div key={idx} className="text-slate-700 dark:text-slate-200 text-base sm:text-lg md:text-[23px] leading-relaxed">
+                            <div key={idx} className={`text-slate-700 dark:text-slate-200 ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-[23px]'} leading-relaxed`}>
                               <FormattedMathText text={item} />
                             </div>
                           ))}
@@ -2419,28 +2599,32 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 12. Check Your Understanding / Formative Quiz Slide */}
               {(currentSlide.type === 'check-understanding' || currentSlide.quiz) && currentSlide.quiz && (
-                <InteractiveQuizSlide quiz={currentSlide.quiz} title={currentSlide.title} />
+                <InteractiveQuizSlide
+                  quiz={currentSlide.quiz}
+                  title={currentSlide.title}
+                  strict18To22={isStrict18To22}
+                />
               )}
 
               {currentSlide.type === 'check-understanding' && !currentSlide.quiz && currentSlide.bullets && (
-                <div className="space-y-4 md:space-y-6 max-w-5xl mx-auto my-auto w-full">
+                <div className="space-y-4 md:space-y-5 max-w-5xl mx-auto my-auto w-full">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3 md:pb-4 border-slate-200/50 dark:border-slate-800/40">
-                    <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white tracking-tight`}>
                       {currentSlide.title}
                     </h2>
                     {currentSlide.speakerNotes && (
                       <button
                         type="button"
                         onClick={() => setShowNotes((prev) => !prev)}
-                        className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                        className={`px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white ${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-semibold transition-colors cursor-pointer`}
                       >
                         {showNotes ? 'Hide Answers' : 'Reveal Answers'}
                       </button>
                     )}
                   </div>
-                  <div className="p-4 sm:p-6 md:p-7 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-3 md:space-y-4 shadow-sm text-left">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-3 shadow-sm text-left">
                     {currentSlide.bullets.map((q, qIdx) => (
-                      <div key={qIdx} className="p-3.5 sm:p-4 bg-white dark:bg-slate-950 rounded-xl border border-slate-200/60 dark:border-slate-800/60 text-base sm:text-lg md:text-[22px] text-slate-900 dark:text-slate-100 leading-relaxed">
+                      <div key={qIdx} className={`p-3.5 sm:p-4 bg-white dark:bg-slate-950 rounded-xl border border-slate-200/60 dark:border-slate-800/60 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-[22px]'} text-slate-900 dark:text-slate-100 leading-relaxed`}>
                         <FormattedMathText text={q} />
                       </div>
                     ))}
@@ -2450,11 +2634,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 9. Misconceptions Slide */}
               {currentSlide.type === 'misconceptions' && currentSlide.bullets && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
                     {currentSlide.bullets.map((b, i) => {
                       let heading = `Point ${i + 1}`;
                       let body = b;
@@ -2472,11 +2656,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                         body = b.slice(idx + 1).trim();
                       }
                       return (
-                        <div key={i} className="p-4 sm:p-5 md:p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-2 md:space-y-2.5 shadow-sm">
-                          <div className="font-bold text-rose-600 dark:text-rose-400 text-lg sm:text-xl md:text-[24px]">
+                        <div key={i} className="p-4 sm:p-5 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/40 dark:border-slate-800/30 space-y-2 shadow-sm">
+                          <div className={`font-bold text-rose-600 dark:text-rose-400 ${isStrict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-[24px]'}`}>
                             <FormattedMathText text={heading} />
                           </div>
-                          <div className="text-slate-700 dark:text-slate-200 text-base sm:text-lg md:text-[24px] leading-relaxed">
+                          <div className={`text-slate-700 dark:text-slate-200 ${isStrict18To22 ? 'text-[18px]' : 'text-base sm:text-lg md:text-[24px]'} leading-relaxed`}>
                             <FormattedMathText text={body} />
                           </div>
                         </div>
@@ -2488,8 +2672,8 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
               {/* 10. Review Formula Sheet */}
               {currentSlide.type === 'review' && currentSlide.bullets && (
-                <div className="space-y-4 md:space-y-6 max-w-6xl mx-auto my-auto w-full">
-                  <h2 className="text-xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight">
+                <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
+                  <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'} font-extrabold text-slate-900 dark:text-white border-b pb-2.5 md:pb-3 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}>
                     {currentSlide.title}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
@@ -2511,11 +2695,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       }
                       const hasMath = Boolean(math && (math.includes('$') || math.includes('\\')));
                       return (
-                        <div key={i} className="p-4 md:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm overflow-hidden">
-                          <span className="font-bold text-base sm:text-lg md:text-xl text-slate-800 dark:text-slate-200 border-b pb-2 border-slate-100 dark:border-slate-800">
+                        <div key={i} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-sm overflow-hidden">
+                          <span className={`font-bold ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-xl'} text-slate-800 dark:text-slate-200 border-b pb-2 border-slate-100 dark:border-slate-800`}>
                             <FormattedMathText text={name} />
                           </span>
-                          <div className="py-2 text-base sm:text-lg md:text-2xl text-indigo-600 dark:text-cyan-400 font-serif text-center overflow-x-auto max-w-full scrollbar-thin">
+                          <div className={`py-2 ${isStrict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-2xl'} text-indigo-600 dark:text-cyan-400 font-serif text-center overflow-x-auto max-w-full scrollbar-thin`}>
                             <FormattedMathText text={hasMath ? (math.includes('$') ? math : `$$${math}$$`) : math || ''} />
                           </div>
                         </div>
@@ -2525,8 +2709,41 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                 </div>
               )}
 
+              {/* 11B. Dedicated Interactive Physics Simulation Slide (Unit IV) */}
+              {currentSlide.type === 'simulation' && currentSlide.interactiveLabRef?.startsWith('u4_') && (
+                <div className="space-y-2.5 md:space-y-3 max-w-7xl mx-auto my-auto w-full">
+                  <div className="border-b pb-2 border-slate-200/50 dark:border-slate-800/40 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                      <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-mono font-bold tracking-widest text-teal-600 dark:text-cyan-400 uppercase`}>
+                        {currentSlide.sectionTag || 'Interactive Simulation'}
+                      </span>
+                      <h2 className={`${isStrict18To22 ? 'text-[22px]' : 'text-xl sm:text-2xl md:text-3xl'} font-extrabold text-slate-900 dark:text-white tracking-tight mt-0.5`}>
+                        {currentSlide.title}
+                      </h2>
+                    </div>
+                    {currentSlide.subtitle && (
+                      <p className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} text-slate-600 dark:text-slate-300 max-w-xl`}>
+                        <FormattedMathText text={currentSlide.subtitle} />
+                      </p>
+                    )}
+                  </div>
+
+                  <Unit4InteractiveSims
+                    key={currentSlide.interactiveLabRef}
+                    simType={currentSlide.interactiveLabRef.replace('u4_', '') as Unit4SimType}
+                  />
+
+                  {currentSlide.takeaway && (
+                    <div className={`p-2.5 sm:p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 ${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm md:text-base'} text-indigo-950 dark:text-indigo-200 flex items-start gap-2`}>
+                      <strong className="text-indigo-600 dark:text-indigo-400 shrink-0 font-bold">Key Insight:</strong>
+                      <FormattedMathText text={currentSlide.takeaway} />
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Embedded Lightweight DSP Interactive Demo for Chapter 2 Slides */}
-              {currentSlide.interactiveLabRef && currentSlide.interactiveLabRef.startsWith('dsp_') && (
+              {currentSlide.type !== 'simulation' && currentSlide.interactiveLabRef && currentSlide.interactiveLabRef.startsWith('dsp_') && (
                 <div className="max-w-6xl mx-auto w-full mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/60">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className="text-xs sm:text-sm font-bold text-indigo-700 dark:text-cyan-400">
@@ -2550,18 +2767,43 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   )}
                 </div>
               )}
+
+              {/* Embedded Inline Unit IV Simulation Toggle for Concept/Formula Slides */}
+              {currentSlide.type !== 'simulation' && currentSlide.interactiveLabRef && currentSlide.interactiveLabRef.startsWith('u4_') && (
+                <div className="max-w-6xl mx-auto w-full mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-800/60">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <span className={`${isStrict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'} font-bold text-teal-700 dark:text-cyan-400`}>
+                      Interactive Simulation Lab
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowEmbeddedDemo((prev) => !prev)}
+                      className={`px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white ${isStrict18To22 ? 'text-[18px]' : 'text-xs'} font-semibold transition-colors cursor-pointer`}
+                    >
+                      {showEmbeddedDemo ? 'Hide Interactive Simulation' : 'Launch Interactive Simulation'}
+                    </button>
+                  </div>
+                  {showEmbeddedDemo && (
+                    <Unit4InteractiveSims
+                      key={currentSlide.interactiveLabRef}
+                      simType={currentSlide.interactiveLabRef.replace('u4_', '') as Unit4SimType}
+                      compact={true}
+                    />
+                  )}
+                </div>
+              )}
             </div>
 
             {/* REVEAL.JS FOOTER STRIP (Hidden in fullscreen so slide covers entire window) */}
             {!isFullscreen && (
-              <div className={`px-3 sm:px-6 py-2 md:py-2.5 border-t text-[11px] sm:text-xs flex items-center justify-between gap-2 select-none ${
+              <div className={`px-3 sm:px-6 py-2 md:py-2.5 border-t ${isStrict18To22 ? 'text-[18px]' : 'text-[11px] sm:text-xs'} flex items-center justify-between gap-2 select-none ${
                 isDarkMode ? 'bg-slate-950/80 border-slate-800 text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-600'
               }`}>
                 <span className="truncate max-w-[70%] sm:max-w-md font-medium">
                   {chapter.unitNumber}: {chapter.shortTitle || chapter.title} · Er. Saroj Chalise
                 </span>
                 <div className="flex items-center gap-4 shrink-0">
-                  <span className="font-mono text-[11px] sm:text-xs font-semibold">
+                  <span className={`font-mono ${isStrict18To22 ? 'text-[18px]' : 'text-[11px] sm:text-xs'} font-semibold`}>
                     {currentSlideIndex + 1} / {totalSlides}
                   </span>
                 </div>

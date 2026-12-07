@@ -1,24 +1,30 @@
 import React from 'react';
 import { ChapterConfig } from '../data/chaptersData';
+import { OFFICIAL_MEC232_SYLLABUS } from '../data/syllabusData';
 import {
   GraduationCap,
   Briefcase,
   Gauge,
   Flame,
-  ExternalLink
+  ExternalLink,
+  FileText,
+  ArrowRight
 } from 'lucide-react';
 
 export interface InstructorPortfolioProps {
   chapters: ChapterConfig[];
+  onOpenSyllabus?: () => void;
+  onNavigateTab?: (tab: 'syllabus' | 'deck' | 'book' | 'tutorial' | 'lab') => void;
+  onOpenUnit4Module?: () => void;
 }
 
 export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
-  chapters
+  chapters,
+  onOpenSyllabus,
+  onNavigateTab,
+  onOpenUnit4Module
 }) => {
-  const totalHours = chapters.reduce((acc, ch) => {
-    const parsed = parseInt(ch.hours, 10);
-    return acc + (Number.isNaN(parsed) ? 0 : parsed);
-  }, 0);
+  const s = OFFICIAL_MEC232_SYLLABUS;
 
   return (
     <div className="space-y-12 py-2">
@@ -33,9 +39,9 @@ export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
               <div className="flex items-center gap-2 flex-wrap text-xs sm:text-sm text-indigo-700 font-medium">
                 <span>Instrumentation &amp; Measurement</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>MEC 232 (3-1-1)</span>
+                <span>{s.courseCode} ({s.creditStructure})</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="text-slate-500">BE Mechanical Engineering</span>
+                <span className="text-slate-500">{s.university} · {s.program}</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight leading-tight text-balance">
@@ -49,14 +55,37 @@ export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
                 My teaching philosophy centers on connecting first-principles physics and mathematics directly with real industrial machinery—turning abstract sensor equations, calibration curves, and digital signal processing into clear, lasting engineering intuition.
               </p>
+
+              {(onOpenSyllabus || onNavigateTab) && (
+                <div className="pt-1 flex items-center flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => (onOpenSyllabus ? onOpenSyllabus() : onNavigateTab?.('syllabus'))}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span>View Official MEC 232 Syllabus</span>
+                  </button>
+                  {onNavigateTab && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('deck')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>Browse Lecture Decks</span>
+                      <ArrowRight className="w-4 h-4 text-slate-500" />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-slate-200 flex items-center flex-wrap gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-500">
               <span className="font-semibold text-slate-900">Department of Mechanical Engineering</span>
               <span aria-hidden="true">·</span>
-              <span>{chapters.length} Course Units</span>
+              <span className="tabular-nums">{s.units.length} Syllabus Units ({chapters.length} Interactive)</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{totalHours || 45} Lecture Hours</span>
+              <span className="tabular-nums">{s.totalLectures}</span>
               <span aria-hidden="true">·</span>
               <a
                 href="https://chalisesaroj.github.io/slide/"
@@ -122,15 +151,15 @@ export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
             <div className="pt-4 border-t border-slate-200 grid grid-cols-3 gap-3 text-left tabular-nums">
               <div>
                 <div className="text-xs text-slate-500">Course Code</div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">MEC 232</div>
+                <div className="text-sm font-bold text-slate-900 mt-0.5">{s.courseCode}</div>
               </div>
               <div>
                 <div className="text-xs text-slate-500">Credit Ratio</div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">3-1-1</div>
+                <div className="text-sm font-bold text-slate-900 mt-0.5">{s.creditStructure}</div>
               </div>
               <div>
                 <div className="text-xs text-slate-500">Assessment</div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">100 Marks</div>
+                <div className="text-sm font-bold text-slate-900 mt-0.5">{s.fullMarks} Marks</div>
               </div>
             </div>
           </div>
@@ -146,38 +175,94 @@ export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
             How This Learning Portal Is Organized
           </h2>
           <span className="text-xs text-slate-500">
-            Use the navigation bar above to switch sections anytime
+            Use the navigation bar above or open any section below
           </span>
         </div>
 
+        <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap text-xs text-indigo-700 font-semibold">
+              <span>{s.university}</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span>{s.faculty}</span>
+              <span aria-hidden="true" className="text-slate-300">·</span>
+              <span className="text-slate-500 tabular-nums">Pass Marks: {s.passMarks} / {s.fullMarks}</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">
+              Official Syllabus — {s.courseCode} {s.courseTitle}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+              Complete curriculum covering Course Description, General Objectives, Units I–VI (45 lecture hours) with Specific Objectives, Tutorials, Practical Works, Internal/External Evaluation System, and Prescribed Textbooks.
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-center">
+            {onOpenUnit4Module && (
+              <button
+                type="button"
+                onClick={onOpenUnit4Module}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Unit IV: Measurement Systems</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {(onOpenSyllabus || onNavigateTab) && (
+              <button
+                type="button"
+                onClick={() => (onOpenSyllabus ? onOpenSyllabus() : onNavigateTab?.('syllabus'))}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Open Official Syllabus</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigateTab?.('deck')}
+            className="text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-colors space-y-1.5"
+          >
             <h3 className="text-base font-bold text-slate-900">Deck</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               View interactive classroom slide decks chapter by chapter or download them in PowerPoint (.pptx) and PDF slide formats.
             </p>
-          </div>
+          </button>
 
-          <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigateTab?.('book')}
+            className="text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-colors space-y-1.5"
+          >
             <h3 className="text-base font-bold text-slate-900">Book</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Read structured textbook chapters with complete mathematical derivations and figures, or export formatted A4 textbook PDFs.
             </p>
-          </div>
+          </button>
 
-          <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigateTab?.('tutorial')}
+            className="text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-colors space-y-1.5"
+          >
             <h3 className="text-base font-bold text-slate-900">Tutorial</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Practice solved numerical problem sets with written final answers, self-check inputs, and downloadable worksheet PDFs.
             </p>
-          </div>
+          </button>
 
-          <div className="p-5 rounded-2xl border border-slate-200 bg-white space-y-1.5">
+          <button
+            type="button"
+            onClick={() => onNavigateTab?.('lab')}
+            className="text-left p-5 rounded-2xl border border-slate-200 bg-white hover:border-indigo-300 transition-colors space-y-1.5"
+          >
             <h3 className="text-base font-bold text-slate-900">Lab</h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               Experiment hands-on with interactive simulations covering ADC quantization, calibration, loading error, bridges, and dynamics.
             </p>
-          </div>
+          </button>
         </div>
       </section>
 
