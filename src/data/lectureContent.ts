@@ -521,19 +521,22 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Calculate Total Number of Steps',
           math: '2^N - 1 = 2^{10} - 1 = 1024 - 1 = 1023 \\text{ steps}',
-          explanation: 'A 10-bit binary register counts from 0 to 1023, creating 1023 equal spacing intervals across the voltage range.'
+          explanation:
+            'We know that an $N$-bit converter spans $2^N$ discrete levels, producing $2^N - 1$ equal voltage intervals across the range:'
         },
         {
           stepNumber: 2,
           title: 'Apply the Resolution Formula',
           math: '\\Delta V = \\frac{V_{\\text{FSR}}}{2^N - 1} = \\frac{5.000\\text{ V}}{1023} = 0.004887\\text{ V}',
-          explanation: 'Divide the 5.0 Volt full-scale span by the 1023 intervals.'
+          explanation:
+            'Dividing the $5.0\\text{ V}$ full-scale span by the $1023$ intervals yields the step resolution in volts:'
         },
         {
           stepNumber: 3,
           title: 'Convert to Millivolts (mV) for Practical Clarity',
           math: '\\Delta V \\approx 4.89\\text{ mV}',
-          explanation: 'Multiply by 1000 to express in millivolts.'
+          explanation:
+            'Multiplying by $1000$ expresses the smallest detectable voltage step in millivolts:'
         }
       ],
       finalAnswer: 'ΔV = 4.89 mV per step',
@@ -928,19 +931,22 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Calculate the Change in Input (Δx)',
           math: '\\Delta x = x_2 - x_1 = 6.0\\text{ bar} - 2.0\\text{ bar} = 4.0\\text{ bar}',
-          explanation: 'Subtract the initial input pressure from the final pressure.'
+          explanation:
+            'First, find the total applied pressure span by subtracting the initial pressure from the final pressure:'
         },
         {
           stepNumber: 2,
           title: 'Calculate the Change in Output (Δy)',
           math: '\\Delta y = y_2 - y_1 = 3.0\\text{ V} - 1.0\\text{ V} = 2.0\\text{ V}',
-          explanation: 'Subtract the initial output voltage from the final voltage.'
+          explanation:
+            'Next, determine the corresponding change in sensor output voltage over the same interval:'
         },
         {
           stepNumber: 3,
           title: 'Calculate Sensitivity (S = Δy / Δx)',
           math: 'S = \\frac{\\Delta y}{\\Delta x} = \\frac{2.0\\text{ V}}{4.0\\text{ bar}} = 0.50\\text{ V/bar}',
-          explanation: 'Divide output change by input change.'
+          explanation:
+            'We know that static sensitivity is the ratio of output change to input change, so dividing gives:'
         }
       ],
       finalAnswer: 'S = 0.50 V/bar (or 500 mV/bar)',
@@ -1132,25 +1138,29 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Compute Single-Point Offset Bias (Δoffset)',
           math: '\\Delta_{\\text{offset}} = y_{\\text{raw,ref}} - y_{\\text{true,ref}} = 1.85 - 0.00 = +1.85\\,^{\\circ}\\text{C}',
-          explanation: 'The thermometer systematically over-reads by +1.85 °C at the 0.00 °C reference point.'
+          explanation:
+            'First, subtract the certified ice-bath true temperature from the raw meter reading to find the constant offset bias:'
         },
         {
           stepNumber: 2,
           title: 'Formulate Single-Point Calibration Equation',
           math: 'y_{\\text{cal}} = y_{\\text{raw}} - \\Delta_{\\text{offset}} = y_{\\text{raw}} - 1.85\\,^{\\circ}\\text{C}',
-          explanation: 'Subtract the constant +1.85 °C bias from every raw meter reading.'
+          explanation:
+            'We know that single-point calibration subtracts this fixed bias from every subsequent meter reading:'
         },
         {
           stepNumber: 3,
           title: 'Calculate True Turbine Bearing Oil Temperature',
           math: 'y_{\\text{cal}} = 68.40 - 1.85 = 66.55\\,^{\\circ}\\text{C}',
-          explanation: 'Apply the offset trim to the raw oil sump measurement.'
+          explanation:
+            'Substituting the raw oil-sump reading $y_{\\text{raw}} = 68.40\\,^{\\circ}\\text{C}$ yields the true bearing oil temperature:'
         },
         {
           stepNumber: 4,
           title: 'Evaluate Relative Measurement Error Removed',
           math: '\\%\\,\\text{Error} = \\frac{68.40 - 66.55}{66.55} \\times 100\\% = \\frac{1.85}{66.55} \\times 100\\% = +2.78\\%',
-          explanation: 'Single-point trim prevents a +2.78% false high-temperature trip warning.'
+          explanation:
+            'Dividing the removed offset error by the true oil temperature gives the relative error avoided:'
         }
       ],
       finalAnswer: 'Offset = +1.85 °C | True Bearing Oil Temp = 66.55 °C (2.78% error fixed)',
@@ -1225,25 +1235,29 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Compute Actual Calibrated Sensitivity Slope (S)',
           math: 'S = \\frac{y_2 - y_1}{x_2 - x_1} = \\frac{8.65 - 1.45}{90.0 - 10.0} = \\frac{7.20\\text{ V}}{80.0\\text{ bar}} = 0.090\\text{ V/bar}',
-          explanation: 'Sensitivity has degraded by 10% below the factory 0.100 V/bar rating.'
+          explanation:
+            'We know that two calibration points determine the actual straight-line slope $S = \\Delta y / \\Delta x$, so substituting the two deadweight test points gives:'
         },
         {
           stepNumber: 2,
           title: 'Calculate Zero-Pressure Intercept (y0)',
           math: 'y_0 = y_1 - S \\cdot x_1 = 1.45 - 0.090 \\times 10.0 = 1.45 - 0.90 = +0.55\\text{ V}',
-          explanation: 'Even at 0.0 bar, the transducer outputs a +0.55 V zero offset.'
+          explanation:
+            'Using point $(x_1, y_1)$ in the linear equation $y_1 = S x_1 + y_0$ recovers the zero-pressure intercept:'
         },
         {
           stepNumber: 3,
           title: 'Invert Line to Find True Pressure at y_raw = 6.85 V',
           math: 'P_{\\text{true}} = \\frac{y_{\\text{raw}} - y_0}{S} = \\frac{6.85 - 0.55}{0.090} = \\frac{6.30}{0.090} = 70.0\\text{ bar}',
-          explanation: 'Correcting both intercept (+0.55 V) and slope (0.090 V/bar) recovers exact pressure.'
+          explanation:
+            'Inverting the calibrated equation $y = S P + y_0$ for the field reading $6.85\\text{ V}$ yields the true pressure:'
         },
         {
           stepNumber: 4,
           title: 'Compare Against Uncalibrated Nominal Rating',
           math: 'P_{\\text{naive}} = \\frac{6.85\\text{ V}}{0.100\\text{ V/bar}} = 68.5\\text{ bar} \\implies \\text{Error Avoided} = 1.5\\text{ bar}',
-          explanation: 'Using factory specs without two-point calibration would under-read pressure by 1.5 bar.'
+          explanation:
+            'Comparing against the nominal factory rating ($0.100\\text{ V/bar}$) shows how much error calibration prevented:'
         }
       ],
       finalAnswer: 'S = 0.090 V/bar | y0 = +0.55 V | P_true = 70.0 bar (1.5 bar avoided)',
@@ -1316,25 +1330,29 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Compute Least-Squares Sensitivity Slope (m)',
           math: 'm = \\frac{5(120.92) - (20)(20.30)}{5(120) - 20^2} = \\frac{604.60 - 406.00}{600 - 400} = \\frac{198.60}{200} = 0.993\\text{ mV/kN}',
-          explanation: 'Best-fit sensitivity across all 5 load steps is 0.993 mV/kN.'
+          explanation:
+            'We know that ordinary least squares finds the best-fit slope across all $N = 5$ calibration points, so substituting the sums gives:'
         },
         {
           stepNumber: 2,
           title: 'Compute Best-Fit Zero Intercept (c)',
           math: 'c = \\bar{y} - m\\bar{x} = \\frac{20.30}{5} - 0.993\\left(\\frac{20}{5}\\right) = 4.060 - 3.972 = +0.088\\text{ mV}',
-          explanation: 'Calibration model: ŷ = 0.993·x + 0.088 mV.'
+          explanation:
+            'Using the mean values $\\bar{x}$ and $\\bar{y}$, we obtain the best-fit zero intercept $c$ for $\\hat{y} = 0.993x + 0.088\\text{ mV}$:'
         },
         {
           stepNumber: 3,
           title: 'Find Peak Residual & % Non-Linearity (at x = 6 kN)',
-          math: '\\hat{y}(6) = 0.993(6)+0.088 = 6.046\\text{ mV} \\;\\Rightarrow\\; \\%\\%\\text{NL} = \\frac{|5.980 - 6.046|}{8.06 - 0.10}\\times 100\\% = 0.83\\%\\text{ FSO}',
-          explanation: 'Predicted values [0.088, 2.074, 4.060, 6.046, 8.032] show max deviation 0.066 mV at 6 kN.'
+          math: '\\hat{y}(6) = 0.993(6)+0.088 = 6.046\\text{ mV} \\;\\Rightarrow\\; \\%\\text{NL} = \\frac{|5.980 - 6.046|}{8.06 - 0.10}\\times 100\\% = 0.83\\%\\text{ FSO}',
+          explanation:
+            'Comparing measured outputs against predictions reveals the maximum residual $0.066\\text{ mV}$ at $x = 6\\text{ kN}$, which normalized to full scale gives:'
         },
         {
           stepNumber: 4,
           title: 'Invert Calibrated Line for Field Output y = 5.053 mV',
           math: 'x_{\\text{true}} = \\frac{y_{\\text{meas}} - c}{m} = \\frac{5.053 - 0.088}{0.993} = \\frac{4.965}{0.993} = 5.00\\text{ kN}',
-          explanation: 'Using the calibrated OLS line recovers an exact load of 5.00 kN.'
+          explanation:
+            'Solving the fitted equation $\\hat{y} = mx + c$ for $x$ at the field reading $5.053\\text{ mV}$ yields the true applied force:'
         }
       ],
       finalAnswer: 'ŷ = 0.993x + 0.088 mV | %NL = 0.83% FSO | Field Load = 5.00 kN',
@@ -1670,25 +1688,29 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Calculate Type A Uncertainty (uA)',
           math: 'u_A = \\frac{s}{\\sqrt{N}} = \\frac{0.60\\,^{\\circ}\\text{C}}{\\sqrt{9}} = \\frac{0.60}{3} = 0.200\\,^{\\circ}\\text{C}',
-          explanation: 'Divide sample standard deviation s by √N = √9 = 3.'
+          explanation:
+            'We know that Type A random uncertainty is the standard error of the mean, obtained by dividing sample standard deviation $s$ by $\\sqrt{N}$:'
         },
         {
           stepNumber: 2,
           title: 'Calculate Type B Uncertainty (uB)',
           math: 'u_B = \\frac{a}{\\sqrt{3}} = \\frac{0.30\\,^{\\circ}\\text{C}}{1.732} = 0.173\\,^{\\circ}\\text{C}',
-          explanation: 'Use the Rectangular divisor √3 for manufacturer datasheet tolerance ±0.30 °C.'
+          explanation:
+            'For a rectangular datasheet tolerance $\\pm a$, we divide half-width $a = 0.30\\,^{\\circ}\\text{C}$ by $\\sqrt{3}$:'
         },
         {
           stepNumber: 3,
           title: 'Calculate Combined Standard Uncertainty (uc)',
           math: 'u_c = \\sqrt{u_A^2 + u_B^2} = \\sqrt{0.200^2 + 0.173^2} = \\sqrt{0.0400 + 0.0300} = 0.265\\,^{\\circ}\\text{C}',
-          explanation: 'Combine Type A and Type B 1-sigma uncertainties in quadrature via Root-Sum-Square (RSS).'
+          explanation:
+            'Combining the independent Type A and Type B standard uncertainties in quadrature (RSS) yields:'
         },
         {
           stepNumber: 4,
           title: 'Calculate Expanded Uncertainty (U = k · uc)',
           math: 'U = 2 \\times 0.265\\,^{\\circ}\\text{C} = 0.53\\,^{\\circ}\\text{C}',
-          explanation: 'Multiply combined standard uncertainty uc by coverage factor k = 2.'
+          explanation:
+            'Finally, multiplying combined standard uncertainty $u_c$ by coverage factor $k = 2$ gives the 95% confidence interval:'
         }
       ],
       finalAnswer: 'Reported Result = 150.00 ± 0.53 °C (k = 2, 95% confidence)',
@@ -1811,19 +1833,22 @@ export const SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Apply the Voltmeter Loading Equation',
           math: 'V_{\\text{measured}} = V_{\\text{true}} \\times \\frac{R_m}{R_s + R_m} = 10.0\\text{ V} \\times \\frac{100\\text{ k}\\Omega}{100\\text{ k}\\Omega + 100\\text{ k}\\Omega}',
-          explanation: 'Substitute the given values into the voltage divider formula.'
+          explanation:
+            'We know that connecting a voltmeter places $R_m$ in series with source resistance $R_s$, so substituting into the voltage-divider loading formula gives:'
         },
         {
           stepNumber: 2,
           title: 'Calculate Measured Voltage',
           math: 'V_{\\text{measured}} = 10.0\\text{ V} \\times \\frac{100}{200} = 10.0 \\times 0.50 = 5.00\\text{ V}',
-          explanation: 'Because Rm equals Rs, exactly half the voltage drops across the internal source resistance!'
+          explanation:
+            'Evaluating the resistance ratio shows that half the true voltage is lost across $R_s$ because $R_m = R_s$:'
         },
         {
           stepNumber: 3,
           title: 'Compute Percentage Loading Error',
           math: '\\% \\text{Error} = \\frac{5.00\\text{ V} - 10.00\\text{ V}}{10.00\\text{ V}} \\times 100\\% = -50.0\\%',
-          explanation: 'The meter reading is 50% lower than the true voltage!'
+          explanation:
+            'Comparing the meter indication to the open-circuit voltage gives the percentage loading error:'
         }
       ],
       finalAnswer: 'Vmeasured = 5.00 V (Massive -50% Loading Error!)',

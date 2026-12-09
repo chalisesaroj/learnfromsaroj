@@ -569,9 +569,11 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
 
                 {/* Author Credit Banner */}
                 <div className="flex items-center gap-3 pt-2 pb-4 border-b border-slate-200 dark:border-slate-800">
-                  <div className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md">
-                    SC
-                  </div>
+                  <img
+                    src={resolvePublicAssetUrl('/assets/aistudio/100086943_3246502062068324_794880979134054400_n_2ec935fb.jpg')}
+                    alt="Er. Saroj Chalise"
+                    className="w-11 h-11 rounded-full object-cover object-top border border-indigo-200 dark:border-indigo-800 shadow-xs shrink-0"
+                  />
                   <div>
                     <div className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <span>Er. Saroj Chalise</span>

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Play, Pause, RotateCcw, Gauge, Wind, Eye, Radio } from 'lucide-react';
+import { Play, Pause, RotateCcw, Gauge, Wind, Eye, Radio, Activity } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
 
-export type Unit4SimType = 'manometer' | 'obstruction' | 'flow_vis' | 'field_wave';
+export type Unit4SimType = 'manometer' | 'obstruction' | 'flow_vis' | 'field_wave' | 'vibration' | 'bourdon';
 
 interface Unit4InteractiveSimsProps {
   simType: Unit4SimType;
@@ -30,374 +30,1017 @@ const useAnimationTick = (playing: boolean) => {
 // ============================================================================
 // 1. MANOMETER ORIENTATION, FLUID VELOCITY & PRESSURE SIMULATOR
 // ============================================================================
-type ManometerMode = 'vertical' | 'inclined' | 'well' | 'differential';
+type ConnectionMode = 'open' | 'differential';
+type ManometerMode = 'vertical' | 'inclined' | 'well' | 'inverted';
+type PipeFluidKey = 'air' | 'water' | 'oil';
+type GaugeFluidKey = 'mercury' | 'red_oil' | 'blue_water' | 'trapped_air';
+type PulseIntensity = 'gentle' | 'surge';
 
-const MANO_FLUIDS = {
-  water: { name: 'Water', rho: 1000, color: '#0ea5e9', stroke: '#0369a1' },
-  oil: { name: 'Oil', rho: 820, color: '#ef4444', stroke: '#b91c1c' },
-  mercury: { name: 'Mercury', rho: 13600, color: '#64748b', stroke: '#334155' }
+const PIPE_FLUIDS: Record<
+  PipeFluidKey,
+  { name: string; rho: number; fill: string; tapFill: string; flowStroke: string; dotColor: string }
+> = {
+  air: {
+    name: 'Air',
+    rho: 1.225,
+    fill: '#f0f9ff',
+    tapFill: '#e0f2fe',
+    flowStroke: '#0284c7',
+    dotColor: '#0369a1'
+  },
+  water: {
+    name: 'Water',
+    rho: 1000,
+    fill: '#bae6fd',
+    tapFill: '#7dd3fc',
+    flowStroke: '#0369a1',
+    dotColor: '#1e40af'
+  },
+  oil: {
+    name: 'Light Oil',
+    rho: 850,
+    fill: '#fef3c7',
+    tapFill: '#fde68a',
+    flowStroke: '#d97706',
+    dotColor: '#b45309'
+  }
+};
+
+const GAUGE_FLUIDS: Record<
+  GaugeFluidKey,
+  { name: string; rho: number; color: string; stroke: string }
+> = {
+  mercury: { name: 'Mercury', rho: 13600, color: '#64748b', stroke: '#1e293b' },
+  red_oil: { name: 'Red Oil', rho: 820, color: '#ef4444', stroke: '#991b1b' },
+  blue_water: { name: 'Blue Water', rho: 1000, color: '#2563eb', stroke: '#1e3a8a' },
+  trapped_air: { name: 'Air Pocket', rho: 1.225, color: '#fef9c3', stroke: '#ca8a04' }
 };
 
 const ManometerSimulator: React.FC = () => {
-  const [mode, setMode] = useState<ManometerMode>('inclined');
-  const [manoFluid, setManoFluid] = useState<keyof typeof MANO_FLUIDS>('oil');
-  const [flowVelocity, setFlowVelocity] = useState<number>(18);
-  const [angleDeg, setAngleDeg] = useState<number>(30);
-  const [areaRatio, setAreaRatio] = useState<number>(0.05);
+  const [connection, setConnection] = useState<ConnectionMode>('open');
+  const [mode, setMode] = useState<ManometerMode>('vertical');
+  const [pipeFluid, setPipeFluid] = useState<PipeFluidKey>('air');
+  const [gaugeFluid, setGaugeFluid] = useState<GaugeFluidKey>('red_oil');
+  const [pulseIntensity, setPulseIntensity] = useState<PulseIntensity>('gentle');
   const [playing, setPlaying] = useState<boolean>(true);
   const tick = useAnimationTick(playing);
 
   const g = 9.81;
-  const rhoProcess = mode === 'differential' ? 1000 : 1.225;
-  const rhoMano = MANO_FLUIDS[manoFluid].rho;
-  const fluidStyle = MANO_FLUIDS[manoFluid];
+
+  const handleConnectionChange = (nextConn: ConnectionMode) => {
+    setConnection(nextConn);
+    if (nextConn === 'open' && mode === 'inverted') {
+      setMode('vertical');
+      if (gaugeFluid === 'trapped_air') setGaugeFluid('mercury');
+    }
+  };
+
+  const handleModeChange = (nextMode: ManometerMode) => {
+    setMode(nextMode);
+    if (nextMode === 'inverted') {
+      setConnection('differential');
+      if (pipeFluid === 'air') setPipeFluid('water');
+      if (gaugeFluid === 'mercury' || gaugeFluid === 'blue_water') {
+        setGaugeFluid('red_oil');
+      }
+    } else {
+      if (gaugeFluid === 'trapped_air') setGaugeFluid('mercury');
+      if (pipeFluid === 'water' && (gaugeFluid === 'red_oil' || gaugeFluid === 'blue_water')) {
+        setGaugeFluid('mercury');
+      }
+      if (pipeFluid === 'oil' && gaugeFluid === 'red_oil') {
+        setGaugeFluid('mercury');
+      }
+    }
+  };
+
+  const handlePipeFluidChange = (nextPipe: PipeFluidKey) => {
+    if (mode === 'inverted' && nextPipe === 'air') return;
+    setPipeFluid(nextPipe);
+    if (mode === 'inverted') {
+      if (nextPipe === 'oil' && gaugeFluid === 'red_oil') setGaugeFluid('trapped_air');
+    } else {
+      if (nextPipe === 'water' && gaugeFluid !== 'mercury') setGaugeFluid('mercury');
+      if (nextPipe === 'oil' && gaugeFluid === 'red_oil') setGaugeFluid('mercury');
+      if (nextPipe === 'air' && gaugeFluid === 'trapped_air') setGaugeFluid('red_oil');
+    }
+  };
+
+  const handleGaugeFluidChange = (nextGauge: GaugeFluidKey) => {
+    if (mode === 'inverted') {
+      if (nextGauge === 'mercury' || nextGauge === 'blue_water') return;
+      if (pipeFluid === 'oil' && nextGauge === 'red_oil') return;
+    } else {
+      if (nextGauge === 'trapped_air') return;
+      if (pipeFluid === 'water' && nextGauge !== 'mercury') return;
+      if (pipeFluid === 'oil' && nextGauge === 'red_oil') return;
+    }
+    setGaugeFluid(nextGauge);
+  };
+
+  const pStyle = PIPE_FLUIDS[pipeFluid];
+  const gStyle = GAUGE_FLUIDS[gaugeFluid];
+  const rhoProcess = pStyle.rho;
+  const rhoMano = gStyle.rho;
+
+  // Fluctuating pipe static pressure P(t) while flow direction remains strictly forward (L -> R)
+  const oscWave =
+    0.55 +
+    0.29 * Math.sin(tick * 1.15) +
+    0.15 * Math.sin(tick * 2.35 + 0.8);
+  const oscDeriv =
+    0.29 * 1.15 * Math.cos(tick * 1.15) +
+    0.15 * 2.35 * Math.cos(tick * 2.35 + 0.8);
+  const fluctFrac = Math.max(
+    0.08,
+    Math.min(0.98, pulseIntensity === 'surge' ? 0.1 + oscWave * 0.9 : 0.22 + oscWave * 0.62)
+  );
+  const isRising = oscDeriv >= 0;
+
+  const angleDeg = 30;
+  const thetaRad = (angleDeg * Math.PI) / 180;
+  const sinTheta = Math.sin(thetaRad);
+  const areaRatio = 0.05; // fixed well ratio A2 / A1
 
   const calc = useMemo(() => {
-    const vEff = mode === 'differential' ? flowVelocity * 0.14 : flowVelocity;
-    const deltaP = 0.5 * rhoProcess * vEff * vEff;
-    const effectiveRhoDiff = Math.max(200, rhoMano - (mode === 'differential' ? rhoProcess : 1.2));
-    const hMeters = deltaP / (effectiveRhoDiff * g);
-    const hMm = hMeters * 1000;
+    // Representative fluctuating pressure P_drive (Pa) scaled realistically to selected gauge liquid
+    const maxTargetP =
+      gaugeFluid === 'mercury'
+        ? 11000
+        : gaugeFluid === 'trapped_air'
+        ? 450
+        : mode === 'inclined'
+        ? 380
+        : 900;
+    const pTarget = (0.18 + 0.82 * fluctFrac) * maxTargetP;
 
-    const thetaRad = (angleDeg * Math.PI) / 180;
-    const sinTheta = Math.max(0.15, Math.sin(thetaRad));
-    const slantLengthMm = mode === 'inclined' ? hMm / sinTheta : hMm;
-    const wellDropMm = mode === 'well' ? hMm * (areaRatio / (1 + areaRatio)) : hMm / 2;
-    const wellRiseMm = mode === 'well' ? hMm * (1 / (1 + areaRatio)) : hMm / 2;
-    const sensitivityGain = mode === 'inclined' ? 1 / sinTheta : 1;
+    const isOpenLiquidPipe = connection === 'open' && pipeFluid !== 'air';
+    const h0 = 0.08; // 80 mm vertical drop from pipe centerline to datum / well surface
 
-    let formulaLatex = String.raw`\Delta P = (\rho_m - \rho_f)\,g\,h`;
-    if (mode === 'inclined') {
-      formulaLatex = String.raw`\Delta P = (\rho_m - \rho_f)\,g\,L\,\sin\theta`;
-    } else if (mode === 'well') {
-      formulaLatex = String.raw`\Delta P = \rho_m\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right)`;
-    } else if (mode === 'differential') {
-      formulaLatex = String.raw`P_A - P_B = (\rho_m - \rho_f)\,g\,h`;
+    let dhMeters = 0;
+    let haMeters = h0;
+
+    if (connection === 'open') {
+      if (pipeFluid === 'air') {
+        // Open to atm with gas in pipe: P1 = ρₘ g Δh
+        dhMeters = pTarget / (rhoMano * g);
+      } else {
+        // Open to atm with liquid in pipe: P1 + ρ_f g h_a = ρₘ g Δh
+        if (mode === 'vertical') {
+          dhMeters = (pTarget + rhoProcess * g * h0) / ((rhoMano - 0.5 * rhoProcess) * g);
+          haMeters = h0 + 0.5 * dhMeters;
+        } else if (mode === 'well') {
+          const dropFrac = areaRatio / (1 + areaRatio);
+          dhMeters = (pTarget + rhoProcess * g * h0) / ((rhoMano - dropFrac * rhoProcess) * g);
+          haMeters = h0 + dropFrac * dhMeters;
+        } else {
+          dhMeters = (pTarget + rhoProcess * g * h0) / (rhoMano * g);
+          haMeters = h0;
+        }
+      }
+    } else {
+      // Differential (two taps at equal pipe elevation): ΔP = |ρₘ - ρ_f| g Δh
+      const rhoDiff =
+        mode === 'inverted' ? Math.max(1, rhoProcess - rhoMano) : Math.max(1, rhoMano - rhoProcess);
+      dhMeters = pTarget / (rhoDiff * g);
+    }
+
+    const dhMm = dhMeters * 1000;
+    const haMm = haMeters * 1000;
+    const slantL_Mm = mode === 'inclined' ? dhMm / sinTheta : dhMm;
+    const slantL_M = slantL_Mm / 1000;
+    const h1WellMm = mode === 'well' ? dhMm * (areaRatio / (1 + areaRatio)) : dhMm / 2;
+    const h2WellMm = mode === 'well' ? dhMm * (1 / (1 + areaRatio)) : dhMm / 2;
+    const h2WellM = h2WellMm / 1000;
+
+    // Recalculate Pressure strictly from observed height(s) & densities
+    let pCalcFromHeight = 0;
+    if (connection === 'open') {
+      const grossTerm =
+        mode === 'inclined'
+          ? rhoMano * g * slantL_M * sinTheta
+          : mode === 'well'
+          ? rhoMano * g * h2WellM * (1 + areaRatio)
+          : rhoMano * g * dhMeters;
+      pCalcFromHeight = isOpenLiquidPipe ? grossTerm - rhoProcess * g * haMeters : grossTerm;
+    } else {
+      const rhoDiff =
+        mode === 'inverted' ? Math.max(1, rhoProcess - rhoMano) : Math.max(1, rhoMano - rhoProcess);
+      pCalcFromHeight =
+        mode === 'inclined'
+          ? rhoDiff * g * slantL_M * sinTheta
+          : mode === 'well'
+          ? rhoDiff * g * h2WellM * (1 + areaRatio)
+          : rhoDiff * g * dhMeters;
+    }
+
+    let formulaLatex = String.raw`\Delta P = (\rho_m - \rho_f)\,g\,\Delta h`;
+    if (connection === 'open') {
+      if (pipeFluid === 'air') {
+        if (mode === 'inclined') {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,L\sin\theta`;
+        } else if (mode === 'well') {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right)`;
+        } else {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,\Delta h`;
+        }
+      } else {
+        if (mode === 'inclined') {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,L\sin\theta - \rho_f\,g\,h_a`;
+        } else if (mode === 'well') {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right) - \rho_f\,g\,h_a`;
+        } else {
+          formulaLatex = String.raw`P_1 = \rho_m\,g\,\Delta h - \rho_f\,g\,h_a`;
+        }
+      }
+    } else {
+      if (mode === 'inclined') {
+        formulaLatex = String.raw`P_1 - P_2 = (\rho_m - \rho_f)\,g\,L\sin\theta`;
+      } else if (mode === 'well') {
+        formulaLatex = String.raw`P_1 - P_2 = (\rho_m - \rho_f)\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right)`;
+      } else if (mode === 'inverted') {
+        formulaLatex = String.raw`P_1 - P_2 = (\rho_f - \rho_m)\,g\,\Delta h`;
+      } else {
+        formulaLatex = String.raw`P_1 - P_2 = (\rho_m - \rho_f)\,g\,\Delta h`;
+      }
     }
 
     return {
-      vEff,
-      deltaP,
-      effectiveRhoDiff,
-      hMm,
-      slantLengthMm,
-      wellDropMm,
-      wellRiseMm,
-      sensitivityGain,
+      isOpenLiquidPipe,
+      dhMeters,
+      dhMm,
+      haMeters,
+      haMm,
+      slantL_Mm,
+      slantL_M,
+      h1WellMm,
+      h2WellMm,
+      h2WellM,
+      pCalcFromHeight,
       formulaLatex
     };
-  }, [mode, flowVelocity, angleDeg, areaRatio, rhoMano, rhoProcess]);
+  }, [connection, mode, pipeFluid, gaugeFluid, fluctFrac, rhoMano, rhoProcess, sinTheta]);
 
-  const normDeflect = Math.min(1, calc.hMm / 120);
-  const pxShift = normDeflect * 64;
-  const thetaRad = (angleDeg * Math.PI) / 180;
+  const visFrac = Math.max(0.12, Math.min(0.95, fluctFrac));
+  const pressureLabel = connection === 'open' ? 'P₁' : 'ΔP';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full">
-      {/* Left Interactive Stage */}
+      {/* Left Interactive Sketch & Live Calculation */}
       <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800 flex-wrap">
           <div className="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-slate-100">
             <Gauge className="w-5 h-5 text-blue-600 dark:text-cyan-400 shrink-0" />
-            <span>Hydrostatic Column &amp; Flow Tap</span>
+            <span>
+              {connection === 'open'
+                ? 'Single-Point Gauge (One End Open to Atm)'
+                : 'Differential Pressure (Two Pipe Taps)'}
+            </span>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
+            <span
+              className={`px-2 py-0.5 rounded text-[16px] font-bold ${
+                isRising
+                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                  : 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+              }`}
+            >
+              {isRising ? '▲ Δh Rising' : '▼ Δh Falling'}
+            </span>
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
               className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer hover:border-blue-500"
             >
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{playing ? 'Pause' : 'Play'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFlowVelocity(18);
-                setAngleDeg(30);
-                setAreaRatio(0.05);
-              }}
-              className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer hover:border-blue-500"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Reset</span>
+              <span>{playing ? 'Freeze' : 'Resume'}</span>
             </button>
           </div>
         </div>
 
-        <svg viewBox="0 0 640 360" className="w-full h-auto max-h-[360px] my-1 select-none">
-          <rect width="640" height="360" rx="10" fill="#ffffff" />
+        <svg viewBox="0 0 640 368" className="w-full h-auto max-h-[372px] my-1 select-none">
+          <defs>
+            <marker id="manoArrowRedStart" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 6 0 L 0 3 L 6 6 z" fill="#dc2626" />
+            </marker>
+            <marker id="manoArrowRedEnd" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626" />
+            </marker>
+            <marker id="manoArrowBlueStart" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 6 0 L 0 3 L 6 6 z" fill="#0369a1" />
+            </marker>
+            <marker id="manoArrowBlueEnd" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#0369a1" />
+            </marker>
+            <marker id="manoArrowSlateStart" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 6 0 L 0 3 L 6 6 z" fill="#475569" />
+            </marker>
+            <marker id="manoArrowSlateEnd" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#475569" />
+            </marker>
+            <marker id="pipeFlowArrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <path d="M 0 0 L 7 3.5 L 0 7 z" fill={pStyle.dotColor} />
+            </marker>
+          </defs>
 
-          {/* Top Process Flow Duct / Pipe */}
-          <rect x="24" y="18" width="592" height="68" rx="8" fill="#eff6ff" stroke="#3b82f6" strokeWidth="2" />
-          <line x1="24" y1="18" x2="616" y2="18" stroke="#1e40af" strokeWidth="3" />
-          <line x1="24" y1="86" x2="616" y2="86" stroke="#1e40af" strokeWidth="3" />
-          <text x="36" y="42" fontSize="19" fontWeight="700" fill="#1e3a8a">
-            {mode === 'differential' ? 'Liquid Pipe' : 'Air Duct'} · v = {calc.vEff.toFixed(1)} m/s
-          </text>
+          <rect width="640" height="368" rx="10" fill="#ffffff" />
 
-          {/* Animated Flow Particles in Pipe */}
-          {Array.from({ length: 11 }).map((_, idx) => {
-            const speedPx = Math.max(15, flowVelocity * 5.2);
-            const xPos = 35 + ((idx * 54 + tick * speedPx) % 565);
-            const yPos = 54 + ((idx % 3) - 1) * 12;
-            return (
-              <g key={idx}>
-                <circle cx={xPos} cy={yPos} r="3.5" fill="#2563eb" opacity="0.75" />
-                <line
-                  x1={xPos - 14}
-                  y1={yPos}
-                  x2={xPos - 4}
-                  y2={yPos}
-                  stroke="#3b82f6"
-                  strokeWidth="1.5"
-                  opacity="0.6"
-                />
-              </g>
-            );
-          })}
-
-          {/* Pressure Taps from Pipe to Manometer */}
-          {mode === 'differential' ? (
-            <>
-              <path d="M 160 86 L 160 155" stroke="#dc2626" strokeWidth="6" fill="none" />
-              <path d="M 160 86 L 160 155" stroke="#fecaca" strokeWidth="2.5" fill="none" />
-              <circle cx="160" cy="86" r="4.5" fill="#dc2626" />
-              <text x="172" y="114" fontSize="19" fontWeight="700" fill="#b91c1c">
-                P₁ High
-              </text>
-
-              <polygon points="350,20 410,36 470,20" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
-              <polygon points="350,84 410,68 470,84" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5" />
-              <path d="M 410 84 L 410 155" stroke="#0284c7" strokeWidth="6" fill="none" />
-              <path d="M 410 84 L 410 155" stroke="#bae6fd" strokeWidth="2.5" fill="none" />
-              <circle cx="410" cy="84" r="4.5" fill="#0284c7" />
-              <text x="422" y="114" fontSize="19" fontWeight="700" fill="#0369a1">
-                P₂ Throat
-              </text>
-            </>
-          ) : (
-            <>
-              <path d="M 160 86 L 160 54 L 195 54" stroke="#dc2626" strokeWidth="5" fill="none" strokeLinecap="round" />
-              <path d="M 160 86 L 160 155" stroke="#dc2626" strokeWidth="6" fill="none" />
-              <text x="172" y="114" fontSize="19" fontWeight="700" fill="#b91c1c">
-                P_total
-              </text>
-
-              <text x="360" y="114" fontSize="19" fontWeight="700" fill="#475569">
-                P_ref (Static)
-              </text>
-            </>
-          )}
-
-          {/* ================= MANOMETER GEOMETRIES ================= */}
-          {(mode === 'vertical' || mode === 'differential') && (
+          {/* ================= TOP PIPE (all modes except inverted) ================= */}
+          {mode !== 'inverted' && (
             <g>
-              <path
-                d="M 160 150 L 160 305 A 90 40 0 0 0 340 305 L 340 150"
-                fill="none"
-                stroke="#334155"
-                strokeWidth="26"
-                strokeLinecap="round"
+              <rect x="24" y="14" width="592" height="64" rx="6" fill={pStyle.fill} stroke="#1e293b" strokeWidth="2.5" />
+              {/* Graphical Pressure Shading inside Pipe (intensifies as pressure rises) */}
+              <rect
+                x="26"
+                y="16"
+                width="588"
+                height="60"
+                rx="4"
+                fill="#ef4444"
+                opacity={0.03 + visFrac * 0.22}
               />
-              <path
-                d="M 160 150 L 160 305 A 90 40 0 0 0 340 305 L 340 150"
-                fill="none"
-                stroke="#f8fafc"
-                strokeWidth="20"
-                strokeLinecap="round"
-              />
-              <path
-                d={`M 160 ${232 + pxShift * 0.55} L 160 305 A 90 40 0 0 0 340 305 L 340 ${232 - pxShift * 0.55}`}
-                fill="none"
-                stroke={fluidStyle.color}
-                strokeWidth="17"
-              />
-              <line x1="130" y1="232" x2="375" y2="232" stroke="#94a3b8" strokeDasharray="4,4" strokeWidth="1.5" />
-              <line
-                x1="145"
-                y1={232 + pxShift * 0.55}
-                x2="395"
-                y2={232 + pxShift * 0.55}
-                stroke="#0f172a"
-                strokeDasharray="3,3"
-                strokeWidth="1.2"
-              />
-              <line
-                x1="340"
-                y1={232 - pxShift * 0.55}
-                x2="395"
-                y2={232 - pxShift * 0.55}
-                stroke="#0f172a"
-                strokeDasharray="3,3"
-                strokeWidth="1.2"
-              />
-              <line
-                x1="385"
-                y1={232 - pxShift * 0.55}
-                x2="385"
-                y2={232 + pxShift * 0.55}
-                stroke="#dc2626"
-                strokeWidth="2.5"
-              />
-              <text x="396" y="238" fontSize="20" fontWeight="800" fill="#dc2626">
-                h = {calc.hMm.toFixed(1)} mm
+
+              {/* Constant-speed Strictly Forward Flow Streamlines (L -> R, NEVER reverses!) */}
+              {Array.from({ length: 8 }).map((_, idx) => {
+                const xPos = 40 + ((idx * 74 + tick * 92) % 540);
+                const distThroat = connection === 'differential' ? Math.abs(xPos - 340) : 999;
+                const squeeze = connection === 'differential' ? Math.exp(-(distThroat * distThroat) / 3600) : 0;
+                const yPos = 48 + ((idx % 2 === 0 ? -1 : 1) * (12 * (1 - squeeze * 0.45)));
+                return (
+                  <line
+                    key={idx}
+                    x1={xPos - 18}
+                    y1={yPos}
+                    x2={xPos}
+                    y2={yPos}
+                    stroke={pStyle.flowStroke}
+                    strokeWidth="2.4"
+                    markerEnd="url(#pipeFlowArrow)"
+                    opacity="0.82"
+                  />
+                );
+              })}
+
+              {/* Clear Flow Direction Badge & Graphic Pipe Pressure Bar */}
+              <text x="36" y="33" fontSize="14" fontWeight="800" fill={pStyle.dotColor}>
+                Flow (ρ_f) →
               </text>
-              {mode === 'differential' && (
-                <path d="M 410 150 L 340 150" stroke="#0284c7" strokeWidth="6" fill="none" />
+              <rect x="462" y="21" width="142" height="16" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+              <rect
+                x="464"
+                y="23"
+                width={Math.max(8, visFrac * 138)}
+                height="12"
+                rx="3"
+                fill="#ef4444"
+                opacity={0.55 + visFrac * 0.45}
+              />
+              <text x="456" y="34" fontSize="13" fontWeight="800" fill="#dc2626" textAnchor="end">
+                P₁ Pulse
+              </text>
+
+              {/* Dashed Pipe Centerline Reference when showing h_a in Open Liquid Mode */}
+              {calc.isOpenLiquidPipe && (
+                <>
+                  <line x1="24" y1="46" x2="160" y2="46" stroke="#475569" strokeDasharray="4,3" strokeWidth="1.3" />
+                  <text x="30" y="69" fontSize="12" fontWeight="700" fill="#475569">
+                    Pipe CL
+                  </text>
+                </>
+              )}
+
+              {/* Pipe Taps: 1 Tap (P1) in Open-to-Atm, 2 Taps (P1 & P2 across Venturi) in Differential */}
+              {connection === 'differential' ? (
+                <>
+                  {/* Smooth Venturi Throat at x=340 */}
+                  <polygon points="245,15 305,31 375,31 455,15" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+                  <polygon points="245,77 305,61 375,61 455,77" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+                  <circle cx="160" cy="78" r="4.5" fill="#dc2626" />
+                  <text x="174" y="106" fontSize="18" fontWeight="800" fill="#dc2626">
+                    P₁
+                  </text>
+                  <line x1="340" y1="61" x2="340" y2="78" stroke="#0369a1" strokeWidth="4" />
+                  <circle cx="340" cy="61" r="4" fill="#0369a1" />
+                  <text
+                    x={mode === 'inclined' ? 522 : 362}
+                    y="106"
+                    fontSize="18"
+                    fontWeight="800"
+                    fill="#0369a1"
+                  >
+                    P₂
+                  </text>
+                </>
+              ) : (
+                <>
+                  {/* Single Wall Tap P1 at x=160 */}
+                  <circle cx="160" cy="78" r="4.5" fill="#dc2626" />
+                  <text x="174" y="106" fontSize="18" fontWeight="800" fill="#dc2626">
+                    P₁
+                  </text>
+                  {/* Dynamic Downward Pressure-Push Indicator inside Tap P1 */}
+                  <line
+                    x1="160"
+                    y1="86"
+                    x2="160"
+                    y2={96 + visFrac * 16}
+                    stroke="#dc2626"
+                    strokeWidth="2.8"
+                    markerEnd="url(#manoArrowRedEnd)"
+                  />
+                </>
               )}
             </g>
           )}
 
-          {mode === 'inclined' && (
-            <g>
-              <rect x="132" y="205" width="58" height="106" rx="6" fill="#f8fafc" stroke="#334155" strokeWidth="3" />
-              <rect
-                x="135"
-                y={255 + pxShift * 0.14}
-                width="52"
-                height={53 - pxShift * 0.14}
-                fill={fluidStyle.color}
-                opacity="0.9"
-              />
-              <path d="M 160 150 L 160 205" stroke="#dc2626" strokeWidth="6" fill="none" />
+          {/* ================= 1. VERTICAL U-TUBE ================= */}
+          {mode === 'vertical' && (() => {
+            const datumY = 230;
+            const halfDeflPx = 8 + visFrac * 44;
+            const yLeft = datumY + halfDeflPx;
+            const yRight = datumY - halfDeflPx;
+            return (
+              <g>
+                {/* Left leg always connects to pipe P1; Right leg connects to P2 (diff) or stays OPEN (atm) */}
+                <path
+                  d={
+                    connection === 'differential'
+                      ? 'M 160 78 L 160 306 A 90 40 0 0 0 340 306 L 340 78'
+                      : 'M 160 78 L 160 306 A 90 40 0 0 0 340 306 L 340 132'
+                  }
+                  fill="none"
+                  stroke="#334155"
+                  strokeWidth="26"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={
+                    connection === 'differential'
+                      ? 'M 160 78 L 160 306 A 90 40 0 0 0 340 306 L 340 78'
+                      : 'M 160 78 L 160 306 A 90 40 0 0 0 340 306 L 340 132'
+                  }
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="20"
+                  strokeLinecap="round"
+                />
 
-              {(() => {
-                const originX = 188;
-                const originY = 298;
-                const tubeLen = 275;
-                const endX = originX + tubeLen * Math.cos(thetaRad);
-                const endY = originY - tubeLen * Math.sin(thetaRad);
-                const fillLen = Math.min(tubeLen - 16, 48 + Math.min(1, calc.slantLengthMm / 240) * 195);
-                const fillX = originX + fillLen * Math.cos(thetaRad);
-                const fillY = originY - fillLen * Math.sin(thetaRad);
-                return (
+                {/* Process Fluid (ρ_f) in Left Leg (and Right Leg only when Differential) */}
+                <path d={`M 160 78 L 160 ${yLeft}`} fill="none" stroke={pStyle.tapFill} strokeWidth="18" />
+                {connection === 'differential' ? (
+                  <path d={`M 340 78 L 340 ${yRight}`} fill="none" stroke={pStyle.tapFill} strokeWidth="18" />
+                ) : (
+                  /* Open Glass Mouth to Atmosphere */
                   <g>
-                    <line
-                      x1={originX}
-                      y1={originY}
-                      x2={endX}
-                      y2={endY}
-                      stroke="#334155"
-                      strokeWidth="18"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1={originX}
-                      y1={originY}
-                      x2={endX}
-                      y2={endY}
-                      stroke="#f8fafc"
-                      strokeWidth="12"
-                      strokeLinecap="round"
-                    />
-                    <line
-                      x1={originX}
-                      y1={originY}
-                      x2={fillX}
-                      y2={fillY}
-                      stroke={fluidStyle.color}
-                      strokeWidth="10"
-                      strokeLinecap="round"
-                    />
-                    <line x1={originX} y1={originY} x2="500" y2={originY} stroke="#64748b" strokeDasharray="4,4" strokeWidth="1.5" />
-                    <path
-                      d={`M ${originX + 65} ${originY} A 65 65 0 0 0 ${originX + 65 * Math.cos(thetaRad)} ${originY - 65 * Math.sin(thetaRad)}`}
-                      fill="none"
-                      stroke="#0f172a"
-                      strokeWidth="2"
-                    />
-                    <text x={originX + 76} y={originY - 10} fontSize="19" fontWeight="800" fill="#0f172a">
-                      θ = {angleDeg}°
-                    </text>
-
-                    <line x1={fillX} y1={fillY} x2={fillX} y2={255} stroke="#0f172a" strokeDasharray="3,3" strokeWidth="1.5" />
-                    <text
-                      x={fillX > 410 ? fillX - 12 : fillX + 10}
-                      y={Math.max(150, fillY - 10)}
-                      fontSize="19"
-                      fontWeight="800"
-                      fill="#dc2626"
-                      textAnchor={fillX > 410 ? 'end' : 'start'}
-                    >
-                      L = {calc.slantLengthMm.toFixed(0)} mm ({calc.sensitivityGain.toFixed(1)}×)
+                    <line x1="324" y1="126" x2="356" y2="126" stroke="#334155" strokeWidth="3.5" strokeLinecap="round" />
+                    <rect x="330" y="122" width="20" height="8" fill="#ffffff" />
+                    <text x="364" y="126" fontSize="16" fontWeight="800" fill="#0f172a">
+                      P_atm (Open)
                     </text>
                   </g>
-                );
-              })()}
-            </g>
-          )}
+                )}
 
-          {mode === 'well' && (
-            <g>
-              <rect x="120" y="176" width="96" height="140" rx="6" fill="#f8fafc" stroke="#334155" strokeWidth="3" />
-              <rect
-                x="123"
-                y={248 + pxShift * 0.14}
-                width="90"
-                height={65 - pxShift * 0.14}
-                fill={fluidStyle.color}
-              />
-              <path d="M 160 150 L 160 176" stroke="#dc2626" strokeWidth="6" fill="none" />
-              <text x="168" y="344" fontSize="19" fontWeight="700" fill="#334155" textAnchor="middle">
-                Well A₁
-              </text>
+                <text x="136" y="156" fontSize="17" fontWeight="800" fill={pStyle.dotColor} textAnchor="end">
+                  ρ_f
+                </text>
 
-              <path d="M 216 302 L 350 302 L 350 140" fill="none" stroke="#334155" strokeWidth="18" strokeLinecap="round" />
-              <path d="M 216 302 L 350 302 L 350 140" fill="none" stroke="#f8fafc" strokeWidth="12" strokeLinecap="round" />
-              <path
-                d={`M 213 302 L 350 302 L 350 ${248 - pxShift * 1.1}`}
-                fill="none"
-                stroke={fluidStyle.color}
-                strokeWidth="10"
-              />
-              <text x="350" y="344" fontSize="19" fontWeight="700" fill="#334155" textAnchor="middle">
-                Tube A₂
-              </text>
+                {/* Gauge Liquid (ρₘ) */}
+                <path
+                  d={`M 160 ${yLeft} L 160 306 A 90 40 0 0 0 340 306 L 340 ${yRight}`}
+                  fill="none"
+                  stroke={gStyle.color}
+                  strokeWidth="18"
+                />
+                <line x1="150" y1={yLeft} x2="170" y2={yLeft} stroke="#0f172a" strokeWidth="2.5" />
+                <line x1="330" y1={yRight} x2="350" y2={yRight} stroke="#0f172a" strokeWidth="2.5" />
 
-              <line x1="120" y1="248" x2="395" y2="248" stroke="#94a3b8" strokeDasharray="4,4" strokeWidth="1.5" />
-              <line x1="382" y1="248" x2="382" y2={248 - pxShift * 1.1} stroke="#dc2626" strokeWidth="2.5" />
-              <text x="394" y="214" fontSize="19" fontWeight="800" fill="#dc2626">
-                h₂ = {calc.wellRiseMm.toFixed(1)} mm
-              </text>
-              <text x="394" y="240" fontSize="19" fontWeight="700" fill="#475569">
-                h₁ = {calc.wellDropMm.toFixed(1)} mm
-              </text>
-            </g>
-          )}
+                {/* Optional h_a dimension when pipe carries liquid in Open-to-Atm mode */}
+                {calc.isOpenLiquidPipe && (
+                  <g>
+                    <line x1="74" y1="46" x2="160" y2="46" stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line x1="74" y1={yLeft} x2="150" y2={yLeft} stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line
+                      x1="84"
+                      y1="49"
+                      x2="84"
+                      y2={yLeft - 3}
+                      stroke="#475569"
+                      strokeWidth="2.2"
+                      markerStart="url(#manoArrowSlateStart)"
+                      markerEnd="url(#manoArrowSlateEnd)"
+                    />
+                    <text x="74" y={(46 + yLeft) / 2 + 6} fontSize="17" fontWeight="800" fill="#334155" textAnchor="end">
+                      h_a
+                    </text>
+                  </g>
+                )}
+
+                {/* Leveled Dashed Lines across both menisci */}
+                <line x1="160" y1={datumY} x2="375" y2={datumY} stroke="#94a3b8" strokeDasharray="4,4" strokeWidth="1.4" />
+                <line x1="160" y1={yLeft} x2="432" y2={yLeft} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+                <line x1="340" y1={yRight} x2="432" y2={yRight} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+
+                {/* Dimension Arrow & Pure Symbol Label Δh */}
+                <line
+                  x1="416"
+                  y1={yRight + 3}
+                  x2="416"
+                  y2={yLeft - 3}
+                  stroke="#dc2626"
+                  strokeWidth="2.6"
+                  markerStart="url(#manoArrowRedStart)"
+                  markerEnd="url(#manoArrowRedEnd)"
+                />
+                <text x="432" y={(yLeft + yRight) / 2 + 6} fontSize="22" fontWeight="800" fill="#dc2626">
+                  Δh
+                </text>
+                <text x="250" y="351" fontSize="18" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                  ρₘ
+                </text>
+              </g>
+            );
+          })()}
+
+          {/* ================= 2. INCLINED MANOMETER ================= */}
+          {mode === 'inclined' && (() => {
+            const originX = 186;
+            const zeroY = 294;
+            const tubeLen = 290;
+            const endX = originX + tubeLen * Math.cos(thetaRad);
+            const endY = zeroY - tubeLen * Math.sin(thetaRad);
+
+            const fillLen = (0.2 + visFrac * 0.68) * (tubeLen - 18);
+            const fillX = originX + fillLen * Math.cos(thetaRad);
+            const fillY = zeroY - fillLen * Math.sin(thetaRad);
+
+            const nx = -Math.sin(thetaRad);
+            const ny = -Math.cos(thetaRad);
+            const dimOff = 22;
+            const dSX = originX + nx * dimOff;
+            const dSY = zeroY + ny * dimOff;
+            const dEX = fillX + nx * dimOff;
+            const dEY = fillY + ny * dimOff;
+
+            return (
+              <g>
+                {/* Left tap tube P1 down to well */}
+                <path d="M 160 78 L 160 232" stroke="#334155" strokeWidth="14" fill="none" />
+                <path d="M 160 78 L 160 232" stroke={pStyle.tapFill} strokeWidth="9" fill="none" />
+                <text x="142" y="160" fontSize="17" fontWeight="800" fill={pStyle.dotColor} textAnchor="end">
+                  ρ_f
+                </text>
+
+                {/* Reservoir Well */}
+                <rect x="128" y="232" width="58" height="92" rx="6" fill={pStyle.tapFill} stroke="#334155" strokeWidth="3" />
+                <rect x="131" y={zeroY} width="52" height={321 - zeroY} fill={gStyle.color} />
+                <text x="157" y="314" fontSize="16" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                  ρₘ
+                </text>
+
+                {calc.isOpenLiquidPipe && (
+                  <g>
+                    <line x1="74" y1="46" x2="160" y2="46" stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line x1="74" y1={zeroY} x2="130" y2={zeroY} stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line
+                      x1="84"
+                      y1="49"
+                      x2="84"
+                      y2={zeroY - 3}
+                      stroke="#475569"
+                      strokeWidth="2.2"
+                      markerStart="url(#manoArrowSlateStart)"
+                      markerEnd="url(#manoArrowSlateEnd)"
+                    />
+                    <text x="74" y={(46 + zeroY) / 2 + 6} fontSize="17" fontWeight="800" fill="#334155" textAnchor="end">
+                      h_a
+                    </text>
+                  </g>
+                )}
+
+                {/* Differential Tap P2 to inclined tip, OR Open to Atmosphere */}
+                {connection === 'differential' ? (
+                  <g>
+                    <path d={`M 340 78 L 340 102 L 510 102 L 510 ${endY} L ${endX} ${endY}`} fill="none" stroke="#334155" strokeWidth="10" />
+                    <path d={`M 340 78 L 340 102 L 510 102 L 510 ${endY} L ${endX} ${endY}`} fill="none" stroke={pStyle.tapFill} strokeWidth="6" />
+                  </g>
+                ) : (
+                  <text x={endX + 10} y={endY + 5} fontSize="16" fontWeight="800" fill="#0f172a">
+                    P_atm (Open)
+                  </text>
+                )}
+
+                {/* Inclined Glass Tube */}
+                <line x1={originX} y1={zeroY} x2={endX} y2={endY} stroke="#334155" strokeWidth="18" strokeLinecap="round" />
+                <line
+                  x1={originX}
+                  y1={zeroY}
+                  x2={endX}
+                  y2={endY}
+                  stroke={connection === 'differential' ? pStyle.tapFill : '#ffffff'}
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                />
+                <line x1={originX} y1={zeroY} x2={fillX} y2={fillY} stroke={gStyle.color} strokeWidth="11" strokeLinecap="round" />
+
+                {/* Horizontal Datum Level Line & Upper Meniscus Level Line */}
+                <line x1="130" y1={zeroY} x2="545" y2={zeroY} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+                <line x1={fillX} y1={fillY} x2={fillX + 55} y2={fillY} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+
+                {/* Tilt Angle θ */}
+                <path
+                  d={`M ${originX + 56} ${zeroY} A 56 56 0 0 0 ${originX + 56 * Math.cos(thetaRad)} ${zeroY - 56 * Math.sin(thetaRad)}`}
+                  fill="none"
+                  stroke="#0f172a"
+                  strokeWidth="2"
+                />
+                <text x={originX + 66} y={zeroY - 10} fontSize="19" fontWeight="800" fill="#0f172a">
+                  θ
+                </text>
+
+                {/* Slant Length L Dimension Arrow */}
+                <line x1={originX} y1={zeroY} x2={dSX} y2={dSY} stroke="#0369a1" strokeWidth="1.3" strokeDasharray="2,2" />
+                <line x1={fillX} y1={fillY} x2={dEX} y2={dEY} stroke="#0369a1" strokeWidth="1.3" strokeDasharray="2,2" />
+                <line
+                  x1={dSX}
+                  y1={dSY}
+                  x2={dEX}
+                  y2={dEY}
+                  stroke="#0369a1"
+                  strokeWidth="2.2"
+                  markerStart="url(#manoArrowBlueStart)"
+                  markerEnd="url(#manoArrowBlueEnd)"
+                />
+                <text x={(dSX + dEX) / 2 + nx * 16} y={(dSY + dEY) / 2 + ny * 16} fontSize="20" fontWeight="800" fill="#0369a1" textAnchor="middle">
+                  L
+                </text>
+
+                {/* Vertical Height Difference Δh */}
+                <line
+                  x1={fillX + 34}
+                  y1={fillY + 3}
+                  x2={fillX + 34}
+                  y2={zeroY - 3}
+                  stroke="#dc2626"
+                  strokeWidth="2.5"
+                  markerStart="url(#manoArrowRedStart)"
+                  markerEnd="url(#manoArrowRedEnd)"
+                />
+                <text x={fillX + 46} y={(fillY + zeroY) / 2 + 6} fontSize="20" fontWeight="800" fill="#dc2626">
+                  Δh = L sinθ
+                </text>
+              </g>
+            );
+          })()}
+
+          {/* ================= 3. WELL-TYPE MANOMETER ================= */}
+          {mode === 'well' && (() => {
+            const datumY = 238;
+            const totalVisPx = 22 + visFrac * 78;
+            const dropPx = Math.max(5, totalVisPx * 0.14);
+            const risePx = totalVisPx - dropPx;
+            const yWell = datumY + dropPx;
+            const yTube = datumY - risePx;
+
+            return (
+              <g>
+                {/* Pipe tap P1 -> Well */}
+                <path d="M 160 78 L 160 176" stroke="#334155" strokeWidth="14" fill="none" />
+                <path d="M 160 78 L 160 176" stroke={pStyle.tapFill} strokeWidth="9" fill="none" />
+                <text x="142" y="140" fontSize="17" fontWeight="800" fill={pStyle.dotColor} textAnchor="end">
+                  ρ_f
+                </text>
+
+                {/* Wide Reservoir Well A1 */}
+                <rect x="112" y="176" width="96" height="142" rx="6" fill={pStyle.tapFill} stroke="#334155" strokeWidth="3" />
+                <rect x="115" y={yWell} width="90" height={315 - yWell} fill={gStyle.color} />
+                <text x="160" y="346" fontSize="18" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                  A₁ (ρₘ)
+                </text>
+
+                {/* Narrow Vertical Tube A2 (connected to P2 in Diff, or Open to Atm) */}
+                <path
+                  d={
+                    connection === 'differential'
+                      ? 'M 208 302 L 340 302 L 340 78'
+                      : 'M 208 302 L 340 302 L 340 124'
+                  }
+                  fill="none"
+                  stroke="#334155"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={
+                    connection === 'differential'
+                      ? 'M 208 302 L 340 302 L 340 78'
+                      : 'M 208 302 L 340 302 L 340 124'
+                  }
+                  fill="none"
+                  stroke={connection === 'differential' ? pStyle.tapFill : '#ffffff'}
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                />
+                <path d={`M 205 302 L 340 302 L 340 ${yTube}`} fill="none" stroke={gStyle.color} strokeWidth="11" />
+                <text x="340" y="346" fontSize="18" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                  A₂
+                </text>
+
+                {connection === 'open' && (
+                  <g>
+                    <line x1="326" y1="118" x2="354" y2="118" stroke="#334155" strokeWidth="3.2" strokeLinecap="round" />
+                    <rect x="331" y="114" width="18" height="7" fill="#ffffff" />
+                    <text x="362" y="122" fontSize="16" fontWeight="800" fill="#0f172a">
+                      P_atm (Open)
+                    </text>
+                  </g>
+                )}
+
+                {calc.isOpenLiquidPipe && (
+                  <g>
+                    <line x1="62" y1="46" x2="160" y2="46" stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line x1="62" y1={yWell} x2="115" y2={yWell} stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+                    <line
+                      x1="72"
+                      y1="49"
+                      x2="72"
+                      y2={yWell - 3}
+                      stroke="#475569"
+                      strokeWidth="2.2"
+                      markerStart="url(#manoArrowSlateStart)"
+                      markerEnd="url(#manoArrowSlateEnd)"
+                    />
+                    <text x="64" y={(46 + yWell) / 2 + 6} fontSize="17" fontWeight="800" fill="#334155" textAnchor="end">
+                      h_a
+                    </text>
+                  </g>
+                )}
+
+                {/* Leveled Reference Lines */}
+                <line x1="92" y1={datumY} x2="480" y2={datumY} stroke="#64748b" strokeDasharray="4,4" strokeWidth="1.5" />
+                <text x="86" y={datumY + 5} fontSize="14" fontWeight="700" fill="#64748b" textAnchor="end">
+                  Datum
+                </text>
+                <line x1="115" y1={yWell} x2="495" y2={yWell} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.4" />
+                <line x1="340" y1={yTube} x2="495" y2={yTube} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.4" />
+
+                {/* Well drop h1 */}
+                <line
+                  x1="242"
+                  y1={datumY + 1}
+                  x2="242"
+                  y2={yWell - 1}
+                  stroke="#475569"
+                  strokeWidth="2.2"
+                  markerStart="url(#manoArrowSlateStart)"
+                  markerEnd="url(#manoArrowSlateEnd)"
+                />
+                <text x="252" y={yWell + 18} fontSize="18" fontWeight="800" fill="#334155">
+                  h₁
+                </text>
+
+                {/* Tube rise h2 */}
+                <line
+                  x1="382"
+                  y1={yTube + 3}
+                  x2="382"
+                  y2={datumY - 3}
+                  stroke="#dc2626"
+                  strokeWidth="2.4"
+                  markerStart="url(#manoArrowRedStart)"
+                  markerEnd="url(#manoArrowRedEnd)"
+                />
+                <text x="392" y={(yTube + datumY) / 2 + 6} fontSize="19" fontWeight="800" fill="#dc2626">
+                  h₂
+                </text>
+
+                {/* Overall Δh = h1 + h2 */}
+                <line
+                  x1="478"
+                  y1={yTube + 3}
+                  x2="478"
+                  y2={yWell - 3}
+                  stroke="#0369a1"
+                  strokeWidth="2.5"
+                  markerStart="url(#manoArrowBlueStart)"
+                  markerEnd="url(#manoArrowBlueEnd)"
+                />
+                <text x="490" y={(yTube + yWell) / 2 + 6} fontSize="19" fontWeight="800" fill="#0369a1">
+                  Δh = h₁+h₂
+                </text>
+              </g>
+            );
+          })()}
+
+          {/* ================= 4. INVERTED U-TUBE MANOMETER ================= */}
+          {mode === 'inverted' && (() => {
+            const datumY = 165;
+            const halfDeflPx = 8 + visFrac * 44;
+            const yLeft = datumY - halfDeflPx;
+            const yRight = datumY + halfDeflPx;
+            return (
+              <g>
+                {/* Bottom Venturi Pipe with flowing heavy liquid ρ_f */}
+                <rect x="24" y="286" width="592" height="64" rx="6" fill={pStyle.fill} stroke="#1e293b" strokeWidth="2.5" />
+                <rect x="26" y="288" width="588" height="60" rx="4" fill="#ef4444" opacity={0.03 + visFrac * 0.22} />
+                <polygon points="245,287 305,303 375,303 455,287" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+                <polygon points="245,349 305,333 375,333 455,349" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+                <text x="36" y="304" fontSize="14" fontWeight="800" fill={pStyle.dotColor}>
+                  Flow (ρ_f) →
+                </text>
+                {Array.from({ length: 8 }).map((_, idx) => {
+                  const xPos = 40 + ((idx * 74 + tick * 92) % 540);
+                  const distThroat = Math.abs(xPos - 340);
+                  const squeeze = Math.exp(-(distThroat * distThroat) / 3600);
+                  const yPos = 319 + ((idx % 2 === 0 ? -1 : 1) * (12 * (1 - squeeze * 0.45)));
+                  return (
+                    <line
+                      key={idx}
+                      x1={xPos - 18}
+                      y1={yPos}
+                      x2={xPos}
+                      y2={yPos}
+                      stroke={pStyle.flowStroke}
+                      strokeWidth="2.4"
+                      markerEnd="url(#pipeFlowArrow)"
+                      opacity="0.82"
+                    />
+                  );
+                })}
+
+                {/* Taps P1 & P2 going UPWARD */}
+                <circle cx="160" cy="286" r="4.5" fill="#dc2626" />
+                <text x="132" y="274" fontSize="18" fontWeight="800" fill="#dc2626">
+                  P₁
+                </text>
+                <line x1="340" y1="286" x2="340" y2="303" stroke="#0369a1" strokeWidth="4" />
+                <circle cx="340" cy="303" r="4" fill="#0369a1" />
+                <text x="354" y="274" fontSize="18" fontWeight="800" fill="#0369a1">
+                  P₂
+                </text>
+
+                {/* Inverted U-Tube Arch */}
+                <path
+                  d="M 160 286 L 160 88 A 90 40 0 0 1 340 88 L 340 286"
+                  fill="none"
+                  stroke="#334155"
+                  strokeWidth="26"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 160 286 L 160 88 A 90 40 0 0 1 340 88 L 340 286"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="20"
+                  strokeLinecap="round"
+                />
+
+                {/* Pipe liquid ρ_f rising from bottom up to menisci */}
+                <path d={`M 160 286 L 160 ${yLeft}`} fill="none" stroke={pStyle.tapFill} strokeWidth="18" />
+                <path d={`M 340 286 L 340 ${yRight}`} fill="none" stroke={pStyle.tapFill} strokeWidth="18" />
+
+                {/* Lighter Gauge Fluid ρₘ trapped in upper arch */}
+                <path
+                  d={`M 160 ${yLeft} L 160 88 A 90 40 0 0 1 340 88 L 340 ${yRight}`}
+                  fill="none"
+                  stroke={gStyle.color}
+                  strokeWidth="18"
+                />
+                <line x1="150" y1={yLeft} x2="170" y2={yLeft} stroke="#0f172a" strokeWidth="2.5" />
+                <line x1="330" y1={yRight} x2="350" y2={yRight} stroke="#0f172a" strokeWidth="2.5" />
+                <text x="250" y="64" fontSize="18" fontWeight="800" fill={gaugeFluid === 'trapped_air' ? '#854d0e' : '#ffffff'} textAnchor="middle">
+                  ρₘ (&lt; ρ_f)
+                </text>
+
+                {/* Leveled Dashed Lines & Δh */}
+                <line x1="160" y1={yLeft} x2="432" y2={yLeft} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+                <line x1="340" y1={yRight} x2="432" y2={yRight} stroke="#0f172a" strokeDasharray="4,3" strokeWidth="1.5" />
+                <line
+                  x1="416"
+                  y1={yLeft + 3}
+                  x2="416"
+                  y2={yRight - 3}
+                  stroke="#dc2626"
+                  strokeWidth="2.6"
+                  markerStart="url(#manoArrowRedStart)"
+                  markerEnd="url(#manoArrowRedEnd)"
+                />
+                <text x="432" y={(yLeft + yRight) / 2 + 6} fontSize="22" fontWeight="800" fill="#dc2626">
+                  Δh
+                </text>
+              </g>
+            );
+          })()}
+
+          {/* Compact Fluid Legend Strip inside Sketch */}
+          {(() => {
+            const legY = mode === 'inverted' ? 16 : 286;
+            return (
+              <g>
+                <rect x="464" y={legY} width="164" height="72" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.4" />
+                <rect x="474" y={legY + 11} width="16" height="16" rx="3" fill={pStyle.tapFill} stroke={pStyle.dotColor} strokeWidth="1.5" />
+                <text x="496" y={legY + 24} fontSize="14" fontWeight="800" fill="#0f172a">
+                  Pipe: {pStyle.name} (ρ_f)
+                </text>
+                <rect x="474" y={legY + 38} width="16" height="16" rx="3" fill={gStyle.color} stroke={gStyle.stroke} strokeWidth="1.5" />
+                <text x="496" y={legY + 51} fontSize="14" fontWeight="800" fill="#0f172a">
+                  Gauge: {gStyle.name} (ρₘ)
+                </text>
+              </g>
+            );
+          })()}
         </svg>
 
-        {/* Live Formula Card */}
-        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="overflow-x-auto">
-            <MathRenderer math={calc.formulaLatex} display={false} />
+        {/* Real-Time Height -> Density -> Calculated Pressure Panel */}
+        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="overflow-x-auto">
+              <MathRenderer math={calc.formulaLatex} display={false} />
+            </div>
+            <div className="text-[18px] font-mono tabular-nums font-bold text-blue-700 dark:text-cyan-300 shrink-0">
+              Δh = {calc.dhMm.toFixed(1)} mm → {pressureLabel} = {calc.pCalcFromHeight.toFixed(1)} Pa
+            </div>
           </div>
-          <div className="text-[18px] font-mono tabular-nums font-bold text-blue-700 dark:text-cyan-300 shrink-0">
-            ΔP = {calc.deltaP.toFixed(0)} Pa · h = {calc.hMm.toFixed(1)} mm
+
+          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-300 leading-relaxed space-y-0.5">
+            <div>
+              Live Height: Δh = {calc.dhMeters.toFixed(4)} m ({calc.dhMm.toFixed(1)} mm)
+              {mode === 'inclined' ? ` · L = ${calc.slantL_M.toFixed(4)} m · θ = ${angleDeg}°` : ''}
+              {mode === 'well' ? ` · h₂ = ${calc.h2WellM.toFixed(4)} m · A₂/A₁ = ${areaRatio}` : ''}
+              {calc.isOpenLiquidPipe ? ` · h_a = ${calc.haMeters.toFixed(4)} m` : ''}
+              {' · '}Densities: ρₘ = {rhoMano} kg/m³, ρ_f = {rhoProcess} kg/m³, g = {g} m/s²
+            </div>
+            <div className="font-semibold text-slate-800 dark:text-slate-100">
+              {connection === 'open'
+                ? pipeFluid === 'air'
+                  ? mode === 'inclined'
+                    ? `Real-Time Calc: P₁ = ${rhoMano} × ${g} × ${calc.slantL_M.toFixed(4)} × sin(${angleDeg}°) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                    : mode === 'well'
+                    ? `Real-Time Calc: P₁ = ${rhoMano} × ${g} × ${calc.h2WellM.toFixed(4)} × (1 + ${areaRatio}) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                    : `Real-Time Calc: P₁ = ${rhoMano} × ${g} × ${calc.dhMeters.toFixed(4)} = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                  : mode === 'inclined'
+                  ? `Real-Time Calc: P₁ = (${rhoMano}×${g}×${calc.slantL_M.toFixed(4)}×sin${angleDeg}°) − (${rhoProcess}×${g}×${calc.haMeters.toFixed(4)}) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                  : mode === 'well'
+                  ? `Real-Time Calc: P₁ = (${rhoMano}×${g}×${calc.h2WellM.toFixed(4)}×(1+${areaRatio})) − (${rhoProcess}×${g}×${calc.haMeters.toFixed(4)}) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                  : `Real-Time Calc: P₁ = (${rhoMano}×${g}×${calc.dhMeters.toFixed(4)}) − (${rhoProcess}×${g}×${calc.haMeters.toFixed(4)}) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                : mode === 'inclined'
+                ? `Real-Time Calc: ΔP = (${rhoMano} − ${rhoProcess}) × ${g} × ${calc.slantL_M.toFixed(4)} × sin(${angleDeg}°) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                : mode === 'well'
+                ? `Real-Time Calc: ΔP = (${rhoMano} − ${rhoProcess}) × ${g} × ${calc.h2WellM.toFixed(4)} × (1 + ${areaRatio}) = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                : mode === 'inverted'
+                ? `Real-Time Calc: ΔP = (${rhoProcess} − ${rhoMano}) × ${g} × ${calc.dhMeters.toFixed(4)} = ${calc.pCalcFromHeight.toFixed(1)} Pa`
+                : `Real-Time Calc: ΔP = (${rhoMano} − ${rhoProcess}) × ${g} × ${calc.dhMeters.toFixed(4)} = ${calc.pCalcFromHeight.toFixed(1)} Pa`}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Right Control & Concept Panel */}
-      <div className="lg:col-span-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
-        <div className="space-y-3">
+      {/* Right Selection Panel (No Sliders!) */}
+      <div className="lg:col-span-5 flex flex-col justify-between gap-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+        <div className="space-y-2.5">
           <div>
-            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
-              Manometer Type
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              1. Connection Type
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['open', 'Open to Atm'],
+                  ['differential', '2-Tap Diff']
+                ] as [ConnectionMode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleConnectionChange(id)}
+                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    connection === id
+                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              2. Manometer Geometry
             </div>
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
               {(
                 [
                   ['vertical', 'Vertical U'],
-                  ['inclined', 'Inclined (θ)'],
+                  ['inclined', 'Inclined (30°)'],
                   ['well', 'Well-Type'],
-                  ['differential', 'Differential']
+                  ['inverted', 'Inverted U']
                 ] as [ManometerMode, string][]
               ).map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setMode(id)}
+                  onClick={() => handleModeChange(id)}
                   className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
                     mode === id
                       ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-cyan-400 shadow-xs'
@@ -412,95 +1055,106 @@ const ManometerSimulator: React.FC = () => {
 
           <div>
             <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Indicator Liquid
+              3. Pipe Fluid (ρ_f)
             </div>
             <div className="grid grid-cols-3 gap-1.5">
-              {(Object.keys(MANO_FLUIDS) as (keyof typeof MANO_FLUIDS)[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setManoFluid(key)}
-                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold border transition-colors cursor-pointer ${
-                    manoFluid === key
-                      ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-700 dark:text-blue-300'
-                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  {MANO_FLUIDS[key].name}
-                </button>
-              ))}
+              {(Object.keys(PIPE_FLUIDS) as PipeFluidKey[]).map((key) => {
+                const disabled = mode === 'inverted' && key === 'air';
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => handlePipeFluidChange(key)}
+                    className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                      disabled
+                        ? 'opacity-40 cursor-not-allowed bg-slate-50 border-slate-200 text-slate-400'
+                        : pipeFluid === key
+                        ? 'bg-sky-50 dark:bg-sky-950/60 border-sky-500 text-sky-800 dark:text-sky-200 cursor-pointer'
+                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer'
+                    }`}
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full border border-slate-500 shrink-0"
+                      style={{ backgroundColor: PIPE_FLUIDS[key].tapFill }}
+                    />
+                    <span>{PIPE_FLUIDS[key].name}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           <div>
-            <div className="flex justify-between text-[18px] font-semibold mb-1">
-              <span className="text-slate-700 dark:text-slate-300">Velocity (v)</span>
-              <span className="font-mono tabular-nums text-blue-600 dark:text-cyan-400">
-                {calc.vEff.toFixed(1)} m/s
-              </span>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              4. Gauge Fluid (ρₘ)
             </div>
-            <input
-              type="range"
-              min={2}
-              max={38}
-              step={0.5}
-              value={flowVelocity}
-              onChange={(e) => setFlowVelocity(Number(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer"
-            />
+            <div className="grid grid-cols-2 gap-1.5">
+              {(Object.keys(GAUGE_FLUIDS) as GaugeFluidKey[]).map((key) => {
+                const disabled =
+                  mode === 'inverted'
+                    ? key === 'mercury' || key === 'blue_water' || (pipeFluid === 'oil' && key === 'red_oil')
+                    : key === 'trapped_air' ||
+                      (pipeFluid === 'water' && key !== 'mercury') ||
+                      (pipeFluid === 'oil' && key === 'red_oil');
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => handleGaugeFluidChange(key)}
+                    className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold border transition-colors flex items-center justify-center gap-1.5 ${
+                      disabled
+                        ? 'opacity-40 cursor-not-allowed bg-slate-50 border-slate-200 text-slate-400'
+                        : gaugeFluid === key
+                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 text-blue-800 dark:text-blue-200 cursor-pointer'
+                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer'
+                    }`}
+                  >
+                    <span
+                      className="w-3 h-3 rounded-full border border-slate-500 shrink-0"
+                      style={{ backgroundColor: GAUGE_FLUIDS[key].color }}
+                    />
+                    <span>{GAUGE_FLUIDS[key].name}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {mode === 'inclined' && (
-            <div>
-              <div className="flex justify-between text-[18px] font-semibold mb-1">
-                <span className="text-slate-700 dark:text-slate-300">Angle (θ)</span>
-                <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
-                  {angleDeg}° ({calc.sensitivityGain.toFixed(1)}×)
-                </span>
-              </div>
-              <input
-                type="range"
-                min={15}
-                max={90}
-                step={5}
-                value={angleDeg}
-                onChange={(e) => setAngleDeg(Number(e.target.value))}
-                className="w-full accent-rose-600 cursor-pointer"
-              />
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              5. Pressure Pulse
             </div>
-          )}
-
-          {mode === 'well' && (
-            <div>
-              <div className="flex justify-between text-[18px] font-semibold mb-1">
-                <span className="text-slate-700 dark:text-slate-300">Ratio (A₂/A₁)</span>
-                <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
-                  {areaRatio.toFixed(2)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0.02}
-                max={0.25}
-                step={0.01}
-                value={areaRatio}
-                onChange={(e) => setAreaRatio(Number(e.target.value))}
-                className="w-full accent-amber-600 cursor-pointer"
-              />
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['gentle', 'Normal Pulse'],
+                  ['surge', 'Strong Surge']
+                ] as [PulseIntensity, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setPulseIntensity(id)}
+                  className={`px-2 py-1 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    pulseIntensity === id
+                      ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-          )}
+          </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1 text-[18px]">
-          <div className="font-bold text-slate-900 dark:text-white">How It Responds:</div>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[18px]">
           <p className="text-slate-600 dark:text-slate-300 leading-snug">
-            {mode === 'inclined'
-              ? `θ = ${angleDeg}° stretches h = ${calc.hMm.toFixed(1)} mm to L = ${calc.slantLengthMm.toFixed(0)} mm along the scale.`
-              : mode === 'well'
-              ? `Wide well A₁ concentrates motion onto one narrow scale (h₂ = ${calc.wellRiseMm.toFixed(1)} mm).`
-              : mode === 'differential'
-              ? `Faster pipe flow lowers throat pressure P₂, pulling column height h upward.`
-              : `Higher airspeed increases stagnation nose pressure, pushing the right column up.`}
+            {connection === 'open'
+              ? 'One tap (P₁) + open end (P_atm) measures gauge pressure at a single point; fluctuating pipe pressure shifts Δh up and down.'
+              : 'Two taps (P₁ & P₂) compare pressure between two points in the pipe, shifting Δh with pressure difference.'}
           </p>
         </div>
       </div>
@@ -521,29 +1175,56 @@ const ObstructionFlowSimulator: React.FC = () => {
   const tick = useAnimationTick(playing);
 
   const rho = 1000;
+  const g = 9.81;
   const pipeDiaM = 0.1;
 
   const calc = useMemo(() => {
-    const throatAreaRatio = beta * beta;
-    const v2 = v1 / throatAreaRatio;
+    const d2M = pipeDiaM * beta;
+    const area1 = Math.PI * Math.pow(pipeDiaM / 2, 2);
+    const area2 = Math.PI * Math.pow(d2M / 2, 2);
+    const v2 = v1 / (beta * beta);
     const cd = meter === 'orifice' ? 0.61 : meter === 'nozzle' ? 0.96 : 0.985;
     const permanentLossPct =
-      meter === 'orifice' ? Math.round((1 - beta * beta) * 78) : meter === 'nozzle' ? 42 : 12;
+      meter === 'orifice'
+        ? Math.round((1 - beta * beta) * 85)
+        : meter === 'nozzle'
+        ? Math.round((1 - beta * beta) * 52)
+        : 12;
 
-    const deltaP = (0.5 * rho * (v2 * v2 - v1 * v1)) / (cd * cd) * 0.65;
+    // Exact Bernoulli + Discharge Coefficient relationship matching Q = Cd * A2 * sqrt(2*dP / (rho*(1-beta^4)))
+    const deltaP = (0.5 * rho * (v2 * v2 - v1 * v1)) / (cd * cd);
     const lossPa = deltaP * (permanentLossPct / 100);
-    const area2 = Math.PI * Math.pow((pipeDiaM * beta) / 2, 2);
-    const flowLps = Math.PI * Math.pow(pipeDiaM / 2, 2) * v1 * 1000;
+    const deltaHeadM = deltaP / (rho * g);
+    const lossHeadM = lossPa / (rho * g);
+    const flowM3s = area1 * v1;
+    const flowLps = flowM3s * 1000;
 
-    return { v2, cd, permanentLossPct, deltaP, lossPa, area2, flowLps };
+    return {
+      d2M,
+      area1,
+      area2,
+      v2,
+      cd,
+      permanentLossPct,
+      deltaP,
+      lossPa,
+      deltaHeadM,
+      lossHeadM,
+      flowM3s,
+      flowLps
+    };
   }, [meter, v1, beta]);
 
-  const p1Height = 105;
-  const dropPx = Math.min(82, (calc.deltaP / 45000) * 80);
+  const p1Height = 112;
+  const dropPx = Math.min(88, Math.max(10, (calc.deltaP / 95000) * 86));
   const p2Height = Math.max(16, p1Height - dropPx);
   const p3Height = Math.max(p2Height + 4, p1Height - dropPx * (calc.permanentLossPct / 100));
 
-  const halfThroatPx = 56 * beta;
+  const pipeTop = 178;
+  const pipeCenterY = 232;
+  const pipeHalfR = 54;
+  const pipeBottom = pipeCenterY + pipeHalfR; // 286
+  const halfThroatPx = pipeHalfR * beta;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full">
@@ -563,73 +1244,66 @@ const ObstructionFlowSimulator: React.FC = () => {
           </button>
         </div>
 
-        <svg viewBox="0 0 640 360" className="w-full h-auto max-h-[360px] my-1 select-none">
-          <rect width="640" height="360" rx="10" fill="#ffffff" />
+        <svg viewBox="0 0 640 370" className="w-full h-auto max-h-[372px] my-1 select-none">
+          <defs>
+            <marker id="obsArrowRedStart" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 6 0 L 0 3 L 6 6 z" fill="#dc2626" />
+            </marker>
+            <marker id="obsArrowRedEnd" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626" />
+            </marker>
+            <marker id="obsArrowNavyStart" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 6 0 L 0 3 L 6 6 z" fill="#0f172a" />
+            </marker>
+            <marker id="obsArrowNavyEnd" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#0f172a" />
+            </marker>
+          </defs>
 
-          {/* Top 3 Piezometer Pressure Tubes */}
-          {[
-            { x: 110, h: p1Height, label: 'P₁ Inlet', color: '#2563eb' },
-            { x: 300, h: p2Height, label: 'P₂ Throat', color: '#dc2626' },
-            { x: 475, h: p3Height, label: 'P₃ Exit', color: '#059669' }
-          ].map((tap) => (
-            <g key={tap.label}>
-              <rect x={tap.x - 10} y="28" width="20" height="144" fill="#f8fafc" stroke="#475569" strokeWidth="2" />
-              <rect x={tap.x - 7} y={172 - tap.h} width="14" height={tap.h} fill={tap.color} opacity="0.8" />
-              <text x={tap.x} y="22" fontSize="19" fontWeight="800" fill={tap.color} textAnchor="middle">
-                {tap.label}
-              </text>
-            </g>
-          ))}
+          <rect width="640" height="370" rx="10" fill="#ffffff" />
 
-          {/* Permanent Loss Marker between P1 and P3 */}
-          <line x1="120" y1={172 - p1Height} x2="508" y2={172 - p1Height} stroke="#94a3b8" strokeDasharray="4,3" strokeWidth="1.5" />
-          <line x1="498" y1={172 - p1Height} x2="498" y2={172 - p3Height} stroke="#e11d48" strokeWidth="2.5" />
-          <text x="510" y={172 - (p1Height + p3Height) / 2 + 6} fontSize="19" fontWeight="800" fill="#e11d48">
-            Loss {calc.permanentLossPct}%
-          </text>
-
-          {/* Main Pipe Body */}
-          <rect x="28" y="174" width="584" height="112" fill="#e0f2fe" stroke="#0369a1" strokeWidth="2.5" />
+          {/* Main Pipe Body (draw before bore taps so taps sit cleanly on top) */}
+          <rect x="64" y={pipeTop} width="548" height={pipeBottom - pipeTop} fill="#e0f2fe" stroke="#0369a1" strokeWidth="2.5" />
 
           {/* Obstruction Geometry */}
           {meter === 'orifice' && (
             <g>
-              <rect x="244" y="174" width="12" height={56 - halfThroatPx} fill="#334155" />
-              <rect x="244" y={230 + halfThroatPx} width="12" height={56 - halfThroatPx} fill="#334155" />
+              <rect x="236" y={pipeTop} width="12" height={pipeHalfR - halfThroatPx} fill="#334155" />
+              <rect x="236" y={pipeCenterY + halfThroatPx} width="12" height={pipeHalfR - halfThroatPx} fill="#334155" />
               <path
-                d={`M 256 ${230 - halfThroatPx} Q 290 ${230 - halfThroatPx * 0.78} 315 ${230 - halfThroatPx * 0.78} Q 375 ${230 - halfThroatPx * 0.8} 440 178`}
+                d={`M 248 ${pipeCenterY - halfThroatPx} Q 282 ${pipeCenterY - halfThroatPx * 0.78} 302 ${pipeCenterY - halfThroatPx * 0.78} Q 365 ${pipeCenterY - halfThroatPx * 0.8} 440 ${pipeTop + 4}`}
                 fill="none"
                 stroke="#0284c7"
                 strokeWidth="2"
                 strokeDasharray="5,4"
               />
               <path
-                d={`M 256 ${230 + halfThroatPx} Q 290 ${230 + halfThroatPx * 0.78} 315 ${230 + halfThroatPx * 0.78} Q 375 ${230 + halfThroatPx * 0.8} 440 282`}
+                d={`M 248 ${pipeCenterY + halfThroatPx} Q 282 ${pipeCenterY + halfThroatPx * 0.78} 302 ${pipeCenterY + halfThroatPx * 0.78} Q 365 ${pipeCenterY + halfThroatPx * 0.8} 440 ${pipeBottom - 4}`}
                 fill="none"
                 stroke="#0284c7"
                 strokeWidth="2"
                 strokeDasharray="5,4"
               />
               {[
-                { cx: 292, cy: 190 },
-                { cx: 332, cy: 192 },
-                { cx: 292, cy: 270 },
-                { cx: 332, cy: 268 }
+                { cx: 280, cy: 192 },
+                { cx: 326, cy: 194 },
+                { cx: 280, cy: 272 },
+                { cx: 326, cy: 270 }
               ].map((eddy, i) => (
                 <circle
                   key={i}
                   cx={eddy.cx}
                   cy={eddy.cy}
-                  r="11"
+                  r="10"
                   fill="none"
                   stroke="#e11d48"
                   strokeWidth="1.8"
-                  strokeDasharray="6,4"
+                  strokeDasharray="5,4"
                   transform={`rotate(${(tick * (i % 2 === 0 ? 180 : -180)) % 360} ${eddy.cx} ${eddy.cy})`}
                 />
               ))}
-              <text x="320" y="312" fontSize="19" fontWeight="800" fill="#e11d48" textAnchor="middle">
-                Vena Contracta + Eddies (High Loss)
+              <text x="320" y="314" fontSize="16" fontWeight="800" fill="#e11d48" textAnchor="middle">
+                Vena Contracta + Eddies (High Loss {calc.permanentLossPct}%)
               </text>
             </g>
           )}
@@ -637,15 +1311,17 @@ const ObstructionFlowSimulator: React.FC = () => {
           {meter === 'nozzle' && (
             <g>
               <path
-                d={`M 210 174 Q 240 174 265 ${230 - halfThroatPx} L 315 ${230 - halfThroatPx} L 315 174 Z`}
+                d={`M 204 ${pipeTop} Q 236 ${pipeTop} 262 ${pipeCenterY - halfThroatPx} L 316 ${pipeCenterY - halfThroatPx} L 316 ${pipeTop} Z`}
                 fill="#475569"
               />
               <path
-                d={`M 210 286 Q 240 286 265 ${230 + halfThroatPx} L 315 ${230 + halfThroatPx} L 315 286 Z`}
+                d={`M 204 ${pipeBottom} Q 236 ${pipeBottom} 262 ${pipeCenterY + halfThroatPx} L 316 ${pipeCenterY + halfThroatPx} L 316 ${pipeBottom} Z`}
                 fill="#475569"
               />
-              <text x="320" y="312" fontSize="19" fontWeight="800" fill="#b45309" textAnchor="middle">
-                Smooth Inlet · Abrupt Exit
+              {/* Static bore tap drilled cleanly through Nozzle wall at x=296 */}
+              <line x1="296" y1={pipeTop} x2="296" y2={pipeCenterY - halfThroatPx} stroke="#fecaca" strokeWidth="5" />
+              <text x="320" y="314" fontSize="16" fontWeight="800" fill="#b45309" textAnchor="middle">
+                Rounded Nozzle Inlet · Abrupt Exit ({calc.permanentLossPct}% Loss)
               </text>
             </g>
           )}
@@ -653,58 +1329,159 @@ const ObstructionFlowSimulator: React.FC = () => {
           {meter === 'venturi' && (
             <g>
               <polygon
-                points={`190,174 265,${230 - halfThroatPx} 335,${230 - halfThroatPx} 470,174`}
+                points={`186,${pipeTop} 260,${pipeCenterY - halfThroatPx} 332,${pipeCenterY - halfThroatPx} 466,${pipeTop}`}
                 fill="#475569"
               />
               <polygon
-                points={`190,286 265,${230 + halfThroatPx} 335,${230 + halfThroatPx} 470,286`}
+                points={`186,${pipeBottom} 260,${pipeCenterY + halfThroatPx} 332,${pipeCenterY + halfThroatPx} 466,${pipeBottom}`}
                 fill="#475569"
               />
-              <text x="320" y="312" fontSize="19" fontWeight="800" fill="#059669" textAnchor="middle">
-                Gradual Cone (Best Recovery)
+              {/* Static bore tap drilled cleanly through Venturi throat wall at x=296 */}
+              <line x1="296" y1={pipeTop} x2="296" y2={pipeCenterY - halfThroatPx} stroke="#fecaca" strokeWidth="5" />
+              <text x="320" y="314" fontSize="16" fontWeight="800" fill="#059669" textAnchor="middle">
+                Gradual 5°–7° Diffuser Cone (Best Recovery: {100 - calc.permanentLossPct}%)
               </text>
             </g>
           )}
+
+          {/* Top 3 Piezometer Pressure Tubes */}
+          {[
+            { x: 118, h: p1Height, label: 'P₁ Inlet', color: '#2563eb' },
+            { x: 296, h: p2Height, label: meter === 'orifice' ? 'P₂ Vena' : 'P₂ Throat', color: '#dc2626' },
+            { x: 508, h: p3Height, label: 'P₃ Exit', color: '#059669' }
+          ].map((tap) => (
+            <g key={tap.label}>
+              <rect x={tap.x - 10} y="28" width="20" height={pipeTop - 28} fill="#f8fafc" stroke="#475569" strokeWidth="2" />
+              <rect x={tap.x - 7} y={pipeTop - tap.h} width="14" height={tap.h} fill={tap.color} opacity="0.84" />
+              <circle cx={tap.x} cy={pipeTop} r="3.5" fill={tap.color} />
+              <text x={tap.x} y="21" fontSize="16" fontWeight="800" fill={tap.color} textAnchor="middle">
+                {tap.label}
+              </text>
+            </g>
+          ))}
+
+          {/* Δh (ΔP) Dimension Bracket between P1 and P2 levels */}
+          <line x1="128" y1={pipeTop - p1Height} x2="545" y2={pipeTop - p1Height} stroke="#94a3b8" strokeDasharray="4,3" strokeWidth="1.4" />
+          <line x1="204" y1={pipeTop - p2Height} x2="286" y2={pipeTop - p2Height} stroke="#dc2626" strokeDasharray="3,3" strokeWidth="1.2" />
+          <line
+            x1="210"
+            y1={pipeTop - p1Height + 2}
+            x2="210"
+            y2={pipeTop - p2Height - 2}
+            stroke="#dc2626"
+            strokeWidth="2.2"
+            markerStart="url(#obsArrowRedStart)"
+            markerEnd="url(#obsArrowRedEnd)"
+          />
+          <text x="196" y={pipeTop - (p1Height + p2Height) / 2 + 4} fontSize="14" fontWeight="800" fill="#dc2626" textAnchor="end">
+            Δh = {calc.deltaHeadM.toFixed(2)} m
+          </text>
+
+          {/* Permanent Loss Dimension Bracket between P1 datum and P3 level */}
+          <line x1="518" y1={pipeTop - p3Height} x2="545" y2={pipeTop - p3Height} stroke="#e11d48" strokeDasharray="3,3" strokeWidth="1.2" />
+          <line
+            x1="536"
+            y1={pipeTop - p1Height + 2}
+            x2="536"
+            y2={Math.max(pipeTop - p1Height + 4, pipeTop - p3Height - 2)}
+            stroke="#e11d48"
+            strokeWidth="2"
+            markerStart="url(#obsArrowRedStart)"
+            markerEnd="url(#obsArrowRedEnd)"
+          />
+          <text x="546" y={pipeTop - (p1Height + p3Height) / 2 + 5} fontSize="14" fontWeight="800" fill="#e11d48">
+            Loss {calc.permanentLossPct}%
+          </text>
+
+          {/* Pipe Diameter D1 Dimension on Left & Throat Diameter d2 Dimension */}
+          <line
+            x1="46"
+            y1={pipeTop + 3}
+            x2="46"
+            y2={pipeBottom - 3}
+            stroke="#0f172a"
+            strokeWidth="2"
+            markerStart="url(#obsArrowNavyStart)"
+            markerEnd="url(#obsArrowNavyEnd)"
+          />
+          <text x="38" y={pipeCenterY + 4} fontSize="13" fontWeight="800" fill="#0f172a" textAnchor="end">
+            D₁
+          </text>
+
+          {(() => {
+            const dimX = meter === 'orifice' ? 242 : 296;
+            return (
+              <g>
+                <line
+                  x1={dimX}
+                  y1={pipeCenterY - halfThroatPx + 3}
+                  x2={dimX}
+                  y2={pipeCenterY + halfThroatPx - 3}
+                  stroke="#0f172a"
+                  strokeWidth="1.8"
+                  markerStart="url(#obsArrowNavyStart)"
+                  markerEnd="url(#obsArrowNavyEnd)"
+                />
+                <rect x={dimX + 6} y={pipeCenterY - 10} width="54" height="18" rx="3" fill="#ffffff" opacity="0.85" />
+                <text x={dimX + 9} y={pipeCenterY + 4} fontSize="12" fontWeight="800" fill="#0f172a">
+                  d₂={(calc.d2M * 1000).toFixed(0)}mm
+                </text>
+              </g>
+            );
+          })()}
 
           {/* Animated Streamline Particles Accelerating Through Throat */}
           {Array.from({ length: 18 }).map((_, i) => {
             const lane = (i % 3) - 1;
             const phase = (i * 0.16 + tick * v1 * 0.15) % 1;
-            const x = 35 + phase * 570;
+            const x = 72 + phase * 532;
 
-            const distFromThroat = Math.abs(x - 310);
-            const squeeze = Math.exp(-Math.pow(distFromThroat / 75, 2));
-            const effectiveHalf = 42 * (1 - squeeze * (1 - beta * 0.92));
-            const y = 230 + lane * effectiveHalf * 0.72;
-            const dotR = 3.2 + squeeze * 0.8;
-            const streakLen = 8 + squeeze * (calc.v2 / v1) * 7;
+            const throatCenter = meter === 'orifice' ? 292 : 296;
+            const distFromThroat = Math.abs(x - throatCenter);
+            const squeeze = Math.exp(-Math.pow(distFromThroat / 72, 2));
+            const effectiveHalf = 40 * (1 - squeeze * (1 - beta * 0.9));
+            const y = pipeCenterY + lane * effectiveHalf * 0.72;
+            const dotR = 3 + squeeze * 0.8;
+            const streakLen = 8 + squeeze * (calc.v2 / v1) * 6;
 
             return (
               <g key={i}>
-                <line x1={x - streakLen} y1={y} x2={x} y2={y} stroke={squeeze > 0.5 ? '#dc2626' : '#0284c7'} strokeWidth="2" />
+                <line x1={x - streakLen} y1={y} x2={x} y2={y} stroke={squeeze > 0.5 ? '#dc2626' : '#0284c7'} strokeWidth="1.8" />
                 <circle cx={x} cy={y} r={dotR} fill={squeeze > 0.5 ? '#dc2626' : '#0369a1'} />
               </g>
             );
           })}
 
-          {/* Bottom Velocity Labels */}
-          <text x="110" y="346" fontSize="19" fontWeight="800" fill="#0369a1" textAnchor="middle">
+          {/* Bottom Velocity & Discharge Labels */}
+          <text x="120" y="350" fontSize="16" fontWeight="800" fill="#0369a1" textAnchor="middle">
             v₁ = {v1.toFixed(1)} m/s
           </text>
-          <text x="320" y="346" fontSize="19" fontWeight="800" fill="#dc2626" textAnchor="middle">
-            v₂ = {calc.v2.toFixed(1)} m/s
+          <text x="320" y="350" fontSize="16" fontWeight="800" fill="#dc2626" textAnchor="middle">
+            v₂ = {calc.v2.toFixed(2)} m/s
           </text>
-          <text x="530" y="346" fontSize="19" fontWeight="800" fill="#0369a1" textAnchor="middle">
+          <text x="520" y="350" fontSize="16" fontWeight="800" fill="#0369a1" textAnchor="middle">
             Q = {calc.flowLps.toFixed(1)} L/s
           </text>
         </svg>
 
-        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="overflow-x-auto">
-            <MathRenderer math={String.raw`Q = C_d A_2 \sqrt{\frac{2\Delta P}{\rho(1-\beta^4)}}`} display={false} />
+        {/* Live Formula & Full ΔP Parameter Values (compact small font for hand-checking) */}
+        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="overflow-x-auto">
+              <MathRenderer math={String.raw`Q = C_d A_2 \sqrt{\frac{2\Delta P}{\rho(1-\beta^4)}}`} display={false} />
+            </div>
+            <div className="text-[17px] font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 shrink-0">
+              C_d={calc.cd} · ΔP={(calc.deltaP / 1000).toFixed(2)} kPa
+            </div>
           </div>
-          <div className="text-[18px] font-mono tabular-nums font-bold text-teal-700 dark:text-teal-300 shrink-0">
-            C_d={calc.cd} · ΔP={(calc.deltaP / 1000).toFixed(1)} kPa
+
+          <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-300 leading-relaxed space-y-0.5">
+            <div>
+              Values: D₁ = 100 mm (A₁ = {(calc.area1 * 1e3).toFixed(3)}×10⁻³ m²) · d₂ = {(calc.d2M * 1000).toFixed(1)} mm (A₂ = {(calc.area2 * 1e3).toFixed(3)}×10⁻³ m²) · β = {beta.toFixed(2)} · ρ = {rho} kg/m³ · Cd = {calc.cd}
+            </div>
+            <div className="font-semibold text-slate-800 dark:text-slate-100">
+              Calc: ΔP = ½·ρ·(v₂²−v₁²)/Cd² = 0.5×{rho}×({calc.v2.toFixed(2)}²−{v1.toFixed(2)}²)/{calc.cd}² = {calc.deltaP.toFixed(0)} Pa ({(calc.deltaP / 1000).toFixed(2)} kPa) · Δh = {calc.deltaHeadM.toFixed(3)} m · Loss = {(calc.lossPa / 1000).toFixed(2)} kPa
+            </div>
           </div>
         </div>
       </div>
@@ -758,7 +1535,7 @@ const ObstructionFlowSimulator: React.FC = () => {
 
           <div>
             <div className="flex justify-between text-[18px] font-semibold mb-1">
-              <span className="text-slate-700 dark:text-slate-300">Ratio (β = d/D)</span>
+              <span className="text-slate-700 dark:text-slate-300">Ratio (β = d₂/D₁)</span>
               <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">{beta.toFixed(2)}</span>
             </div>
             <input
@@ -792,10 +1569,10 @@ const ObstructionFlowSimulator: React.FC = () => {
           <div className="font-bold text-slate-900 dark:text-white">Physical Takeaway:</div>
           <p className="text-slate-600 dark:text-slate-300 leading-snug">
             {meter === 'orifice'
-              ? 'Sharp plate sheds turbulent eddies behind vena contracta, wasting ~60–75% of ΔP.'
+              ? `Sharp plate contracts jet (Cd=0.61), creating high ΔP=${(calc.deltaP / 1000).toFixed(1)} kPa and ~${calc.permanentLossPct}% permanent loss.`
               : meter === 'nozzle'
-              ? 'Rounded inlet gives high Cd ≈ 0.96, while the abrupt exit causes moderate eddies.'
-              : 'Long exit diffuser slows flow smoothly, recovering 85–90% of upstream pressure P₁.'}
+              ? `Rounded inlet raises Cd=0.96, while abrupt exit causes moderate eddies (${calc.permanentLossPct}% loss).`
+              : `Long 5°–7° diffuser recovers 88% of pressure (only 12% permanent head loss).`}
           </p>
         </div>
       </div>
@@ -1427,6 +2204,1201 @@ const FieldWaveSensorSimulator: React.FC = () => {
   );
 };
 
+// ============================================================================
+// 5. VIBRATION TO ELECTRICAL SIGNAL TRANSDUCTION SIMULATOR
+// ============================================================================
+type VibrationTransducerMode = 'piezo' | 'velocity' | 'proximity';
+type VibrationCondition = 'harmonic' | 'fault';
+
+const VIB_SENSITIVITIES: Record<VibrationTransducerMode, number[]> = {
+  piezo: [50, 100, 200],      // mV/g
+  velocity: [10, 20, 40],     // mV/(mm/s)
+  proximity: [4, 8, 12]       // mV/um (= V/mm)
+};
+
+const formatMv = (mvAbs: number): string => {
+  if (mvAbs >= 1000) return `${(mvAbs / 1000).toFixed(2)} V`;
+  if (mvAbs >= 10) return `${mvAbs.toFixed(0)} mV`;
+  return `${mvAbs.toFixed(1)} mV`;
+};
+
+const niceScopeCeil = (rawMv: number): number => {
+  const safe = Math.max(5, rawMv * 1.15);
+  const steps = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+  return steps.find((s) => s >= safe) ?? Math.ceil(safe / 5000) * 5000;
+};
+
+const VibrationSignalSimulator: React.FC = () => {
+  const [transducer, setTransducer] = useState<VibrationTransducerMode>('piezo');
+  const [freqHz, setFreqHz] = useState<number>(35);
+  const [ampUm, setAmpUm] = useState<number>(120);
+  const [sensIdx, setSensIdx] = useState<number>(1);
+  const [condition, setCondition] = useState<VibrationCondition>('harmonic');
+  const [playing, setPlaying] = useState<boolean>(true);
+  const tick = useAnimationTick(playing);
+
+  const sensitivity = VIB_SENSITIVITIES[transducer][sensIdx];
+  const faultRatio = condition === 'fault' ? 0.18 : 0;
+
+  // Normalized kinematic evaluation at electrical phase theta
+  const evalKinematics = (theta: number) => {
+    const dispNorm = Math.sin(theta) + faultRatio * Math.sin(3 * theta); // normalized to Y0
+    const velNorm = Math.cos(theta) + 3 * faultRatio * Math.cos(3 * theta); // normalized to omega*Y0
+    const accNorm = -(Math.sin(theta) + 9 * faultRatio * Math.sin(3 * theta)); // normalized to omega^2*Y0
+    return { dispNorm, velNorm, accNorm };
+  };
+
+  const physics = useMemo(() => {
+    const omega = 2 * Math.PI * freqHz;
+    const yPeakM = ampUm * 1e-6;
+    const vPeakMmS = omega * ampUm * 1e-3;
+    const aPeakMS2 = omega * omega * yPeakM;
+    const aPeakG = aPeakMS2 / 9.81;
+
+    // Evaluate true peak & RMS over one cycle (taking 3x harmonic into account)
+    let sumSq = 0;
+    let peakMv = 0;
+    let maxDispFactor = 0;
+    const samples = 180;
+    for (let i = 0; i < samples; i++) {
+      const th = (i / samples) * 2 * Math.PI;
+      const dF = Math.sin(th) + faultRatio * Math.sin(3 * th);
+      const vF = Math.cos(th) + 3 * faultRatio * Math.cos(3 * th);
+      const aF = -(Math.sin(th) + 9 * faultRatio * Math.sin(3 * th));
+      maxDispFactor = Math.max(maxDispFactor, Math.abs(dF));
+
+      let mv = 0;
+      if (transducer === 'piezo') {
+        mv = sensitivity * aPeakG * aF;
+      } else if (transducer === 'velocity') {
+        mv = sensitivity * vPeakMmS * vF;
+      } else {
+        mv = sensitivity * ampUm * dF;
+      }
+      peakMv = Math.max(peakMv, Math.abs(mv));
+      sumSq += mv * mv;
+    }
+    const rmsMv = Math.sqrt(sumSq / samples);
+    const scopeCeilMv = niceScopeCeil(peakMv);
+
+    const sensUnit =
+      transducer === 'piezo' ? 'mV/g' : transducer === 'velocity' ? 'mV/(mm/s)' : 'V/mm';
+    const sensDisplay =
+      transducer === 'proximity' ? `${sensitivity} ${sensUnit}` : `${sensitivity} ${sensUnit}`;
+
+    const formula =
+      transducer === 'piezo'
+        ? String.raw`V_{\text{out}}(t) = S_a \frac{a(t)}{g} = -S_a \frac{(2\pi f)^2 Y_0}{g}\sin(2\pi f t)`
+        : transducer === 'velocity'
+        ? String.raw`V_{\text{out}}(t) = -N\frac{d\Phi}{dt} = S_v\,(2\pi f\,Y_0)\cos(2\pi f t)`
+        : String.raw`V_{\text{out}}(t) = V_{\text{DC}} + S_d\,y(t) = -8.0 + S_d\,Y_0\sin(2\pi f t)`;
+
+    const readout =
+      transducer === 'piezo'
+        ? `a_pk=${aPeakG.toFixed(2)} g · V_pk=±${formatMv(peakMv)} · V_rms=${formatMv(rmsMv)}`
+        : transducer === 'velocity'
+        ? `v_pk=${vPeakMmS.toFixed(1)} mm/s · V_pk=±${formatMv(peakMv)} · V_rms=${formatMv(rmsMv)}`
+        : `Δy=±${ampUm} µm · ΔV_pk=±${formatMv(peakMv)} (DC -8.0 V)`;
+
+    const detailCalc =
+      transducer === 'piezo'
+        ? `ω = 2π(${freqHz}) = ${omega.toFixed(1)} rad/s | a_pk = ω²Y₀ = ${aPeakMS2.toFixed(2)} m/s² (${aPeakG.toFixed(2)} g)${condition === 'fault' ? ' × fault peak' : ''} | Sₐ = ${sensitivity} mV/g | V_pk = ±${formatMv(peakMv)} | V_pp = ${formatMv(2 * peakMv)} | V_rms = ${formatMv(rmsMv)}`
+        : transducer === 'velocity'
+        ? `ω = 2π(${freqHz}) = ${omega.toFixed(1)} rad/s | v_pk = ωY₀ = ${vPeakMmS.toFixed(2)} mm/s | Sᵥ = ${sensitivity} mV/(mm/s) | Phase = +90° lead | V_pk = ±${formatMv(peakMv)} | V_pp = ${formatMv(2 * peakMv)} | V_rms = ${formatMv(rmsMv)}`
+        : `Nominal Gap d₀ = 1.50 mm (-8.00 V DC) | d(t) = 1.50 mm ∓ ${(ampUm / 1000).toFixed(3)} mm | S_d = ${sensitivity} V/mm | Phase = 0° (in-phase) | ΔV_pk = ±${formatMv(peakMv)} | V_rms(AC) = ${formatMv(rmsMv)}`;
+
+    const explanation =
+      transducer === 'piezo'
+        ? 'Machine acceleration squeezes the PZT crystal via seismic mass inertia, generating charge q ∝ a(t) that the IEPE preamp outputs as voltage (180° out of phase with y, scaling with f²).'
+        : transducer === 'velocity'
+        ? 'A vibrating magnet oscillates inside a spring-suspended copper pickup coil. By Faraday’s law, induced voltage is proportional to velocity v(t) = dy/dt (90° phase lead, linear with f).'
+        : 'An RF probe tip induces eddy currents in the vibrating steel shaft. Gap changes Δd = −y(t) modulate RF coil impedance, outputting displacement voltage directly (0° phase, flat with f).';
+
+    return {
+      omega,
+      yPeakM,
+      vPeakMmS,
+      aPeakMS2,
+      aPeakG,
+      peakMv,
+      rmsMv,
+      scopeCeilMv,
+      maxDispFactor: Math.max(1, maxDispFactor),
+      sensDisplay,
+      formula,
+      readout,
+      detailCalc,
+      explanation
+    };
+  }, [transducer, freqHz, ampUm, sensitivity, faultRatio, condition]);
+
+  // Visual slow-motion phase so human eye can see crystal squeeze / coil cutting / gap change
+  const visualFreq = 0.38 + (freqHz / 100) * 0.9;
+  const thetaNow = tick * 2 * Math.PI * visualFreq;
+  const nowK = evalKinematics(thetaNow);
+
+  // Instantaneous voltage normalized to [-1, 1] on scope
+  const getVoltageMv = (k: { dispNorm: number; velNorm: number; accNorm: number }) => {
+    if (transducer === 'piezo') return sensitivity * physics.aPeakG * k.accNorm;
+    if (transducer === 'velocity') return sensitivity * physics.vPeakMmS * k.velNorm;
+    return sensitivity * ampUm * k.dispNorm;
+  };
+
+  const nowVoltageMv = getVoltageMv(nowK);
+  const nowDispPx = (nowK.dispNorm / physics.maxDispFactor) * (10 + (ampUm / 300) * 14);
+  const nowSqueeze = -nowK.accNorm; // positive when base accelerates upward & crushes crystal
+
+  // Oscilloscope geometry (80 ms sliding window ending at t_now on right edge)
+  const scopeX0 = 342;
+  const scopeX1 = 616;
+  const scopeW = scopeX1 - scopeX0;
+  const scopeYMid = 192;
+  const scopeHalfH = 92;
+  const windowSec = 0.08; // 80 ms
+
+  const { dispPath, voltPath, nowDispY, nowVoltY } = useMemo(() => {
+    const pts = 180;
+    const dPts: string[] = [];
+    const vPts: string[] = [];
+    let endDispY = scopeYMid;
+    let endVoltY = scopeYMid;
+
+    for (let i = 0; i <= pts; i++) {
+      const u = i / pts;
+      const x = scopeX0 + u * scopeW;
+      const th = thetaNow - 2 * Math.PI * freqHz * windowSec * (1 - u);
+      const dispNorm = Math.sin(th) + faultRatio * Math.sin(3 * th);
+      const velNorm = Math.cos(th) + 3 * faultRatio * Math.cos(3 * th);
+      const accNorm = -(Math.sin(th) + 9 * faultRatio * Math.sin(3 * th));
+      const dispNormVis = (dispNorm / physics.maxDispFactor) * (0.28 + (ampUm / 300) * 0.56);
+      const yD = scopeYMid - dispNormVis * scopeHalfH;
+      const vMv =
+        transducer === 'piezo'
+          ? sensitivity * physics.aPeakG * accNorm
+          : transducer === 'velocity'
+          ? sensitivity * physics.vPeakMmS * velNorm
+          : sensitivity * ampUm * dispNorm;
+      const yV = scopeYMid - Math.max(-1.05, Math.min(1.05, vMv / physics.scopeCeilMv)) * scopeHalfH;
+      dPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yD.toFixed(1)}`);
+      vPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yV.toFixed(1)}`);
+      if (i === pts) {
+        endDispY = yD;
+        endVoltY = yV;
+      }
+    }
+    return {
+      dispPath: dPts.join(' '),
+      voltPath: vPts.join(' '),
+      nowDispY: endDispY,
+      nowVoltY: endVoltY
+    };
+  }, [thetaNow, freqHz, ampUm, transducer, sensitivity, faultRatio, physics, scopeW]);
+
+  const voltColor =
+    transducer === 'piezo' ? '#dc2626' : transducer === 'velocity' ? '#059669' : '#7c3aed';
+  const modeLabel =
+    transducer === 'piezo'
+      ? 'IEPE Piezo Accelerometer'
+      : transducer === 'velocity'
+      ? 'Electrodynamic Velocity Coil'
+      : 'Eddy-Current Proximity Probe';
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full">
+      <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800 flex-wrap">
+          <div className="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-slate-100">
+            <Activity className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+            <span>{modeLabel}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+            >
+              {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              <span>{playing ? 'Pause' : 'Play'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTransducer('piezo');
+                setFreqHz(35);
+                setAmpUm(120);
+                setSensIdx(1);
+                setCondition('harmonic');
+                setPlaying(true);
+              }}
+              className="px-2 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+              title="Reset"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 640 365" className="w-full h-auto max-h-[365px] my-1 select-none">
+          <rect width="640" height="365" rx="10" fill="#ffffff" />
+
+          {/* Left Stage Header */}
+          <rect x="12" y="10" width="286" height="345" rx="8" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+          <text x="155" y="34" fontSize="18" fontWeight="800" fill="#0f172a" textAnchor="middle">
+            1. Mechanical Sensor Cutaway
+          </text>
+          <text x="155" y="54" fontSize="13" fontWeight="700" fill="#475569" textAnchor="middle">
+            Slow-Mo View (True f = {freqHz} Hz, Y₀ = {ampUm} µm)
+          </text>
+
+          {/* Reference Displacement Axis on Far Left */}
+          <line x1="36" y1="165" x2="36" y2="275" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4,3" />
+          <line x1="28" y1="220" x2="44" y2="220" stroke="#0284c7" strokeWidth="2" />
+          <circle cx="36" cy={220 - nowDispPx} r="5" fill="#0284c7" />
+          <text x="36" y="152" fontSize="13" fontWeight="800" fill="#0284c7" textAnchor="middle">
+            y(t)
+          </text>
+
+          {/* MODE A: IEPE PIEZO ACCELEROMETER */}
+          {transducer === 'piezo' && (
+            <g>
+              {/* Vibrating Machine Table + Sensor Assembly moving by -nowDispPx */}
+              <g transform={`translate(0, ${-nowDispPx})`}>
+                {/* Machine housing */}
+                <rect x="64" y="254" width="182" height="34" rx="5" fill="#64748b" stroke="#1e293b" strokeWidth="2" />
+                <text x="155" y="276" fontSize="14" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                  Vibrating Machine
+                </text>
+                {/* Mounting stud */}
+                <rect x="145" y="242" width="20" height="12" fill="#94a3b8" stroke="#334155" strokeWidth="1.5" />
+
+                {/* Accelerometer Outer Steel Case */}
+                <rect x="92" y="102" width="126" height="140" rx="10" fill="#e2e8f0" stroke="#1e293b" strokeWidth="2.5" />
+                {/* Steel Base */}
+                <rect x="96" y="220" width="118" height="18" fill="#475569" />
+
+                {/* PZT Piezo Crystal (changes color & slight thickness with squeeze) */}
+                {(() => {
+                  const squeezePx = Math.max(-3, Math.min(3, nowSqueeze * 2.5));
+                  const crystColor =
+                    nowSqueeze > 0.15 ? '#fca5a5' : nowSqueeze < -0.15 ? '#93c5fd' : '#fde68a';
+                  const crystStroke =
+                    nowSqueeze > 0.15 ? '#dc2626' : nowSqueeze < -0.15 ? '#2563eb' : '#d97706';
+                  return (
+                    <g>
+                      <rect
+                        x="108"
+                        y={192 + squeezePx}
+                        width="94"
+                        height={26 - squeezePx}
+                        rx="3"
+                        fill={crystColor}
+                        stroke={crystStroke}
+                        strokeWidth="2.5"
+                      />
+                      <text x="155" y="210" fontSize="13" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                        PZT Crystal
+                      </text>
+                      {/* Dynamic +/- surface charge indicators */}
+                      {Math.abs(nowSqueeze) > 0.12 && (
+                        <g fontSize="13" fontWeight="900" textAnchor="middle">
+                          <text x="120" y={188 + squeezePx} fill={nowSqueeze > 0 ? '#dc2626' : '#2563eb'}>
+                            {nowSqueeze > 0 ? '+++' : '− − −'}
+                          </text>
+                          <text x="190" y={188 + squeezePx} fill={nowSqueeze > 0 ? '#dc2626' : '#2563eb'}>
+                            {nowSqueeze > 0 ? '+++' : '− − −'}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })()}
+
+                {/* Inertial Tungsten Seismic Mass */}
+                <rect
+                  x="110"
+                  y={136 + nowSqueeze * 3.5}
+                  width="90"
+                  height="48"
+                  rx="5"
+                  fill="#334155"
+                  stroke="#0f172a"
+                  strokeWidth="2"
+                />
+                <text x="155" y={165 + nowSqueeze * 3.5} fontSize="13" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+                  Seismic Mass m
+                </text>
+
+                {/* Preload spring */}
+                <line x1="155" y1="122" x2="155" y2={136 + nowSqueeze * 3.5} stroke="#475569" strokeWidth="3" strokeDasharray="4,2" />
+
+                {/* IEPE Preamp IC */}
+                <rect x="122" y="106" width="66" height="20" rx="3" fill="#0f172a" stroke="#dc2626" strokeWidth="1.5" />
+                <text x="155" y="120" fontSize="12" fontWeight="800" fill="#fca5a5" textAnchor="middle">
+                  IEPE Amp
+                </text>
+
+                {/* BNC Connector on right side of cap */}
+                <rect x="218" y="110" width="22" height="14" rx="2" fill="#94a3b8" stroke="#1e293b" strokeWidth="1.5" />
+              </g>
+
+              {/* Vibration Ground Springs at Bottom */}
+              <path d="M 95 292 L 105 304 L 95 316 L 105 328" fill="none" stroke="#64748b" strokeWidth="2.5" />
+              <path d="M 215 292 L 225 304 L 215 316 L 225 328" fill="none" stroke="#64748b" strokeWidth="2.5" />
+              <line x1="70" y1="330" x2="240" y2="330" stroke="#334155" strokeWidth="3" />
+              <text x="155" y="347" fontSize="13" fontWeight="700" fill="#334155" textAnchor="middle">
+                Inertia squeezes PZT → charge q ∝ a(t)
+              </text>
+            </g>
+          )}
+
+          {/* MODE B: ELECTRODYNAMIC VELOCITY COIL */}
+          {transducer === 'velocity' && (
+            <g>
+              {/* Stationary outer housing + copper coil on soft isolation springs */}
+              <rect x="86" y="96" width="138" height="148" rx="10" fill="#f1f5f9" stroke="#334155" strokeWidth="2.5" />
+              {/* Soft suspension springs from housing top to coil */}
+              <path d="M 122 100 L 128 112 L 116 122 L 128 132" fill="none" stroke="#64748b" strokeWidth="2" />
+              <path d="M 188 100 L 194 112 L 182 122 L 194 132" fill="none" stroke="#64748b" strokeWidth="2" />
+
+              {/* Stationary Pickup Copper Coil Bobbin */}
+              <rect x="108" y="132" width="18" height="72" rx="3" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+              <rect x="184" y="132" width="18" height="72" rx="3" fill="#d97706" stroke="#92400e" strokeWidth="2" />
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <g key={i}>
+                  <line x1="108" y1={140 + i * 11} x2="126" y2={140 + i * 11} stroke="#fef3c7" strokeWidth="1.5" />
+                  <line x1="184" y1={140 + i * 11} x2="202" y2={140 + i * 11} stroke="#fef3c7" strokeWidth="1.5" />
+                </g>
+              ))}
+              <text x="155" y="114" fontSize="12" fontWeight="800" fill="#92400e" textAnchor="middle">
+                Stationary Coil
+              </text>
+
+              {/* Vibrating Machine + Permanent Magnet oscillating inside coil */}
+              <g transform={`translate(0, ${-nowDispPx})`}>
+                <rect x="64" y="258" width="182" height="32" rx="5" fill="#64748b" stroke="#1e293b" strokeWidth="2" />
+                <text x="155" y="279" fontSize="14" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                  Vibrating Machine
+                </text>
+                {/* Push rod */}
+                <rect x="148" y="200" width="14" height="58" fill="#475569" stroke="#1e293b" strokeWidth="1.5" />
+                {/* Magnet N / S */}
+                <rect x="134" y="142" width="42" height="29" rx="2" fill="#ef4444" stroke="#991b1b" strokeWidth="1.5" />
+                <rect x="134" y="171" width="42" height="29" rx="2" fill="#3b82f6" stroke="#1e40af" strokeWidth="1.5" />
+                <text x="155" y="162" fontSize="14" fontWeight="900" fill="#ffffff" textAnchor="middle">
+                  N
+                </text>
+                <text x="155" y="191" fontSize="14" fontWeight="900" fill="#ffffff" textAnchor="middle">
+                  S
+                </text>
+                {/* Flux lines cutting coil */}
+                <path d="M 134 156 Q 116 170 134 186" fill="none" stroke="#059669" strokeWidth="2" strokeDasharray="4,2" />
+                <path d="M 176 156 Q 194 170 176 186" fill="none" stroke="#059669" strokeWidth="2" strokeDasharray="4,2" />
+              </g>
+
+              {/* Velocity vector badge */}
+              <text x="155" y="236" fontSize="13" fontWeight="800" fill="#059669" textAnchor="middle">
+                v(t) = {(nowK.velNorm * physics.vPeakMmS).toFixed(1)} mm/s
+              </text>
+
+              <line x1="70" y1="330" x2="240" y2="330" stroke="#334155" strokeWidth="3" />
+              <text x="155" y="347" fontSize="13" fontWeight="700" fill="#334155" textAnchor="middle">
+                Flux cuts coil → EMF e(t) ∝ v(t)
+              </text>
+            </g>
+          )}
+
+          {/* MODE C: EDDY-CURRENT PROXIMITY PROBE */}
+          {transducer === 'proximity' && (
+            <g>
+              {/* Stationary Probe Bracket on Top */}
+              <rect x="92" y="72" width="126" height="22" rx="4" fill="#334155" />
+              <text x="155" y="88" fontSize="13" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                Fixed Probe Mount
+              </text>
+              {/* Threaded Proximity Probe */}
+              <rect x="137" y="94" width="36" height="66" fill="#94a3b8" stroke="#1e293b" strokeWidth="2" />
+              <rect x="139" y="160" width="32" height="16" rx="3" fill="#7c3aed" stroke="#4c1d95" strokeWidth="2" />
+              <text x="155" y="132" fontSize="12" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                RF Coil
+              </text>
+
+              {/* Vibrating Steel Shaft/Target below probe */}
+              <g transform={`translate(0, ${-nowDispPx})`}>
+                <rect x="74" y="220" width="162" height="58" rx="8" fill="#475569" stroke="#0f172a" strokeWidth="2.5" />
+                <text x="155" y="252" fontSize="14" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                  Vibrating Steel Shaft
+                </text>
+                {/* Induced eddy current loops on shaft surface */}
+                <ellipse
+                  cx="155"
+                  cy="226"
+                  rx={26 + nowDispPx * 0.4}
+                  ry="4"
+                  fill="none"
+                  stroke="#a855f7"
+                  strokeWidth="2.5"
+                />
+              </g>
+
+              {/* RF Field & Live Air Gap d(t) */}
+              <path
+                d={`M 142 176 Q 155 ${198 - nowDispPx * 0.5} 168 176`}
+                fill="none"
+                stroke="#7c3aed"
+                strokeWidth="2.5"
+                strokeDasharray="4,3"
+              />
+              <line x1="216" y1="176" x2="216" y2={220 - nowDispPx} stroke="#7c3aed" strokeWidth="2" />
+              <text x="224" y="202" fontSize="13" fontWeight="800" fill="#6d28d9">
+                d(t)
+              </text>
+
+              {/* Proximitor Demodulator box */}
+              <rect x="214" y="100" width="68" height="32" rx="4" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.8" />
+              <text x="248" y="121" fontSize="12" fontWeight="800" fill="#5b21b6" textAnchor="middle">
+                RF Demod
+              </text>
+              <line x1="173" y1="116" x2="214" y2="116" stroke="#7c3aed" strokeWidth="2.5" />
+
+              <line x1="70" y1="330" x2="240" y2="330" stroke="#334155" strokeWidth="3" />
+              <text x="155" y="347" fontSize="13" fontWeight="700" fill="#334155" textAnchor="middle">
+                Gap d(t) loads RF → V(t) ∝ y(t)
+              </text>
+            </g>
+          )}
+
+          {/* Connecting Signal Cable from Left Sensor to Right Oscilloscope */}
+          <path
+            d={`M 240 ${transducer === 'piezo' ? 117 - nowDispPx : transducer === 'velocity' ? 150 : 116} C 292 117, 294 ${nowVoltY}, ${scopeX1} ${nowVoltY}`}
+            fill="none"
+            stroke="none"
+          />
+          <line x1="298" y1="192" x2="324" y2="192" stroke={voltColor} strokeWidth="3.5" />
+          <polygon points="324,192 314,186 314,198" fill={voltColor} />
+          <text x="311" y="178" fontSize="12" fontWeight="800" fill={voltColor} textAnchor="middle">
+            V(t)
+          </text>
+
+          {/* Right Stage: Live Oscilloscope */}
+          <rect x="324" y="10" width="304" height="345" rx="8" fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
+          <text x="476" y="34" fontSize="18" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+            2. Electrical Signal Scope
+          </text>
+
+          {/* Scope Legend */}
+          <g fontSize="13" fontWeight="700">
+            <line x1="342" y1="53" x2="364" y2="53" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="5,3" />
+            <text x="369" y="57" fill="#7dd3fc">y(t) Mech</text>
+            <line x1="466" y1="53" x2="488" y2="53" stroke={voltColor} strokeWidth="3" />
+            <text x="493" y="57" fill="#f8fafc">V_out(t)</text>
+          </g>
+
+          {/* Oscilloscope Plot Box */}
+          <rect x={scopeX0} y={scopeYMid - scopeHalfH - 8} width={scopeW} height={scopeHalfH * 2 + 16} rx="6" fill="#020617" stroke="#334155" strokeWidth="1.5" />
+
+          {/* Grid Lines */}
+          {[-1, -0.5, 0, 0.5, 1].map((gFrac) => {
+            const gy = scopeYMid - gFrac * scopeHalfH;
+            return (
+              <line
+                key={gFrac}
+                x1={scopeX0}
+                y1={gy}
+                x2={scopeX1}
+                y2={gy}
+                stroke={gFrac === 0 ? '#475569' : '#1e293b'}
+                strokeWidth={gFrac === 0 ? '1.5' : '1'}
+                strokeDasharray={gFrac === 0 ? undefined : '3,3'}
+              />
+            );
+          })}
+          {[0.25, 0.5, 0.75].map((xFrac) => (
+            <line
+              key={xFrac}
+              x1={scopeX0 + xFrac * scopeW}
+              y1={scopeYMid - scopeHalfH - 8}
+              x2={scopeX0 + xFrac * scopeW}
+              y2={scopeYMid + scopeHalfH + 8}
+              stroke="#1e293b"
+              strokeWidth="1"
+              strokeDasharray="3,3"
+            />
+          ))}
+
+          {/* Scale Labels */}
+          <text x={scopeX0 + 6} y={scopeYMid - scopeHalfH + 8} fontSize="12" fontWeight="700" fill="#cbd5e1">
+            +{formatMv(physics.scopeCeilMv)}
+          </text>
+          <text x={scopeX0 + 6} y={scopeYMid - 4} fontSize="12" fontWeight="700" fill="#94a3b8">
+            0 V
+          </text>
+          <text x={scopeX0 + 6} y={scopeYMid + scopeHalfH + 2} fontSize="12" fontWeight="700" fill="#cbd5e1">
+            −{formatMv(physics.scopeCeilMv)}
+          </text>
+
+          {/* Waveforms */}
+          <path d={dispPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="6,4" opacity="0.9" />
+          <path d={voltPath} fill="none" stroke={voltColor} strokeWidth="3.2" />
+
+          {/* Live Right-Edge Instantaneous Dots matching Left Cutaway */}
+          <line x1={scopeX1} y1={scopeYMid - scopeHalfH - 4} x2={scopeX1} y2={scopeYMid + scopeHalfH + 4} stroke="#475569" strokeWidth="1.5" />
+          <circle cx={scopeX1} cy={nowDispY} r="4.5" fill="#38bdf8" stroke="#020617" strokeWidth="1.5" />
+          <circle cx={scopeX1} cy={nowVoltY} r="5.5" fill={voltColor} stroke="#ffffff" strokeWidth="1.5" />
+
+          {/* Time axis & live readout footer inside Scope */}
+          <text x={scopeX0} y="314" fontSize="12" fontWeight="700" fill="#94a3b8">
+            t − 80 ms
+          </text>
+          <text x={scopeX1} y="314" fontSize="12" fontWeight="700" fill="#f8fafc" textAnchor="end">
+            t (now)
+          </text>
+          <rect x={scopeX0} y="324" width={scopeW} height="24" rx="4" fill="#1e293b" />
+          <text x="479" y="340" fontSize="13" fontWeight="800" fill="#fde047" textAnchor="middle">
+            Live V(t) = {nowVoltageMv >= 0 ? '+' : '−'}
+            {formatMv(Math.abs(nowVoltageMv))} | Phase:{' '}
+            {transducer === 'piezo' ? '180°' : transducer === 'velocity' ? '+90°' : '0°'}
+          </text>
+        </svg>
+
+        {/* Governing Equation & Full Live Calculation Readout */}
+        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="overflow-x-auto">
+              <MathRenderer math={physics.formula} display={false} />
+            </div>
+            <div className="text-[18px] font-mono tabular-nums font-bold text-rose-700 dark:text-cyan-300 shrink-0">
+              {physics.readout}
+            </div>
+          </div>
+          <div className="text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-1">
+            {physics.detailCalc}
+          </div>
+        </div>
+      </div>
+
+      {/* Right Control Panel */}
+      <div className="lg:col-span-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+        <div className="space-y-3">
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+              Transducer Principle
+            </div>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['piezo', 'Piezo'],
+                  ['velocity', 'Velocity'],
+                  ['proximity', 'Eddy Gap']
+                ] as [VibrationTransducerMode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTransducer(id)}
+                  className={`px-1.5 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    transducer === id
+                      ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[18px] font-semibold mb-1">
+              <span className="text-slate-700 dark:text-slate-300">Frequency (f)</span>
+              <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                {freqHz} Hz ({freqHz * 60} RPM)
+              </span>
+            </div>
+            <input
+              type="range"
+              min={10}
+              max={100}
+              step={5}
+              value={freqHz}
+              onChange={(e) => setFreqHz(Number(e.target.value))}
+              className="w-full accent-rose-600 cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[18px] font-semibold mb-1">
+              <span className="text-slate-700 dark:text-slate-300">Amplitude (Y₀)</span>
+              <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
+                ±{ampUm} µm
+              </span>
+            </div>
+            <input
+              type="range"
+              min={20}
+              max={300}
+              step={10}
+              value={ampUm}
+              onChange={(e) => setAmpUm(Number(e.target.value))}
+              className="w-full accent-sky-600 cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[18px] font-semibold mb-1">
+              <span className="text-slate-700 dark:text-slate-300">Sensitivity (S)</span>
+              <span className="font-mono tabular-nums text-indigo-600 dark:text-indigo-400">
+                {physics.sensDisplay}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {VIB_SENSITIVITIES[transducer].map((val, idx) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setSensIdx(idx)}
+                  className={`px-2 py-1 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    sensIdx === idx
+                      ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {val}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+              Machine Condition
+            </div>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['harmonic', 'Balanced (1×)'],
+                  ['fault', 'Fault (+3×)']
+                ] as [VibrationCondition, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setCondition(id)}
+                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    condition === id
+                      ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[18px] space-y-1">
+          <div className="font-bold text-slate-900 dark:text-white">How Vibration Becomes Voltage:</div>
+          <p className="text-slate-600 dark:text-slate-300 leading-snug">{physics.explanation}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============================================================================
+// 6. C-TYPE BOURDON TUBE PRESSURE GAUGE SIMULATOR
+// ============================================================================
+type BourdonMaterialKey = 'bronze' | 'steel';
+type BourdonInputMode = 'manual' | 'pulsating';
+
+const BOURDON_MATERIALS: Record<
+  BourdonMaterialKey,
+  { name: string; maxBar: number; modulusGPa: number; tubeColor: string; tubeFill: string }
+> = {
+  bronze: {
+    name: 'Phosphor Bronze',
+    maxBar: 10,
+    modulusGPa: 110,
+    tubeColor: '#b45309',
+    tubeFill: '#fef3c7'
+  },
+  steel: {
+    name: '316 Stainless Steel',
+    maxBar: 25,
+    modulusGPa: 193,
+    tubeColor: '#475569',
+    tubeFill: '#e2e8f0'
+  }
+};
+
+const BourdonGaugeSimulator: React.FC = () => {
+  const [material, setMaterial] = useState<BourdonMaterialKey>('bronze');
+  const [inputMode, setInputMode] = useState<BourdonInputMode>('manual');
+  const [manualBar, setManualBar] = useState<number>(5.5);
+  const [playing, setPlaying] = useState<boolean>(true);
+  const tick = useAnimationTick(playing && inputMode === 'pulsating');
+
+  const mat = BOURDON_MATERIALS[material];
+
+  const handleMaterialChange = (next: BourdonMaterialKey) => {
+    const prevMax = BOURDON_MATERIALS[material].maxBar;
+    const nextMax = BOURDON_MATERIALS[next].maxBar;
+    setMaterial(next);
+    setManualBar((p) => Number(((p / prevMax) * nextMax).toFixed(1)));
+  };
+
+  // Active pressure (bar)
+  const activeBar =
+    inputMode === 'pulsating'
+      ? Math.max(0.2, Math.min(mat.maxBar, mat.maxBar * (0.5 + 0.42 * Math.sin(tick * 2.1))))
+      : Math.min(mat.maxBar, manualBar);
+
+  const frac = Math.max(0, Math.min(1, activeBar / mat.maxBar)); // 0 -> 1
+
+  // Exact mechanical C-tube uncurling kinematics
+  // Root is clamped at angle 115 deg around initial center (156, 174) with R0 = 72
+  const R0 = 72;
+  const beta0Deg = 240; // sweeps from 115 deg clockwise to 355 deg
+  const rootAngleRad = (115 * Math.PI) / 180;
+  const rootX = 156 + R0 * Math.cos(rootAngleRad); // 125.6
+  const rootY = 174 + R0 * Math.sin(rootAngleRad); // 239.3
+
+  const R = R0 + frac * 12; // 72 -> 84 as pressure rounds oval & uncurls C-tube
+  const Cx = rootX - R * Math.cos(rootAngleRad);
+  const Cy = rootY - R * Math.sin(rootAngleRad);
+  const betaDeg = (beta0Deg * R0) / R; // constant arc length S = R0 * beta0
+  const tipAngleRad = ((115 + betaDeg) * Math.PI) / 180;
+  const tipX = Cx + R * Math.cos(tipAngleRad);
+  const tipY = Cy + R * Math.sin(tipAngleRad);
+
+  // Build C-tube arc path from root -> tip
+  const largeArc = betaDeg > 180 ? 1 : 0;
+  const cTubePath = `M ${rootX.toFixed(1)} ${rootY.toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 ${largeArc} 1 ${tipX.toFixed(1)} ${tipY.toFixed(1)}`;
+
+  // Pinion (dial center inside mechanism) at (156, 174), Sector gear pivot at (190, 228)
+  const pinionX = 156;
+  const pinionY = 174;
+  const sectorX = 190;
+  const sectorY = 228;
+  // Center distance = 63.8 px -> Pinion r = 12, Sector pitch r = 51.8 (Gear ratio 4.32:1)
+  const pinionDeg = 135 + frac * 270; // 135° (7:30) -> 405° (4:30)
+  const sectorSweepDeg = (frac * 270) / 4.32; // ~62.5° CCW
+  const armAngleRad = ((10 - sectorSweepDeg) * Math.PI) / 180;
+  const armLen = 58;
+  const armPinX = sectorX + armLen * Math.cos(armAngleRad);
+  const armPinY = sectorY + armLen * Math.sin(armAngleRad);
+
+  // Dial needle coordinates (Right Panel, cx=480, cy=178, radius=112)
+  const dialCx = 480;
+  const dialCy = 178;
+  const dialR = 112;
+  const needleRad = (pinionDeg * Math.PI) / 180;
+  const needleTipX = dialCx + 86 * Math.cos(needleRad);
+  const needleTipY = dialCy + 86 * Math.sin(needleRad);
+  const needleTailX = dialCx - 20 * Math.cos(needleRad);
+  const needleTailY = dialCy - 20 * Math.sin(needleRad);
+
+  // Internal mechanism ghost needle on left panel
+  const mechNeedleRad = (pinionDeg * Math.PI) / 180;
+  const mechTipX = pinionX + 52 * Math.cos(mechNeedleRad);
+  const mechTipY = pinionY + 52 * Math.sin(mechNeedleRad);
+
+  // Live physical metrics
+  const pKpa = activeBar * 100;
+  const pPsi = activeBar * 14.5038;
+  const tipTravelMm = frac * (material === 'bronze' ? 3.8 : 3.2);
+  const sectorRotDeg = sectorSweepDeg;
+  const needleDeflectDeg = frac * 270;
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full">
+      <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800 flex-wrap">
+          <div className="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-slate-100">
+            <Gauge className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <span>C-Type Bourdon Tube &amp; Gear Linkage</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {inputMode === 'pulsating' && (
+              <button
+                type="button"
+                onClick={() => setPlaying((p) => !p)}
+                className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+              >
+                {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                <span>{playing ? 'Pause' : 'Play'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setMaterial('bronze');
+                setInputMode('manual');
+                setManualBar(5.5);
+                setPlaying(true);
+              }}
+              className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <svg viewBox="0 0 640 365" className="w-full h-auto max-h-[365px] my-1 select-none">
+          <rect width="640" height="365" rx="10" fill="#ffffff" />
+
+          {/* LEFT PANEL: Internal Cutaway Mechanism */}
+          <rect x="12" y="10" width="314" height="345" rx="8" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+          <text x="169" y="34" fontSize="18" fontWeight="800" fill="#0f172a" textAnchor="middle">
+            1. Internal C-Tube Mechanism
+          </text>
+
+          {/* Gauge Case Backing Circle */}
+          <circle cx="169" cy="174" r="112" fill="#ffffff" stroke="#94a3b8" strokeWidth="2.5" strokeDasharray="5,4" />
+
+          {/* Brass Inlet Socket */}
+          <rect x="108" y="250" width="36" height="44" rx="4" fill="#d97706" stroke="#78350f" strokeWidth="2" />
+          <rect x="118" y="294" width="16" height="22" fill="#f59e0b" stroke="#78350f" strokeWidth="1.5" />
+          {/* Internal fluid channel into C-tube */}
+          <line x1="126" y1="316" x2="126" y2="240" stroke="#ef4444" strokeWidth="5" opacity={0.35 + frac * 0.65} />
+          <text x="169" y="308" fontSize="14" fontWeight="800" fill="#dc2626" textAnchor="start">
+            P_in = {activeBar.toFixed(1)} bar
+          </text>
+
+          {/* Dashed Reference Unpressurized C-Tube Ghost (P = 0) */}
+          <path
+            d={`M ${rootX.toFixed(1)} ${rootY.toFixed(1)} A 72 72 0 1 1 227.7 167.7`}
+            fill="none"
+            stroke="#cbd5e1"
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeDasharray="4,4"
+          />
+
+          {/* Live C-Type Oval Tube (Outer metallic wall + inner pressurized fluid core) */}
+          <path
+            d={cTubePath}
+            fill="none"
+            stroke={mat.tubeColor}
+            strokeWidth="18"
+            strokeLinecap="round"
+          />
+          <path
+            d={cTubePath}
+            fill="none"
+            stroke={mat.tubeFill}
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <path
+            d={cTubePath}
+            fill="none"
+            stroke="#ef4444"
+            strokeWidth="7"
+            strokeLinecap="round"
+            opacity={0.18 + frac * 0.78}
+          />
+
+          {/* Sealed Free Tip Cap */}
+          <circle cx={tipX} cy={tipY} r="7" fill="#334155" stroke="#0f172a" strokeWidth="1.5" />
+          {frac > 0.05 && (
+            <text x={Math.min(280, tipX + 12)} y={Math.max(58, tipY - 12)} fontSize="13" fontWeight="800" fill="#dc2626">
+              Tip Uncurls ↑
+            </text>
+          )}
+
+          {/* Connecting Rod Link (Tip -> Sector Gear Lever Arm Pin) */}
+          <line
+            x1={tipX}
+            y1={tipY}
+            x2={armPinX}
+            y2={armPinY}
+            stroke="#0284c7"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          <circle cx={tipX} cy={tipY} r="3.5" fill="#bae6fd" stroke="#0369a1" strokeWidth="1.5" />
+          <circle cx={armPinX} cy={armPinY} r="4.5" fill="#bae6fd" stroke="#0369a1" strokeWidth="1.5" />
+
+          {/* Sector Gear (Quadrant) rotating around (sectorX, sectorY) */}
+          <g transform={`translate(${sectorX}, ${sectorY}) rotate(${-sectorSweepDeg})`}>
+            {/* Sector arm to link pin */}
+            <line x1="0" y1="0" x2={armLen * Math.cos((10 * Math.PI) / 180)} y2={armLen * Math.sin((10 * Math.PI) / 180)} stroke="#b45309" strokeWidth="7" strokeLinecap="round" />
+            {/* Gear Quadrant Arc meshing with Pinion at top-left (-122 deg) */}
+            <path
+              d="M -46 -22 A 52 52 0 0 1 2 -52 L 0 0 Z"
+              fill="#fde68a"
+              stroke="#b45309"
+              strokeWidth="2"
+            />
+            {/* Sector gear teeth */}
+            {[-148, -138, -128, -118, -108, -98, -88].map((ang) => {
+              const r1 = 50;
+              const r2 = 55;
+              const rad = (ang * Math.PI) / 180;
+              return (
+                <line
+                  key={ang}
+                  x1={r1 * Math.cos(rad)}
+                  y1={r1 * Math.sin(rad)}
+                  x2={r2 * Math.cos(rad)}
+                  y2={r2 * Math.sin(rad)}
+                  stroke="#92400e"
+                  strokeWidth="3"
+                />
+              );
+            })}
+          </g>
+          <circle cx={sectorX} cy={sectorY} r="5.5" fill="#78350f" stroke="#fef3c7" strokeWidth="1.5" />
+
+          {/* Central Pinion Gear + Hairspring + Internal Pointer */}
+          <g transform={`translate(${pinionX}, ${pinionY}) rotate(${pinionDeg})`}>
+            <circle cx="0" cy="0" r="13" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((ang) => {
+              const rad = (ang * Math.PI) / 180;
+              return (
+                <line
+                  key={ang}
+                  x1={11 * Math.cos(rad)}
+                  y1={11 * Math.sin(rad)}
+                  x2={15.5 * Math.cos(rad)}
+                  y2={15.5 * Math.sin(rad)}
+                  stroke="#334155"
+                  strokeWidth="2.5"
+                />
+              );
+            })}
+          </g>
+          {/* Hairspring Spiral */}
+          <path
+            d={`M ${pinionX} ${pinionY} m -6 0 a 6 6 0 1 0 12 0 a 9 9 0 1 0 -18 0`}
+            fill="none"
+            stroke="#d97706"
+            strokeWidth="1.5"
+            opacity="0.8"
+          />
+          {/* Internal Pointer Ghost */}
+          <line
+            x1={pinionX}
+            y1={pinionY}
+            x2={mechTipX}
+            y2={mechTipY}
+            stroke="#dc2626"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          <circle cx={pinionX} cy={pinionY} r="4.5" fill="#0f172a" />
+
+          {/* Bottom-Left Inset: Oval Cross-Section A-A Rounding Out */}
+          <rect x="20" y="272" width="84" height="75" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
+          <text x="62" y="287" fontSize="12" fontWeight="800" fill="#0f172a" textAnchor="middle">
+            Sec A-A
+          </text>
+          <ellipse
+            cx="62"
+            cy="315"
+            rx={19 - frac * 3.5}
+            ry={8 + frac * 5.5}
+            fill={frac > 0.1 ? '#fecaca' : '#f1f5f9'}
+            stroke={mat.tubeColor}
+            strokeWidth="3"
+          />
+          <text x="62" y="341" fontSize="11" fontWeight="700" fill="#dc2626" textAnchor="middle">
+            {frac < 0.25 ? 'Flat Oval' : frac < 0.7 ? 'Rounding' : 'Circular!'}
+          </text>
+
+          {/* Connecting Motion Arrow to Right Dial */}
+          <line x1="326" y1="178" x2="346" y2="178" stroke="#d97706" strokeWidth="3.5" />
+          <polygon points="348,178 338,172 338,184" fill="#d97706" />
+
+          {/* RIGHT PANEL: Front Calibrated Dial Face */}
+          <rect x="348" y="10" width="280" height="345" rx="8" fill="#0f172a" stroke="#334155" strokeWidth="1.5" />
+          <text x="488" y="34" fontSize="18" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+            2. Calibrated Dial Deflection
+          </text>
+
+          {/* Outer Brass Bezel + White Dial Face */}
+          <circle cx={dialCx} cy={dialCy} r={dialR + 10} fill="#d97706" stroke="#78350f" strokeWidth="3" />
+          <circle cx={dialCx} cy={dialCy} r={dialR} fill="#ffffff" stroke="#334155" strokeWidth="2" />
+
+          {/* 270 deg Scale Ticks and Labels (0 to mat.maxBar) */}
+          {Array.from({ length: 51 }).map((_, idx) => {
+            const tickFrac = idx / 50;
+            const angRad = ((135 + tickFrac * 270) * Math.PI) / 180;
+            const isMajor = idx % 5 === 0;
+            const rInner = isMajor ? dialR - 18 : dialR - 10;
+            const rOuter = dialR - 4;
+            const x1 = dialCx + rInner * Math.cos(angRad);
+            const y1 = dialCy + rInner * Math.sin(angRad);
+            const x2 = dialCx + rOuter * Math.cos(angRad);
+            const y2 = dialCy + rOuter * Math.sin(angRad);
+            const labelVal = (tickFrac * mat.maxBar).toFixed(0);
+            const lx = dialCx + (dialR - 33) * Math.cos(angRad);
+            const ly = dialCy + (dialR - 33) * Math.sin(angRad) + 5;
+            return (
+              <g key={idx}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={tickFrac > 0.8 ? '#dc2626' : '#0f172a'}
+                  strokeWidth={isMajor ? '2.5' : '1.2'}
+                />
+                {isMajor && (
+                  <text
+                    x={lx}
+                    y={ly}
+                    fontSize="14"
+                    fontWeight="800"
+                    fill={tickFrac > 0.8 ? '#dc2626' : '#0f172a'}
+                    textAnchor="middle"
+                  >
+                    {labelVal}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+
+          <text x={dialCx} y={dialCy - 32} fontSize="14" fontWeight="800" fill="#475569" textAnchor="middle">
+            BOURDON
+          </text>
+          <text x={dialCx} y={dialCy + 52} fontSize="15" fontWeight="800" fill="#0f172a" textAnchor="middle">
+            bar ({mat.maxBar} max)
+          </text>
+          <text x={dialCx} y={dialCy + 70} fontSize="13" fontWeight="700" fill="#0369a1" textAnchor="middle">
+            {pKpa.toFixed(0)} kPa
+          </text>
+
+          {/* Dial Needle */}
+          <line
+            x1={needleTailX}
+            y1={needleTailY}
+            x2={needleTipX}
+            y2={needleTipY}
+            stroke="#dc2626"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+          <circle cx={dialCx} cy={dialCy} r="9" fill="#1e293b" stroke="#94a3b8" strokeWidth="2" />
+
+          {/* Digital Deflection Summary Bar below Dial */}
+          <rect x="364" y="314" width="248" height="30" rx="5" fill="#1e293b" />
+          <text x="488" y="334" fontSize="14" fontWeight="800" fill="#fde047" textAnchor="middle">
+            Needle Sweep: {needleDeflectDeg.toFixed(1)}° / 270°
+          </text>
+        </svg>
+
+        {/* Governing Relation & Detailed Step Readout */}
+        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="overflow-x-auto">
+              <MathRenderer
+                math={String.raw`\Delta\theta_{\text{needle}} = G_{\text{gear}}\,\Delta\phi_{\text{sector}} \propto \frac{P\,R^2}{E\,t^3}`}
+                display={false}
+              />
+            </div>
+            <div className="text-[18px] font-mono tabular-nums font-bold text-amber-700 dark:text-amber-300 shrink-0">
+              {activeBar.toFixed(1)} bar · {needleDeflectDeg.toFixed(0)}°
+            </div>
+          </div>
+          <div className="text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-1">
+            P = {activeBar.toFixed(2)} bar ({pKpa.toFixed(0)} kPa, {pPsi.toFixed(1)} psi) | Material: {mat.name} (E = {mat.modulusGPa} GPa) | Tip Travel δ ≈ {tipTravelMm.toFixed(2)} mm | Sector Δφ = {sectorRotDeg.toFixed(1)}° × 4.32 Gear = {needleDeflectDeg.toFixed(1)}° Needle
+          </div>
+        </div>
+      </div>
+
+      {/* Right Control Panel */}
+      <div className="lg:col-span-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+        <div className="space-y-3">
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+              Input Pressure Source
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['manual', 'Manual P'],
+                  ['pulsating', 'Pump Pulse']
+                ] as [BourdonInputMode, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setInputMode(id)}
+                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    inputMode === id
+                      ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-[18px] font-semibold mb-1">
+              <span className="text-slate-700 dark:text-slate-300">Applied Pressure (P)</span>
+              <span className="font-mono tabular-nums text-rose-600 dark:text-rose-400">
+                {activeBar.toFixed(1)} bar
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={mat.maxBar}
+              step={0.1}
+              value={activeBar}
+              disabled={inputMode === 'pulsating'}
+              onChange={(e) => setManualBar(Number(e.target.value))}
+              className="w-full accent-rose-600 cursor-pointer disabled:opacity-60"
+            />
+          </div>
+
+          <div>
+            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+              C-Tube Alloy &amp; Range
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+              {(
+                [
+                  ['bronze', 'Bronze (10 bar)'],
+                  ['steel', 'Steel (25 bar)']
+                ] as [BourdonMaterialKey, string][]
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleMaterialChange(id)}
+                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
+                    material === id
+                      ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-[18px] space-y-1">
+            <div className="font-bold text-amber-900 dark:text-amber-200">4-Step Needle Action:</div>
+            <p className="text-amber-900/90 dark:text-amber-100/90 leading-snug">
+              1. Pressure rounds the flat oval tube. 2. Hoop stress uncurls the C-arc tip outward. 3. Link pulls the sector gear. 4. Pinion multiplies tip travel into a 270° needle sweep.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const Unit4InteractiveSims: React.FC<Unit4InteractiveSimsProps> = ({ simType }) => {
   switch (simType) {
     case 'manometer':
@@ -1437,6 +3409,10 @@ export const Unit4InteractiveSims: React.FC<Unit4InteractiveSimsProps> = ({ simT
       return <FlowVisualizationSimulator />;
     case 'field_wave':
       return <FieldWaveSensorSimulator />;
+    case 'vibration':
+      return <VibrationSignalSimulator />;
+    case 'bourdon':
+      return <BourdonGaugeSimulator />;
     default:
       return null;
   }

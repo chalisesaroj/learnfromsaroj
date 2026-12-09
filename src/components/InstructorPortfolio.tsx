@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChapterConfig } from '../data/chaptersData';
 import { OFFICIAL_MEC232_SYLLABUS } from '../data/syllabusData';
+import { resolvePublicAssetUrl } from '../utils/assetUrl';
 import {
   GraduationCap,
   Briefcase,
@@ -102,10 +103,12 @@ export const InstructorPortfolio: React.FC<InstructorPortfolioProps> = ({
           {/* Right Column: Instructor Profile & Academic Credentials */}
           <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 flex flex-col justify-between space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-700 text-white flex flex-col items-center justify-center shrink-0">
-                <span className="text-2xl sm:text-3xl font-bold tracking-tight font-mono">
-                  SC
-                </span>
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs shrink-0">
+                <img
+                  src={resolvePublicAssetUrl('/assets/aistudio/100086943_3246502062068324_794880979134054400_n_2ec935fb.jpg')}
+                  alt="Er. Saroj Chalise — Mechanical Engineer & Faculty Instructor"
+                  className="w-full h-full object-cover object-top"
+                />
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-900">

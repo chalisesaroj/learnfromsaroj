@@ -33,7 +33,9 @@ import {
   Download,
   LayoutGrid,
   MoreVertical,
-  PlayCircle
+  PlayCircle,
+  EyeOff,
+  RotateCcw
 } from 'lucide-react';
 import { ChapterConfig } from '../data/chaptersData';
 import { exportChapterToPptx, svgToPngDataUrlBrowser } from '../utils/pptxExport';
@@ -155,142 +157,271 @@ const SmartWorkedText: React.FC<{ value: string }> = ({ value }) => {
   }
   const hasLatexCmd = /\\[a-zA-Z]+|[_^]\{/.test(trimmed);
   const isSimpleMathSymbol = /^[A-Za-z](_[A-Za-z0-9]+)?$/.test(trimmed);
-  if (hasLatexCmd || isSimpleMathSymbol) {
+  const withoutLatexText = trimmed.replace(/\\text\{[^}]*\}/g, '').replace(/\\[a-zA-Z]+/g, '');
+  const hasMultiWordProse = /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(withoutLatexText);
+  if ((hasLatexCmd && !hasMultiWordProse) || isSimpleMathSymbol) {
     return <MathRenderer math={trimmed} display={false} />;
   }
   return <FormattedMathText text={trimmed} />;
 };
 
-const StructuredWorkedExampleSlide: React.FC<{ example: any; title: string; strict18To22?: boolean }> = ({
+const GivenKeyText: React.FC<{ rawKey: string }> = ({ rawKey }) => {
+  const trimmed = rawKey.trim();
+  const parenMatch = trimmed.match(/^([^(]+?)\s*\(([^()]+)\)$/);
+  if (parenMatch && /\s/.test(parenMatch[1].trim())) {
+    const label = parenMatch[1].trim();
+    const inner = parenMatch[2].trim();
+    return (
+      <>
+        <FormattedMathText text={label} /> (<SmartWorkedText value={inner} />)
+      </>
+    );
+  }
+  return <SmartWorkedText value={trimmed} />;
+};
+
+const StructuredWorkedExampleSlide: React.FC<{
+  example: any;
+  title: string;
+  strict18To22?: boolean;
+  revealStep: number;
+  onRevealStepChange: (next: number) => void;
+  imageUrl?: string;
+  imageCaption?: string;
+}> = ({
   example,
   title,
-  strict18To22 = false
+  strict18To22 = false,
+  revealStep,
+  onRevealStepChange,
+  imageUrl,
+  imageCaption
 }) => {
-  return (
-    <div className="space-y-4 md:space-y-5 max-w-6xl mx-auto my-auto w-full">
-      <h2
-        className={`${
-          strict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-5xl'
-        } font-extrabold text-slate-900 dark:text-white border-b pb-2.5 border-slate-200/50 dark:border-slate-800/40 tracking-tight`}
-      >
-        {title}
-      </h2>
+  const steps: any[] = Array.isArray(example.steps) ? example.steps : [];
+  const totalPhases = 1 + steps.length + 1; // 1 = Given, 2..N+1 = Steps, N+2 = Final Answer
+  const givenEntries = example.given ? Object.entries(example.given) : [];
+  const visibleStepsCount = Math.max(0, Math.min(steps.length, revealStep - 1));
+  const showGiven = revealStep >= 1;
+  const showFinalAnswer = revealStep >= totalPhases;
+  const finalAnsStr = String(example.finalAnswer || '').trim();
+  const needsPeriod = finalAnsStr.length > 0 && !/[.!?]$/.test(finalAnsStr);
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
-        {/* Left Column: Problem & Given */}
-        <div className="md:col-span-5 space-y-3 md:space-y-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-            <h3
-              className={`font-bold text-slate-900 dark:text-white ${
-                strict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'
-              }`}
-            >
-              Problem Statement:
-            </h3>
-            <div
-              className={`${
-                strict18To22 ? 'text-[19px]' : 'text-base sm:text-xl md:text-[23px]'
-              } text-slate-800 dark:text-slate-200 leading-relaxed`}
-            >
-              <FormattedMathText text={example.problem} />
+  return (
+    <div className="space-y-4 md:space-y-5 max-w-5xl mx-auto my-auto w-full text-left">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2.5 border-slate-200/70 dark:border-slate-800/60">
+        <h2
+          className={`${
+            strict18To22 ? 'text-[22px]' : 'text-xl sm:text-3xl md:text-4xl'
+          } font-extrabold text-slate-900 dark:text-white tracking-tight`}
+        >
+          {title}
+        </h2>
+        <span className="text-xs font-mono text-slate-500 dark:text-slate-400 shrink-0">
+          {revealStep === 0
+            ? 'Question Only · Ask Students to Solve'
+            : showFinalAnswer
+            ? 'Complete Solution'
+            : `Step ${Math.max(0, visibleStepsCount)} of ${steps.length}`}
+        </span>
+      </div>
+
+      {/* Problem Statement Section (Always visible first so students read & attempt first) */}
+      <div
+        className={`grid grid-cols-1 ${
+          imageUrl && revealStep === 0 ? 'lg:grid-cols-12 gap-5 items-center' : 'gap-3'
+        }`}
+      >
+        <div
+          className={`${
+            imageUrl && revealStep === 0 ? 'lg:col-span-7' : ''
+          } p-5 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-3`}
+        >
+          <div className="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+            Numerical Problem
+          </div>
+          <div
+            className={`${
+              strict18To22
+                ? 'text-[20px]'
+                : revealStep === 0
+                ? 'text-lg sm:text-xl md:text-2xl'
+                : 'text-base sm:text-lg md:text-xl'
+            } text-slate-900 dark:text-slate-100 leading-relaxed font-medium`}
+          >
+            <FormattedMathText text={example.problem} />
+          </div>
+
+          {/* Instructor Reveal Controls */}
+          <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {!showFinalAnswer ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onRevealStepChange(Math.min(totalPhases, revealStep + 1))}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                    <span>
+                      {revealStep === 0
+                        ? 'Reveal Given & Start Solution'
+                        : revealStep === 1
+                        ? 'Reveal Step 1'
+                        : visibleStepsCount < steps.length
+                        ? `Reveal Step ${visibleStepsCount + 1}`
+                        : 'Reveal Final Answer'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onRevealStepChange(totalPhases)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <span>Show Full Solution</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onRevealStepChange(0)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <EyeOff className="w-4 h-4 text-slate-500" />
+                  <span>Hide Solution (Reset to Question)</span>
+                </button>
+              )}
+
+              {revealStep > 0 && !showFinalAnswer && (
+                <button
+                  type="button"
+                  onClick={() => onRevealStepChange(0)}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
+                  title="Hide solution back to question only"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
             </div>
 
-            {example.given && Object.keys(example.given).length > 0 && (
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                <h4
-                  className={`${
-                    strict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'
-                  } font-bold text-slate-600 dark:text-slate-300`}
-                >
-                  Given Parameters:
-                </h4>
-                <div
-                  className={`space-y-2 ${
-                    strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-[18px]'
-                  } text-indigo-700 dark:text-indigo-300`}
-                >
-                  {Object.entries(example.given).map(([key, val]) => (
-                    <div
-                      key={key}
-                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-3 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-950 overflow-x-auto"
-                    >
-                      <span className="text-slate-700 dark:text-slate-300 font-semibold shrink-0">
-                        <SmartWorkedText value={key} />:
-                      </span>
-                      <span className="font-bold sm:text-right break-words">
-                        <SmartWorkedText value={String(val)} />
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <span className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
+              Shortcuts: Enter (Next Step) · R (Show/Hide All)
+            </span>
           </div>
         </div>
 
-        {/* Right Column: Step-by-Step Derivation */}
-        <div className="md:col-span-7 space-y-3 md:space-y-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-            <h3
-              className={`font-bold text-slate-900 dark:text-white ${
-                strict18To22 ? 'text-[20px]' : 'text-lg sm:text-xl md:text-2xl'
-              }`}
+        {imageUrl && revealStep === 0 && (
+          <div className="lg:col-span-5 flex justify-center">
+            <SlideImageCard
+              imageUrl={imageUrl}
+              imageCaption={imageCaption}
+              maxHeight="max-h-[34vh] sm:max-h-[42vh]"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Book-Style Analytical Solution (Hidden until Instructor triggers reveal) */}
+      {showGiven && (
+        <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-5 md:max-h-[54vh] md:overflow-y-auto">
+          <div className="font-serif text-lg sm:text-xl font-bold text-slate-900 dark:text-white border-b border-slate-200/80 dark:border-slate-800 pb-2">
+            Solution:
+          </div>
+
+          {/* Flowing Book-Style "Given that," Sentence (No Table Rows) */}
+          {givenEntries.length > 0 && (
+            <p
+              className={`${
+                strict18To22 ? 'text-[18px]' : 'text-base sm:text-lg'
+              } text-slate-800 dark:text-slate-200 leading-relaxed`}
             >
-              Step-by-Step Solution:
-            </h3>
-            <div className="space-y-3 md:max-h-[460px] md:overflow-y-auto md:pr-1">
-              {example.steps.map((st: any, idx: number) => (
+              <strong className="font-semibold text-slate-900 dark:text-white mr-1.5">
+                Given that,
+              </strong>
+              {givenEntries.map(([key, val], idx) => {
+                const vStr = String(val || '').trim();
+                const hasEqInKey = key.includes('=');
+                return (
+                  <React.Fragment key={key}>
+                    {idx > 0 && idx === givenEntries.length - 1
+                      ? givenEntries.length > 2
+                        ? ', and '
+                        : ' and '
+                      : idx > 0
+                      ? ', '
+                      : ''}
+                    <span className="inline">
+                      <GivenKeyText rawKey={key} />
+                      {vStr ? (hasEqInKey ? ' (' : ' = ') : ''}
+                      {vStr ? <SmartWorkedText value={vStr} /> : null}
+                      {vStr && hasEqInKey ? ')' : ''}
+                    </span>
+                  </React.Fragment>
+                );
+              })}
+              .
+            </p>
+          )}
+
+          {/* Book-Style Articulated Steps (No Table Rows or Nested Boxes) */}
+          {visibleStepsCount > 0 && (
+            <div className="space-y-5 pt-1">
+              {steps.slice(0, visibleStepsCount).map((st: any, idx: number) => (
                 <div
                   key={idx}
-                  className="p-3.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-2"
+                  className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-900 first:border-t-0 first:pt-0"
                 >
-                  <div
-                    className={`flex items-center gap-2.5 font-bold text-slate-900 dark:text-white ${
-                      strict18To22 ? 'text-[19px]' : 'text-base sm:text-lg md:text-xl'
-                    }`}
+                  <p
+                    className={`${
+                      strict18To22 ? 'text-[18px]' : 'text-base sm:text-lg'
+                    } text-slate-800 dark:text-slate-200 leading-relaxed`}
                   >
-                    <span
-                      className={`w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center ${
-                        strict18To22 ? 'text-[18px]' : 'text-xs sm:text-sm'
-                      } font-bold shrink-0`}
-                    >
-                      {st.stepNumber || idx + 1}
-                    </span>
-                    <span>{st.title}</span>
-                  </div>
+                    <strong className="text-indigo-700 dark:text-indigo-400 mr-1.5">
+                      Step {st.stepNumber || idx + 1} ({st.title}):
+                    </strong>
+                    {st.explanation ? <FormattedMathText text={st.explanation} /> : null}
+                  </p>
                   {st.math && (
-                    <div
-                      className={`my-1 ${
-                        strict18To22 ? 'text-[20px]' : 'text-base md:text-xl'
-                      } text-indigo-600 dark:text-cyan-400 overflow-x-auto max-w-full`}
-                    >
+                    <div className="py-1 overflow-x-auto max-w-full">
                       <MathRenderer math={st.math} display />
                     </div>
                   )}
-                  <div
-                    className={`${
-                      strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base md:text-lg'
-                    } text-slate-700 dark:text-slate-300 leading-relaxed`}
-                  >
-                    <FormattedMathText text={st.explanation} />
-                  </div>
                 </div>
               ))}
             </div>
+          )}
 
-            <div
-              className={`p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 ${
-                strict18To22 ? 'text-[20px]' : 'text-base sm:text-lg md:text-2xl'
-              } font-bold text-emerald-800 dark:text-emerald-200 flex items-center justify-between gap-2 sm:gap-3 flex-wrap`}
-            >
-              <span>Final Answer:</span>
-              <span className="text-emerald-700 dark:text-emerald-300 break-words">
-                <SmartWorkedText value={String(example.finalAnswer || '')} />
-              </span>
+          {/* Book-Style Conclusion ("Therefore, ...") */}
+          {showFinalAnswer && (
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div
+                className={`${
+                  strict18To22 ? 'text-[19px]' : 'text-base sm:text-xl'
+                } text-emerald-900 dark:text-emerald-200 leading-relaxed font-semibold`}
+              >
+                <span className="font-bold text-emerald-700 dark:text-emerald-400 mr-1.5">
+                  Therefore,
+                </span>
+                <SmartWorkedText value={finalAnsStr} />
+                {needsPeriod ? '.' : ''}
+              </div>
+              {example.practicalInsight && (
+                <p
+                  className={`${
+                    strict18To22 ? 'text-[18px]' : 'text-sm sm:text-base'
+                  } text-slate-600 dark:text-slate-400 italic leading-relaxed`}
+                >
+                  <strong className="not-italic text-slate-800 dark:text-slate-200 mr-1">
+                    Engineering Insight:
+                  </strong>
+                  <FormattedMathText text={example.practicalInsight} />
+                </p>
+              )}
             </div>
-          </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -482,6 +613,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
   const [isPptxExporting, setIsPptxExporting] = useState(false);
   const [showMobileActions, setShowMobileActions] = useState(false);
   const [showEmbeddedDemo, setShowEmbeddedDemo] = useState(false);
+  const [numericalRevealStep, setNumericalRevealStep] = useState(0);
 
   const handleDownloadPptx = async () => {
     const staticPptxFiles: Record<string, string> = {
@@ -544,12 +676,13 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
     };
   }, []);
 
-  // Reset figure view toggle whenever navigating to another slide
+  // Reset figure view toggle and worked-example reveal whenever navigating to another slide or chapter
   useEffect(() => {
     setFigureViewMode('schematic');
     setIsSvgZoomed(false);
     setShowEmbeddedDemo(false);
-  }, [currentSlideIndex]);
+    setNumericalRevealStep(0);
+  }, [currentSlideIndex, activeChapterId]);
 
   const handleMouseMove = () => {
     if (isFullscreen) {
@@ -581,10 +714,31 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
     touchStartX.current = null;
   };
 
-  // Keyboard navigation matching Reveal.js hotkeys
+  // Keyboard navigation matching Reveal.js hotkeys + worked numerical reveal controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+        return;
+      }
+
+      const isWorkedSlide = currentSlide?.type === 'worked-example' && Boolean(currentSlide?.workedExample);
+      const totalNumericalPhases = isWorkedSlide
+        ? 1 + (currentSlide.workedExample?.steps?.length || 0) + 1
+        : 0;
+
+      if (isWorkedSlide && (e.key === 'Enter' || e.key === 'ArrowDown')) {
+        e.preventDefault();
+        setNumericalRevealStep((prev) => Math.min(totalNumericalPhases, prev + 1));
+        return;
+      }
+      if (isWorkedSlide && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        setNumericalRevealStep((prev) => (prev >= totalNumericalPhases ? 0 : totalNumericalPhases));
+        return;
+      }
+      if (isWorkedSlide && e.key === 'Backspace') {
+        e.preventDefault();
+        setNumericalRevealStep((prev) => Math.max(0, prev - 1));
         return;
       }
 
@@ -633,7 +787,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [totalSlides, isFullscreen, showOverview, showMenu, isSvgZoomed]);
+  }, [totalSlides, isFullscreen, showOverview, showMenu, isSvgZoomed, currentSlide]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement && !isFullscreen) {
@@ -2537,6 +2691,10 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   example={currentSlide.workedExample}
                   title={currentSlide.title}
                   strict18To22={isStrict18To22}
+                  revealStep={numericalRevealStep}
+                  onRevealStepChange={setNumericalRevealStep}
+                  imageUrl={currentSlide.imageUrl}
+                  imageCaption={currentSlide.imageCaption}
                 />
               )}
 

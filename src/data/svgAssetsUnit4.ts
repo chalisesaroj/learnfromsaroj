@@ -244,6 +244,14 @@ export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
     description:
       'Vertical U-tube and inclined reservoir manometer geometry paired with vertical, inclined, well-type, and differential formulas.',
     svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+  <defs>
+    <marker id="fig3aArrS" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+      <path d="M 6 0 L 0 3 L 6 6 z" fill="#dc2626" />
+    </marker>
+    <marker id="fig3aArrE" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+      <path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626" />
+    </marker>
+  </defs>
   <rect width="960" height="540" fill="#ffffff" />
   <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
@@ -256,47 +264,58 @@ export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
   <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. U-Tube &amp; Inclined Geometry</text>
 
   <!-- U-Tube Drawing -->
-  <rect x="44" y="128" width="390" height="206" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="112" y="164" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-  <rect x="112" y="280" width="136" height="32" fill="#0284c7" />
-  <rect x="212" y="164" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
-  <rect x="114" y="246" width="32" height="40" fill="#0284c7" />
-  <rect x="214" y="194" width="32" height="92" fill="#0284c7" />
+  <rect x="44" y="126" width="390" height="206" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <rect x="104" y="162" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <rect x="104" y="278" width="136" height="32" fill="#0284c7" />
+  <rect x="204" y="162" width="36" height="148" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <rect x="106" y="246" width="32" height="38" fill="#0284c7" />
+  <rect x="206" y="190" width="32" height="94" fill="#0284c7" />
 
-  <text x="130" y="152" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₁</text>
-  <text x="230" y="152" font-size="19" font-weight="800" fill="#15803d" text-anchor="middle">P₂</text>
-  <line x1="152" y1="246" x2="210" y2="246" stroke="#475569" stroke-width="2" stroke-dasharray="4,2" />
-  <line x1="254" y1="194" x2="294" y2="194" stroke="#dc2626" stroke-width="2" />
-  <line x1="254" y1="246" x2="294" y2="246" stroke="#dc2626" stroke-width="2" />
-  <line x1="282" y1="194" x2="282" y2="246" stroke="#dc2626" stroke-width="3" />
-  <text x="298" y="226" font-size="20" font-weight="800" fill="#dc2626">Δh</text>
+  <text x="122" y="150" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₁ (ρ_f)</text>
+  <text x="222" y="150" font-size="19" font-weight="800" fill="#15803d" text-anchor="middle">P₂ (ρ_f)</text>
+  <text x="172" y="302" font-size="19" font-weight="800" fill="#ffffff" text-anchor="middle">ρₘ</text>
 
-  <!-- Inclined Mini Diagram below -->
-  <rect x="44" y="348" width="390" height="150" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" />
-  <rect x="74" y="422" width="48" height="58" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
-  <line x1="122" y1="472" x2="360" y2="386" stroke="#dc2626" stroke-width="10" stroke-linecap="round" />
-  <line x1="122" y1="472" x2="360" y2="472" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3" />
-  <text x="192" y="464" font-size="19" font-weight="800" fill="#0f172a">θ</text>
-  <text x="236" y="408" font-size="19" font-weight="800" fill="#dc2626">Slanted L = h / sinθ</text>
+  <!-- Datum & exact height extension lines for h -->
+  <line x1="78" y1="218" x2="256" y2="218" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />
+  <line x1="142" y1="246" x2="296" y2="246" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2" />
+  <line x1="242" y1="190" x2="296" y2="190" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,2" />
+  <line x1="284" y1="194" x2="284" y2="242" stroke="#dc2626" stroke-width="2.5" marker-start="url(#fig3aArrS)" marker-end="url(#fig3aArrE)" />
+  <text x="300" y="224" font-size="20" font-weight="800" fill="#dc2626">Δh = h₁−h₂</text>
 
-  <!-- Right: Governing Formulas -->
+  <!-- Inclined Mini Diagram below with true right-triangle Δh = L sinθ -->
+  <rect x="44" y="344" width="390" height="156" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4" />
+  <rect x="64" y="422" width="44" height="58" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+  <rect x="66" y="458" width="40" height="20" fill="#dc2626" opacity="0.85" />
+  <line x1="108" y1="466" x2="346" y2="378" stroke="#fecaca" stroke-width="11" stroke-linecap="round" />
+  <line x1="108" y1="466" x2="286" y2="400" stroke="#dc2626" stroke-width="9" stroke-linecap="round" />
+  <line x1="108" y1="466" x2="346" y2="466" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3" />
+  <path d="M 164 466 A 56 56 0 0 0 160 446" fill="none" stroke="#0f172a" stroke-width="2" />
+  <text x="172" y="460" font-size="19" font-weight="800" fill="#0f172a">θ</text>
+  <!-- Vertical height Δh drop line at meniscus x=286 -->
+  <line x1="286" y1="404" x2="286" y2="462" stroke="#dc2626" stroke-width="2.4" marker-start="url(#fig3aArrS)" marker-end="url(#fig3aArrE)" />
+  <text x="298" y="444" font-size="19" font-weight="800" fill="#dc2626">Δh = L sinθ</text>
+  <text x="196" y="388" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">Slant L</text>
+
+  <!-- Right: Governing Formulas in terms of Height Difference Δh -->
   <rect x="470" y="78" width="466" height="436" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.5" />
-  <text x="490" y="116" font-size="21" font-weight="800" fill="#0369a1">B. Governing Manometer Formulas</text>
+  <text x="490" y="114" font-size="21" font-weight="800" fill="#0369a1">B. Formulas via Height Difference (Δh)</text>
 
-  <text x="490" y="160" font-size="20" font-weight="800" fill="#0f172a">1. Vertical U-Tube:</text>
-  <text x="506" y="192" font-size="20" font-weight="800" fill="#1d4ed8">ΔP = (ρₘ − ρ_f) · g · h</text>
+  <text x="490" y="154" font-size="19" font-weight="800" fill="#0f172a">1. Vertical / Differential U-Tube:</text>
+  <text x="506" y="184" font-size="19" font-weight="800" fill="#1d4ed8">ΔP = (ρₘ − ρ_f)·g·Δh   |   Δh = ΔP / [(ρₘ−ρ_f)g]</text>
 
-  <text x="490" y="236" font-size="20" font-weight="800" fill="#0f172a">2. Inclined Tube (Tilt θ):</text>
-  <text x="506" y="268" font-size="20" font-weight="800" fill="#dc2626">ΔP = (ρₘ − ρ_f) · g · L · sinθ</text>
+  <text x="490" y="224" font-size="19" font-weight="800" fill="#0f172a">2. Inclined Tube (Δh = L·sinθ):</text>
+  <text x="506" y="254" font-size="19" font-weight="800" fill="#dc2626">ΔP = (ρₘ − ρ_f)·g·L·sinθ   |   L = Δh / sinθ</text>
 
-  <text x="490" y="312" font-size="20" font-weight="800" fill="#0f172a">3. Well-Type (Reservoir A₁ ≫ A₂):</text>
-  <text x="506" y="344" font-size="20" font-weight="800" fill="#0369a1">ΔP = ρₘ · g · h₂ · (1 + A₂ / A₁)</text>
+  <text x="490" y="294" font-size="19" font-weight="800" fill="#0f172a">3. Well-Type (Δh = h₁ + h₂ = h₂(1 + A₂/A₁)):</text>
+  <text x="506" y="324" font-size="19" font-weight="800" fill="#0369a1">ΔP = (ρₘ − ρ_f)·g·h₂·(1 + A₂/A₁)</text>
 
-  <text x="490" y="388" font-size="20" font-weight="800" fill="#0f172a">4. Hydrostatic Line-Tracing Rule:</text>
-  <text x="506" y="420" font-size="19" fill="#0c4a6e">Step down → +ρgh  |  Step up → −ρgh</text>
+  <text x="490" y="364" font-size="19" font-weight="800" fill="#0f172a">4. Inverted U-Tube (ρₘ &lt; ρ_f):</text>
+  <text x="506" y="394" font-size="19" font-weight="800" fill="#0c4a6e">ΔP = (ρ_f − ρₘ)·g·Δh   |   Δh = ΔP / [(ρ_f−ρₘ)g]</text>
 
-  <rect x="490" y="446" width="426" height="50" rx="8" fill="#dbeafe" stroke="#60a5fa" />
-  <text x="703" y="478" font-size="19" font-weight="800" fill="#1e3a8a" text-anchor="middle">Flow link: ΔP = ½ ρ_f v² → h ∝ v²</text>
+  <text x="490" y="428" font-size="18" font-weight="700" fill="#334155">5. Simple Open (Gas): P ≈ ρₘ·g·Δh</text>
+
+  <rect x="490" y="448" width="426" height="48" rx="8" fill="#dbeafe" stroke="#60a5fa" />
+  <text x="703" y="479" font-size="19" font-weight="800" fill="#1e3a8a" text-anchor="middle">Flow link: ΔP = ½ ρ_f v² → Δh ∝ v²</text>
 </svg>`
   },
 
@@ -374,26 +393,28 @@ export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
   <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.4: Pitot-Static Probe &amp; Venturi Meter</text>
   <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.1</text>
 
-  <!-- Left: Pitot-Static Tube -->
+  <!-- Left: Concentric Pitot-Static Probe -->
   <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
   <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. Pitot-Static Probe</text>
 
   <rect x="44" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <line x1="58" y1="186" x2="156" y2="186" stroke="#38bdf8" stroke-width="3" />
-  <line x1="58" y1="226" x2="146" y2="226" stroke="#38bdf8" stroke-width="3" />
-  <line x1="58" y1="266" x2="156" y2="266" stroke="#38bdf8" stroke-width="3" />
-  <text x="60" y="166" font-size="19" font-weight="800" fill="#0369a1">Airflow V</text>
+  <line x1="54" y1="186" x2="142" y2="186" stroke="#38bdf8" stroke-width="3" />
+  <line x1="54" y1="226" x2="132" y2="226" stroke="#38bdf8" stroke-width="3" />
+  <line x1="54" y1="266" x2="142" y2="266" stroke="#38bdf8" stroke-width="3" />
+  <text x="58" y="164" font-size="19" font-weight="800" fill="#0369a1">Airflow V</text>
 
-  <path d="M 164 206 L 340 206 L 340 162" fill="none" stroke="#475569" stroke-width="8" />
-  <path d="M 164 246 L 340 246 L 340 294" fill="none" stroke="#475569" stroke-width="8" />
-  <path d="M 150 226 L 404 226 L 404 162" fill="none" stroke="#dc2626" stroke-width="5.5" />
+  <!-- Concentric outer jacket + inner stagnation tube -->
+  <path d="M 150 202 L 352 202 L 352 250 L 150 250 A 24 24 0 0 1 150 202 Z" fill="#e2e8f0" stroke="#334155" stroke-width="3" />
+  <rect x="330" y="202" width="22" height="106" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" />
+  <path d="M 126 226 L 392 226 L 392 162" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round" />
+  <circle cx="126" cy="226" r="6.5" fill="#dc2626" />
 
-  <circle cx="240" cy="202" r="5" fill="#0284c7" />
-  <circle cx="240" cy="250" r="5" fill="#0284c7" />
-  <text x="234" y="186" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">Static Ports</text>
-
-  <circle cx="150" cy="226" r="6.5" fill="#dc2626" />
-  <text x="150" y="294" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Nose Port</text>
+  <circle cx="242" cy="202" r="5" fill="#0284c7" />
+  <circle cx="242" cy="250" r="5" fill="#0284c7" />
+  <text x="234" y="184" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">Static Ports</text>
+  <text x="150" y="294" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Nose (P_total)</text>
+  <text x="392" y="152" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P_tot</text>
+  <text x="398" y="302" font-size="19" font-weight="800" fill="#0369a1" text-anchor="middle">P_stat</text>
 
   <rect x="44" y="338" width="406" height="160" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.4" />
   <text x="64" y="372" font-size="20" font-weight="800" fill="#1e40af">Stagnation Principle:</text>
@@ -401,22 +422,28 @@ export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
   <text x="64" y="440" font-size="19" fill="#1e3a8a">• Side ports feel calm → P_static</text>
   <text x="64" y="476" font-size="19" font-weight="800" fill="#dc2626">V = Cp · √(2·ΔP / ρ)  (±10° align)</text>
 
-  <!-- Right: Venturi Tube -->
+  <!-- Right: Venturi Tube with pipe wall vs internal water channel -->
   <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
   <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Venturi Obstruction Meter</text>
 
   <rect x="510" y="128" width="406" height="196" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <path d="M 526 178 L 604 178 L 648 206 L 692 206 L 804 178 L 896 178 L 896 278 L 804 278 L 692 250 L 648 250 L 604 278 L 526 278 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" />
+  <rect x="524" y="170" width="376" height="114" fill="#64748b" rx="4" />
+  <path d="M 524 180 L 604 180 L 650 208 L 694 208 L 806 180 L 900 180 L 900 274 L 806 274 L 694 246 L 650 246 L 604 274 L 524 274 Z" fill="#dbeafe" stroke="#0369a1" stroke-width="2" />
 
-  <circle cx="566" cy="178" r="5.5" fill="#2563eb" />
-  <line x1="566" y1="178" x2="566" y2="154" stroke="#2563eb" stroke-width="3" />
-  <text x="566" y="148" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">P₁ Inlet</text>
+  <!-- Velocity streamlines -->
+  <line x1="540" y1="227" x2="594" y2="227" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,4" />
+  <line x1="650" y1="227" x2="700" y2="227" stroke="#dc2626" stroke-width="3" />
+  <line x1="790" y1="227" x2="880" y2="227" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,4" />
 
-  <circle cx="670" cy="206" r="5.5" fill="#dc2626" />
-  <line x1="670" y1="206" x2="670" y2="154" stroke="#dc2626" stroke-width="3" />
-  <text x="692" y="148" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₂ Throat</text>
+  <circle cx="566" cy="180" r="5" fill="#2563eb" />
+  <line x1="566" y1="180" x2="566" y2="154" stroke="#2563eb" stroke-width="3.5" />
+  <text x="566" y="148" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">P₁ (D₁)</text>
 
-  <text x="720" y="308" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">Smooth 5°–7° Recovery Cone</text>
+  <circle cx="672" cy="208" r="5" fill="#dc2626" />
+  <line x1="672" y1="208" x2="672" y2="154" stroke="#dc2626" stroke-width="3.5" />
+  <text x="692" y="148" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">P₂ (d₂)</text>
+
+  <text x="720" y="310" font-size="19" font-weight="700" fill="#334155" text-anchor="middle">Smooth 5°–7° Recovery Cone</text>
 
   <rect x="510" y="338" width="406" height="160" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
   <text x="530" y="372" font-size="20" font-weight="800" fill="#166534">Obstruction Head Loss:</text>

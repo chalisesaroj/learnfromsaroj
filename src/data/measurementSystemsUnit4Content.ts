@@ -381,6 +381,34 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   },
   {
     id: 18,
+    title: '3.2.3 Decoupling Matrix for Multi-Axis Force & Moment',
+    subtitle: 'How calibration un-mixes cross-axis crosstalk into pure forces and moments',
+    sectionTag: '3.2.3 Decoupling Matrix',
+    type: 'formula',
+    formulaBlock: {
+      equation:
+        '\\begin{bmatrix} F_x \\\\ F_y \\\\ F_z \\\\ M_x \\\\ M_y \\\\ M_z \\end{bmatrix} = \\begin{bmatrix} C_{11} & C_{12} & \\cdots & C_{16} \\\\ C_{21} & C_{22} & \\cdots & C_{26} \\\\ \\vdots & \\vdots & \\ddots & \\vdots \\\\ C_{61} & C_{62} & \\cdots & C_{66} \\end{bmatrix} \\begin{bmatrix} V_1 \\\\ V_2 \\\\ V_3 \\\\ V_4 \\\\ V_5 \\\\ V_6 \\end{bmatrix}',
+      label: 'Eq. 4.1 · 6×6 Calibration Decoupling Matrix ([F] = [C][V])',
+      description:
+        'Software multiplies all 6 raw bridge voltages by the 6×6 decoupling matrix [C] to isolate pure forces and moments.',
+      symbols: [
+        { symbol: 'F_x, F_y, F_z', name: 'Decoupled Forces', unit: 'N', description: 'True orthogonal force components along X, Y, Z' },
+        { symbol: 'M_x, M_y, M_z', name: 'Decoupled Moments', unit: 'N·m', description: 'True roll, pitch, yaw moments about X, Y, Z' },
+        { symbol: 'C_{ij}', name: 'Calibration Matrix Entry', unit: 'N/V or N·m/V', description: 'Diagonal terms give main gain; off-diagonal terms cancel crosstalk' }
+      ]
+    },
+    bullets: [
+      '**Diagonal Terms ($C_{ii}$):** Main sensitivity converting each axis bridge voltage into its matching force or moment.',
+      '**Off-Diagonal Terms ($C_{ij},\\, i \\neq j$):** Small correction weights that subtract unwanted sideways or twisting crosstalk.',
+      '**Lab Calibration ($[C] = [S]^{-1}$):** Apply known pure single-axis weights, record raw matrix $[S]$, and invert it.'
+    ],
+    speakerNotes:
+      'Explain why 6 bridges alone are not enough: mechanical flexures slightly couple axes. Multiplying [V] by the 6×6 matrix [C] cancels crosstalk in real time.',
+    takeaway:
+      'The 6×6 decoupling matrix [F] = [C][V] strips out mechanical crosstalk so each output channel reports a pure axis.'
+  },
+  {
+    id: 19,
     title: '3.2.4 Torque Measurement: Shaft Twist & Telemetry',
     subtitle: 'Measuring pure twist on high-speed shafts without bending errors',
     sectionTag: '3.2.4 Torque Systems',
@@ -400,7 +428,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       '±45° gauges isolate pure shaft twist; wireless inductive telemetry eliminates wearing brushes.'
   },
   {
-    id: 19,
+    id: 20,
     title: 'Figure 4.2A: Load Cell Flexure Constructions',
     subtitle: 'Toggle between Schematic cutaway and real Load Cell Photo',
     sectionTag: '3.2 Vector Schematic',
@@ -414,7 +442,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Flexure geometry and exact gauge placement decide whether tension, platform shear, or heavy compression is measured.'
   },
   {
-    id: 20,
+    id: 21,
     title: 'Figure 4.2B: 6-DOF Wrist & ±45° Torque Collar',
     subtitle: 'Toggle between Schematic diagram and real Shaft Telemetry Photo',
     sectionTag: '3.2 Vector Schematic',
@@ -428,7 +456,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Spoked flexures resolve 6-axis loads while ±45° telemetry collars read spinning shaft torque cleanly.'
   },
   {
-    id: 21,
+    id: 22,
     title: 'Check Yourself (3.2): Force & Torque',
     subtitle: 'Checking construction and working intuition',
     sectionTag: '3.2 Check Yourself',
@@ -456,7 +484,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   // SECTION 3.3: PRESSURE, FLOW, VISUALIZATION & FLUID POWER (Slides 22 - 41)
   // =========================================================================
   {
-    id: 22,
+    id: 23,
     title: '3.3 Pressure, Flow & Visualization',
     subtitle: 'Manometer formulas, flow meters, optical airflow labs & fluid power',
     sectionTag: 'Section 3.3',
@@ -467,7 +495,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Fluid pressure and speed are linked directly via hydrostatics (manometers) and Bernoulli energy conservation.'
   },
   {
-    id: 23,
+    id: 24,
     title: '3.3.2 Manometers & Real Pressure Lab Bench',
     subtitle: 'Balancing invisible fluid push against liquid column weight',
     sectionTag: '3.3.2 Pressure Gauges',
@@ -487,111 +515,74 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Manometers are primary hydrostatic standards whose orientation tunes sensitivity to the pressure range.'
   },
   {
-    id: 24,
-    title: '3.3.2 Manometer Formulas: Vertical & Inclined',
-    subtitle: 'Hydrostatic pressure equations across vertical and tilted glass tubes',
+    id: 25,
+    title: '3.3.2 Manometer Formulas in Terms of Height Difference',
+    subtitle: 'Simple open U-tube, differential U-tube & inclined tube equations using Δh',
     sectionTag: '3.3.2 Manometer Math',
     type: 'formula',
     imageUrl: u4ManometerBourdonPhoto,
-    imageCaption: 'Compare vertical column height h with slanted travel L at tilt angle θ.',
+    imageCaption: 'Compare column height difference Δh = h₁ − h₂ with slanted travel L at tilt θ.',
     formulaBlock: {
-      equation: String.raw`\Delta P_{\text{vert}} = (\rho_m - \rho_f)\,g\,h \quad\Big|\quad \Delta P_{\text{inclined}} = (\rho_m - \rho_f)\,g\,L\sin\theta`,
-      label: 'Vertical & Inclined Manometer Equations',
+      equation: String.raw`\Delta P_{\text{U}} = (\rho_m - \rho_f)\,g\,\Delta h \;\Big|\; \Delta h = \frac{P_1 - P_2}{(\rho_m - \rho_f)\,g} \quad\Big|\quad \Delta P_{\text{inc}} = (\rho_m - \rho_f)\,g\,L\sin\theta`,
+      label: 'U-Tube, Open & Inclined Manometer Equations (Height Difference Δh)',
       description:
-        'Because vertical rise h equals L·sinθ, tilting a manometer to a shallow angle θ stretches small height changes into a long slanted reading L.',
+        'All manometers balance pressure against liquid column weight using vertical height difference Δh = h₁ − h₂ (with Δh = L·sinθ on an inclined tube).',
       symbols: [
-        { symbol: '\\rho_m', name: 'Gauge liquid density', unit: 'kg/m³ (Hg: 13600)' },
-        { symbol: '\\rho_f', name: 'Process fluid density', unit: 'kg/m³ (Air ≈ 1.2)' },
-        { symbol: 'h,\\,L,\\,\\theta', name: 'Vertical height, slant length, tilt angle', unit: 'm, deg' }
+        { symbol: '\\Delta h = h_1 - h_2', name: 'Vertical height difference between fluid columns', unit: 'm' },
+        { symbol: '\\rho_m,\\,\\rho_f', name: 'Gauge liquid & process fluid densities', unit: 'kg/m³' },
+        { symbol: 'L,\\,\\theta', name: 'Inclined travel length & tilt angle (Δh = L sinθ)', unit: 'm, deg' }
       ]
     },
     bullets: [
-      '**Why Inclined Scales Magnify:** At $\\theta = 15^\\circ$, $\\sin 15^\\circ \\approx 0.259$, so liquid travels nearly **4× farther** along the tube!',
-      '**Gas Neglect Shortcut:** For air ($\\rho_f \\approx 1.2$ kg/m³), $\\rho_m - \\rho_f \\approx \\rho_m$; for water flows, always subtract $\\rho_f = 1000$ kg/m³.'
+      '**Simple Open U-Tube (Gauge Pressure):** $P_A = \\rho_m g\\,\\Delta h - \\rho_f g\\,h_1$; for gases ($\\rho_f \\ll \\rho_m$), $P_A \\approx \\rho_m g\\,\\Delta h$ so $\\Delta h = P_A / (\\rho_m g)$.',
+      '**Inclined Magnification:** Since $\\Delta h = L\\sin\\theta$, tilting to $15^\\circ$ stretches slant reading $L = \\Delta h / \\sin 15^\\circ \\approx 3.86\\,\\Delta h$!'
     ],
     speakerNotes:
-      'Show students why inclined manometers are indispensable in wind tunnels and HVAC ducts where pressures are only 20 to 200 Pa.',
+      'Emphasize how every manometer formula relates pressure difference directly to vertical meniscus height difference Δh = h1 − h2.',
     takeaway:
-      'Tilting a manometer tube magnifies readable scale travel by 1/sinθ for identical pressure.'
-  },
-  {
-    id: 25,
-    title: '3.3.2 Well-Type, Differential & Flow Coupling',
-    subtitle: 'Single-leg reservoir formula, universal line-tracing rule & velocity coupling',
-    sectionTag: '3.3.2 Line Tracing Math',
-    type: 'formula',
-    formulaBlock: {
-      equation: String.raw`\Delta P_{\text{well}} = \rho_m\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right) \qquad\Big|\qquad P_A + \rho_1 g h_1 - \rho_m g h_m - \rho_2 g h_2 = P_B`,
-      label: 'Well-Type Formula & Universal Line-Tracing Equation',
-      description:
-        'Start at Pipe A and trace continuously along the tube to Pipe B: add +ρgh when stepping downward and subtract −ρgh when stepping upward.',
-      symbols: [
-        { symbol: 'A_2 / A_1', name: 'Reading tube to reservoir area ratio', unit: 'dimensionless' },
-        { symbol: 'h_1,\\,h_m,\\,h_2', name: 'Vertical leg heights along fluid path', unit: 'm' },
-        { symbol: 'v', name: 'Coupled fluid flow speed (Pitot)', unit: 'ΔP = ½ ρ_f v²' }
-      ]
-    },
-    bullets: [
-      '**Single-Scale Well Convenience:** Making reservoir area $A_1 \\gg A_2$ keeps the well drop tiny so engineers read only one column height $h_2$.',
-      '**Flow Speed Connection:** Faster fluid flow creates larger $\\Delta P = \\frac{1}{2}\\rho_f v^2$, so manometer deflection grows with speed squared ($h \\propto v^2$).'
-    ],
-    speakerNotes:
-      'Teach the step-down (+) / step-up (−) line-tracing method—students can solve ANY U-tube, inverted U-tube, or sloped pipe differential problem with it.',
-    takeaway:
-      'Step down (+ρgh), step up (−ρgh) solves any multi-fluid pipe line; flow deflection rises with v².'
+      'Pressure equals (ρ_m − ρ_f)·g·Δh; tilting at angle θ stretches vertical height difference Δh along slant L = Δh / sinθ.'
   },
   {
     id: 26,
+    title: '3.3.2 Well-Type, Inverted & Differential Height Formulas',
+    subtitle: 'Reservoir area correction, inverted U-tube & unequal-elevation Δh equations',
+    sectionTag: '3.3.2 Line Tracing Math',
+    type: 'formula',
+    formulaBlock: {
+      equation: String.raw`\Delta P_{\text{well}} = (\rho_m - \rho_f)\,g\,h_2\!\left(1 + \frac{A_2}{A_1}\right) \;\Big|\; \Delta P_{\text{inv}} = (\rho_f - \rho_m)\,g\,\Delta h \;\Big|\; \Delta h = \frac{P_1 - P_2}{(\rho_f - \rho_m)g}`,
+      label: 'Well-Type (Δh = h₁ + h₂) & Inverted Differential Manometer Formulas',
+      description:
+        'In a well manometer total height difference Δh = h₁ + h₂ = h₂(1 + A₂/A₁). In an inverted U-tube (lighter gauge fluid ρ_m < ρ_f), ΔP = (ρ_f − ρ_m)g·Δh.',
+      symbols: [
+        { symbol: 'h_1,\\,h_2', name: 'Well drop h₁ & tube rise h₂ (total Δh = h₁ + h₂)', unit: 'm' },
+        { symbol: 'A_2 / A_1', name: 'Tube-to-well cross-sectional area ratio', unit: 'dimensionless' },
+        { symbol: 'P_A - P_B', name: 'Unequal pipe taps: ρ₁gh₁ − ρₘgΔh − ρ₂gh₂', unit: 'Pa' }
+      ]
+    },
+    bullets: [
+      '**Well-Type Height Difference:** Continuity gives $A_1 h_1 = A_2 h_2$, so total $\\Delta h = h_1 + h_2 = h_2(1 + A_2/A_1)$ using only one scale reading $h_2$.',
+      '**Line-Tracing & Flow Link:** Step down ($+\\rho g h$) and up ($-\\rho g h$) for sloped pipes; Pitot/Venturi flow gives $\\Delta h = \\frac{\\Delta P}{(\\rho_m - \\rho_f)g} \\propto v^2$.'
+    ],
+    speakerNotes:
+      'Contrast standard U-tube (ρ_m > ρ_f), well-type (Δh = h1 + h2), and inverted U-tube (ρ_m < ρ_f) in terms of height difference Δh.',
+    takeaway:
+      'Every manometer type—vertical, inclined, well, or inverted—expresses ΔP directly through meniscus height difference Δh.'
+  },
+  {
+    id: 27,
     title: 'Interactive Lab: Manometer Orientations & Flow',
-    subtitle: 'Switch configurations, tilt angle θ, liquids & pipe velocity live',
+    subtitle: 'Single-point Open to Atm (P₁) vs 2-tap Differential (P₁ − P₂) live lab',
     sectionTag: '3.3.2 Interactive Simulation',
     type: 'simulation',
     interactiveLabRef: 'u4_manometer',
     bullets: [
-      '**Switch Orientations:** Test Vertical U-Tube, Inclined Tube ($\\theta$), Well-Type Reservoir ($A_2/A_1$), and Pipe Differential.',
-      '**Live Flow Coupling:** Drag flow speed $v$ to watch $\\Delta P$, vertical $h$, and slanted $L$ update instantaneously.'
+      '**Single-Point vs. Differential:** Leave one end open to $P_{\\text{atm}}$ for gauge pressure $P_1$, or connect two taps ($P_1, P_2$) for $\\Delta P$.',
+      '**Live Height to Pressure:** Watch fluctuating pipe pressure move $\\Delta h$ up and down while flow moves steadily one way; freeze to verify.'
     ],
     speakerNotes:
-      'Demonstrate in class: switch to Inclined mode, lower θ from 90° to 20° at constant airspeed, and show L stretching while ΔP stays fixed.',
+      'Compare Open-to-Atmosphere (single tap P1) vs. 2-Tap Differential (P1 − P2) across Vertical U, Inclined, Well-Type, and Inverted U, reading Δh to compute pressure live.',
     takeaway:
-      'Higher fluid speed raises ΔP; shallow tilt angles stretch tiny vertical rises for crisp reading.'
-  },
-  {
-    id: 27,
-    title: '3.3.2 Mechanical & Digital Pressure Sensors',
-    subtitle: 'From curving brass Bourdon dials to microscopic MEMS silicon chips',
-    sectionTag: '3.3.2 Pressure Hardware',
-    type: 'types',
-    typesGrid: [
-      {
-        typeName: 'C-Type Bourdon Gauge',
-        badge: 'Mechanical Dial',
-        description:
-          'Curved C-shaped oval metal tube sealed at its free tip and linked by tiny sector gears to a dial needle.',
-        keyFeature: 'Internal pressure rounds out the oval tube, uncurling the C-tube to spin the pointer with zero electricity.',
-        example: 'Steam boilers, scuba tanks, hydraulic workshop presses.'
-      },
-      {
-        typeName: 'Diaphragm & Bellows',
-        badge: 'Low Pressure',
-        description:
-          'Corrugated metal disc or accordion bellows that flexes gently when gas or liquid pushes its wide face.',
-        keyFeature: 'Large area gives high sensitivity to low air drafts while isolating corrosive process fluids.',
-        example: 'HVAC duct switches, medical ventilators, filter alarms.'
-      },
-      {
-        typeName: 'MEMS Silicon Sensor',
-        badge: 'Digital Micro-Chip',
-        description:
-          'Fingernail-sized silicon chip etched underneath to form a micron-thin diaphragm with embedded piezoresistors.',
-        keyFeature: 'Responds in microseconds and sends clean digital or 4–20 mA signals straight to controllers.',
-        example: 'Engine manifold sensors, smart barometers, PLC test benches.'
-      }
-    ],
-    speakerNotes:
-      'Mention the 4–20 mA "live zero" rule: 4 mA represents 0 bar so 0 mA instantly flags a broken wire.',
-    takeaway:
-      'Bourdon tubes drive mechanical dials without power; MEMS silicon chips deliver fast digital telemetry.'
+      'One open end measures single-point gauge pressure P₁; two pipe taps measure differential pressure P₁ − P₂.'
   },
   {
     id: 28,
@@ -603,9 +594,9 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
     imageUrl: u4ManometerBourdonPhoto,
     imageCaption: 'Real red vertical U-tube, blue inclined manometer, brass Bourdon dial, and transmitter.',
     speakerNotes:
-      'Trace Panel A (vertical h) vs. Panel B (slanted L = h/sinθ) and point out the hydrostatic step-down (+) / step-up (−) rule.',
+      'Trace Panel A (vertical Δh) vs. Panel B (slanted L = Δh/sinθ) and point out the hydrostatic Δh formulas for every manometer configuration.',
     takeaway:
-      'Vertical, inclined, and well orientations match the exact same hydrostatic pressure balance to different ranges.'
+      'Vertical, inclined, well, and inverted orientations express pressure through meniscus height difference Δh.'
   },
   {
     id: 29,
@@ -623,6 +614,22 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   },
   {
     id: 30,
+    title: 'Interactive Lab: C-Type Bourdon Pressure Gauge',
+    subtitle: 'Watch oval cross-section rounding, C-tube uncurling & gear needle deflection',
+    sectionTag: '3.3.2 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_bourdon',
+    bullets: [
+      '**Internal Action:** Increase pressure $P$ (or turn on Pump Pulse) to watch the flat oval cross-section round out and uncurl the C-tube tip.',
+      '**Gear Amplification:** Observe how the link pulls the brass sector gear to turn the pinion and sweep the dial needle across $270^\\circ$.'
+    ],
+    speakerNotes:
+      'Walk students through the 4-stage mechanical chain: pressure rounds the oval tube → C-arc straightens → link rotates sector gear → pinion multiplies motion into a 270° dial sweep.',
+    takeaway:
+      'Elastic uncurling of a flattened C-tube converts fluid pressure into calibrated needle deflection with zero electrical power.'
+  },
+  {
+    id: 31,
     title: '3.3.1 Flow Hardware: Pitot, Venturi, Orifice & Turbine',
     subtitle: 'Recognizing industrial flow instruments by physical construction',
     sectionTag: '3.3.1 Flow Equipment',
@@ -642,7 +649,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Obstruction meters convert fluid speed into pressure drop ΔP; turbine meters count blade rotation pulses.'
   },
   {
-    id: 31,
+    id: 32,
     title: '3.3.1 Pitot-Static Velocity Measurement & 3D Video',
     subtitle: 'Measuring point airspeed or water speed via nose stagnation pressure',
     sectionTag: '3.3.1 Pitot Tube',
@@ -665,7 +672,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'A Pitot-static tube measures velocity at one point by comparing total nose pressure against side static pressure.'
   },
   {
-    id: 32,
+    id: 33,
     title: '3.3.1 Obstruction Flow Rate Formula',
     subtitle: 'Calculating pipe discharge Q for Orifice Plate, Flow Nozzle & Venturi Tube',
     sectionTag: '3.3.1 Obstruction Math',
@@ -694,7 +701,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Flow rate scales with √ΔP; smooth Venturi contours keep Cd near 0.98 with minimal wasted pump power.'
   },
   {
-    id: 33,
+    id: 34,
     title: 'Interactive Lab: Flow Obstruction Meters',
     subtitle: 'Compare streamlines, vena contracta eddies & piezometer heads live',
     sectionTag: '3.3.1 Interactive Simulation',
@@ -710,7 +717,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Orifice plates create a vena contracta and high head loss; Venturi cones recover up to 90% of throat drop.'
   },
   {
-    id: 34,
+    id: 35,
     title: '3.3.1 Comparing Obstruction & Industrial Flow Meters',
     subtitle: 'Trade-offs between cost, energy loss, and non-intrusive options',
     sectionTag: '3.3.1 Flow Selection',
@@ -752,7 +759,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Balance hardware cost against lifetime pumping energy loss when selecting pipe flow meters.'
   },
   {
-    id: 35,
+    id: 36,
     title: '3.3.1 Venturi Flow Meter: 3D Animation Walkthrough',
     subtitle: 'Visualizing converging acceleration, throat suction, and diffuser recovery',
     sectionTag: '3.3.1 Video Lab',
@@ -774,7 +781,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'A gradual exit diffuser converts high throat kinetic energy back into recoverable pipe pressure.'
   },
   {
-    id: 36,
+    id: 37,
     title: 'Figure 4.4: Pitot-Static Tube & Venturi Flow Meter',
     subtitle: 'Toggle between Schematic diagram and real Flow Hardware Photo',
     sectionTag: '3.3.1 Vector Schematic',
@@ -788,7 +795,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Pitot tubes read velocity at one point; Venturi cones measure total pipe flow rate Q with minimal loss.'
   },
   {
-    id: 37,
+    id: 38,
     title: '3.3.3 Optical Flow Visualization: Laser PIV Concept',
     subtitle: 'Mapping whole-field velocity arrows with zero intrusive probes',
     sectionTag: '3.3.3 Flow Visualization',
@@ -807,7 +814,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'PIV measures quantitative 2D/3D velocity arrows across an entire flow slice using seeded fog and twin laser flashes.'
   },
   {
-    id: 38,
+    id: 39,
     title: '3.3.3 Schlieren & BOS Density Imaging (Video)',
     subtitle: 'Seeing invisible heat plumes and supersonic shock waves without fog',
     sectionTag: '3.3.3 Optical Optics',
@@ -829,7 +836,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Schlieren and BOS visualize invisible temperature plumes and shock waves purely from bent light rays.'
   },
   {
-    id: 39,
+    id: 40,
     title: 'Interactive Lab: Optical Flow Visualization',
     subtitle: 'Experiment with Laser PIV vectors, Schlieren knife-edge & BOS dots',
     sectionTag: '3.3.3 Interactive Simulation',
@@ -845,7 +852,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Optical tracking turns invisible air currents and shocks into crisp quantitative and visual maps.'
   },
   {
-    id: 40,
+    id: 41,
     title: 'Figure 4.5: Optical Flow Visualization Schematic',
     subtitle: 'Toggle between optical ray Schematics and real Wind-Tunnel PIV Photo',
     sectionTag: '3.3.3 Vector Schematic',
@@ -859,7 +866,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'PIV yields velocity vectors with seeding fog; Schlieren reveals density gradients with zero seeding.'
   },
   {
-    id: 41,
+    id: 42,
     title: '3.3.4 Hydraulic & Pneumatic Systems & Sensing',
     subtitle: 'How fluid power circuits operate and where sensors protect machinery',
     sectionTag: '3.3.4 Fluid Power Systems',
@@ -880,7 +887,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   // SECTION 3.4: THERMAL MEASUREMENT (Slides 42 - 47)
   // =========================================================================
   {
-    id: 42,
+    id: 43,
     title: '3.4 Thermal Measurement',
     subtitle: 'Liquid/bimetallic thermometers, 3-wire PT100 RTDs & thermocouples',
     sectionTag: 'Section 3.4',
@@ -891,7 +898,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'We measure temperature by watching liquids expand, twin metals bend, platinum resist, or alloys generate millivolts.'
   },
   {
-    id: 43,
+    id: 44,
     title: '3.4 Expansion & Resistance Thermometers',
     subtitle: 'Construction and working of liquid, bimetallic, and platinum RTD probes',
     sectionTag: '3.4 Thermometers & RTD',
@@ -928,7 +935,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Expansion gauges give wire-free local dials; PT100 platinum RTDs deliver top electrical accuracy.'
   },
   {
-    id: 44,
+    id: 45,
     title: '3.4 PT100 Construction & 3-Wire Bridge (Video)',
     subtitle: 'Why 3-wire leads and low sensing current prevent RTD errors',
     sectionTag: '3.4 RTD Video Lab',
@@ -950,7 +957,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       '3-wire bridge loops cancel long cable resistance while sub-1 mA current prevents probe self-heating.'
   },
   {
-    id: 45,
+    id: 46,
     title: '3.4 Thermocouples: Seebeck & Cold Junction (CJC)',
     subtitle: 'Measuring extreme furnace heat—and why the room terminal matters',
     sectionTag: '3.4 Thermocouples & CJC',
@@ -972,7 +979,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Thermocouples generate self-powered mV from two welded alloys and require Cold Junction Compensation at the meter.'
   },
   {
-    id: 46,
+    id: 47,
     title: '3.4 Comparing Thermal Sensors: RTD vs. TC vs. Thermistor',
     subtitle: 'Selecting contact temperature probes across range, precision & cost',
     sectionTag: '3.4 Sensor Selection',
@@ -1014,7 +1021,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'RTDs win on accuracy; thermocouples win on extreme temperature & ruggedness; thermistors win on low-cost sensitivity.'
   },
   {
-    id: 47,
+    id: 48,
     title: 'Figure 4.6: PT100 3-Wire Bridge & Thermocouple CJC',
     subtitle: 'Toggle between Schematic diagram and real Thermal Sensor Photo',
     sectionTag: '3.4 Vector Schematic',
@@ -1032,7 +1039,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   // SECTION 3.5: PYROMETRY AND INFRARED MEASUREMENTS (Slides 48 - 51)
   // =========================================================================
   {
-    id: 48,
+    id: 49,
     title: '3.5 Pyrometry & Infrared',
     subtitle: 'Measuring blazing furnaces and live machinery without touching them',
     sectionTag: 'Section 3.5',
@@ -1043,7 +1050,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Every warm body radiates infrared or glowing light—pyrometers read temperature safely from a distance.'
   },
   {
-    id: 49,
+    id: 50,
     title: '3.5 Pyrometers & Thermal Cameras: Real Hardware',
     subtitle: 'Optical filament telescopes, spot IR guns & 2D thermal imagers',
     sectionTag: '3.5 Pyrometer Hardware',
@@ -1063,7 +1070,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Optical pyrometers match visible brightness; spot IR guns average one cone; thermal cameras map thousands of pixels.'
   },
   {
-    id: 50,
+    id: 51,
     title: '3.5 Common IR & Pyrometry Measurement Traps',
     subtitle: 'Why non-contact thermometers sometimes misread—and how to fix them',
     sectionTag: '3.5 Practical Traps',
@@ -1080,7 +1087,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Verify emissivity on shiny metals, never shoot IR through ordinary glass, and fill the sensor spot completely.'
   },
   {
-    id: 51,
+    id: 52,
     title: 'Figure 4.7A: Optical Filament & IR Pyrometry',
     subtitle: 'Toggle between Schematic diagram and real Thermal Inspection Photo',
     sectionTag: '3.5 Vector Schematic',
@@ -1095,10 +1102,10 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   },
 
   // =========================================================================
-  // SECTION 3.6 & 3.7: FIELD, WAVE, DISTANCE, SPEED & VIBRATION (Slides 52 - 58)
+  // SECTION 3.6 & 3.7: FIELD, WAVE, DISTANCE, SPEED & VIBRATION (Slides 53 - 60)
   // =========================================================================
   {
-    id: 52,
+    id: 53,
     title: '3.6 Field, Wave, Distance & Speed · 3.7 Vibration',
     subtitle: 'Electric & magnetic fields, laser/ultrasonic waves & seismic accelerometers',
     sectionTag: 'Sections 3.6 & 3.7',
@@ -1109,7 +1116,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Non-contact sensors sense targets using electric fields, magnetic flux distortion, laser beams, or sound echoes.'
   },
   {
-    id: 53,
+    id: 54,
     title: '3.6 Field & Wave Sensors: Electric, Magnetic & Waves',
     subtitle: 'How non-contact proximity, distance, and speed sensors work physically',
     sectionTag: '3.6 Field & Wave Sensing',
@@ -1146,7 +1153,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Electric fields detect any material nearby, magnetic fields count steel teeth, and waves measure long-range speed & distance.'
   },
   {
-    id: 54,
+    id: 55,
     title: 'Interactive Lab: Electric, Magnetic & Wave Sensors',
     subtitle: 'Simulate capacitive fields, Hall gear pulses, laser ToF & Doppler echoes',
     sectionTag: '3.6 Interactive Simulation',
@@ -1162,7 +1169,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Fields excel at short-range non-contact sensing; optical and acoustic waves measure distance and speed over meters.'
   },
   {
-    id: 55,
+    id: 56,
     title: '3.7 Vibration Sensors: Accelerometer & Tachometer',
     subtitle: 'Real bearing-mount hardware, seismic inertia & IEPE electronics',
     sectionTag: '3.7 Vibration Measurement',
@@ -1182,7 +1189,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Shaking drives an internal seismic weight into a piezo crystal, turning machine vibration into crisp diagnostic signals.'
   },
   {
-    id: 56,
+    id: 57,
     title: 'Figure 4.7B: Wave Ranging & IEPE Accelerometer',
     subtitle: 'Toggle between Schematic cutaway and real Vibration / Tachometer Photo',
     sectionTag: '3.6–3.7 Vector Schematic',
@@ -1196,7 +1203,23 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Echo timing & pitch shift track distant targets; seismic inertia tracks machine housing vibration.'
   },
   {
-    id: 57,
+    id: 58,
+    title: 'Interactive Lab: Vibration to Electrical Signal',
+    subtitle: 'See how mechanical shaking produces voltage in piezo, coil & eddy probes',
+    sectionTag: '3.7 Interactive Simulation',
+    type: 'simulation',
+    interactiveLabRef: 'u4_vibration',
+    bullets: [
+      '**Compare 3 Transducers:** Switch between IEPE Piezo Accelerometer, Velocity Pickup Coil, and Eddy-Current Proximity Probe.',
+      '**Observe Phase & Faults:** Adjust frequency, amplitude, and bearing-fault harmonics to see live voltage waveforms.'
+    ],
+    speakerNotes:
+      'Demonstrate how vibration displacement y(t) turns into electrical voltage V(t), highlighting 180°/90°/0° phase differences and why piezo accelerometers amplify high-frequency bearing faults by f².',
+    takeaway:
+      'Piezo crystals convert acceleration inertia into charge, moving coils induce Faraday velocity EMF, and eddy probes track gap displacement.'
+  },
+  {
+    id: 59,
     title: 'Check Yourself (3.3–3.7): Applied Systems',
     subtitle: 'Applying manometer orientation and measurement system intuition',
     sectionTag: 'Unit IV Check Yourself',
@@ -1220,7 +1243,7 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       'Low-density gauge liquid plus a shallow tilt angle θ magnifies tiny pressures for accurate visual reading.'
   },
   {
-    id: 58,
+    id: 60,
     title: 'Unit IV Summary: Hardware, Labs & Equations',
     subtitle: 'Complete visual and quantitative map across topics 3.1 through 3.7',
     sectionTag: 'Unit IV Summary',
@@ -1234,11 +1257,11 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       right: [
         '**3.4 & 3.5 Thermal & Pyrometry:** 3-wire PT100 RTD, Thermocouple Seebeck + CJC, Optical filament, spot IR & 2D thermal cameras.',
         '**3.6 Electric, Magnetic & Wave Sensors:** Capacitive fringe fields, Hall gear pulses, Laser ToF ($d = c\\Delta t/2$) & Doppler speed.',
-        '**3.7 Vibration & 4 Live Labs:** Seismic IEPE accelerometers, laser tachometers, and 4 interactive simulations built into this deck.'
+        '**3.7 Vibration & 6 Live Labs:** Seismic IEPE accelerometers, laser tachometers, and 6 interactive simulations built into this deck.'
       ]
     },
     speakerNotes:
-      'Wrap up Unit IV by encouraging students to practice with the 4 interactive simulation slides and review manometer line tracing before exams.',
+      'Wrap up Unit IV by encouraging students to practice with the 6 interactive simulation slides and review manometer height-difference tracing before exams.',
     takeaway:
       'Pairing real sensor hardware, cutaway schematics, governing equations, and live simulations masters Unit IV.'
   }
@@ -1318,10 +1341,12 @@ Reference Deck: https://chalisesaroj.github.io/slide/
 ================================================================================
 
 1. INTERACTIVE SIMULATIONS INCLUDED IN UNIT IV:
-   - Slide 26: Manometer Orientations (Vertical, Inclined, Well, Differential) & Flow Pressure
-   - Slide 33: Flow Obstruction Meters (Orifice Plate, Flow Nozzle, Venturi Tube)
-   - Slide 39: Optical Flow Visualization (Laser PIV, Z-Type Schlieren, BOS)
-   - Slide 54: Electric Field, Magnetic Field, Optical Laser ToF & Doppler Wave Sensors
+   - Slide 27: Manometer Orientations (Vertical, Inclined, Well, Differential) & Flow Pressure
+   - Slide 30: C-Type Bourdon Pressure Gauge (Oval Tube Uncurling & Gear Needle Deflection)
+   - Slide 34: Flow Obstruction Meters (Orifice Plate, Flow Nozzle, Venturi Tube)
+   - Slide 43: Optical Flow Visualization (Laser PIV, Z-Type Schlieren, BOS)
+   - Slide 55: Electric Field, Magnetic Field, Optical Laser ToF & Doppler Wave Sensors
+   - Slide 58: Vibration to Electrical Signal (Piezo IEPE, Velocity Coil, Eddy Proximity)
 
 2. PRESENTATION SHORTCUTS IN WEB DECK:
    - Press 'F' for clean fullscreen projector mode.

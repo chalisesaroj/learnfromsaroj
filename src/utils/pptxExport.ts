@@ -811,13 +811,16 @@ export async function exportChapterToPptx(
 
       const hasFormulaImg = !!s.imageUrl;
       const fBoxW = (hasFormulaImg ? 5.15 : 8.4) * SX;
+      const isTallMatrix = eqRaw.includes('\\begin{bmatrix}');
+      const plaqueH = (isTallMatrix ? 1.26 : 0.98) * SY;
+      const eqBoxH = (isTallMatrix ? 0.94 : 0.65) * SY;
 
       // Prominent Clean White Formula Plaque with Teal Border
       slide.addShape(pptx.ShapeType.roundRect, {
         x: 0.8 * SX,
         y: 1.36 * SY,
         w: fBoxW,
-        h: 0.98 * SY,
+        h: plaqueH,
         fill: { color: C_WHITE },
         line: { color: C_TEAL, width: 1.75 },
         rectRadius: 0.08
@@ -842,7 +845,7 @@ export async function exportChapterToPptx(
           x: 0.95 * SX,
           y: 1.65 * SY,
           w: fBoxW - 0.3 * SX,
-          h: 0.65 * SY,
+          h: eqBoxH,
           align: 'center',
           colorHex: '#172B45',
           display: true,
@@ -856,7 +859,7 @@ export async function exportChapterToPptx(
           x: 0.95 * SX,
           y: 1.68 * SY,
           w: fBoxW - 0.3 * SX,
-          h: 0.6 * SY,
+          h: eqBoxH - 0.05 * SY,
           bold: true,
           color: C_NAVY,
           fontSize: hasFormulaImg ? pt(13, 19) : pt(16, 20),
@@ -865,7 +868,7 @@ export async function exportChapterToPptx(
         });
       }
 
-      let formulaNextTop = 2.42 * SY;
+      let formulaNextTop = (isTallMatrix ? 2.70 : 2.42) * SY;
 
       // Symbol Breakdown Table
       const symbolList: FormulaSymbolItem[] = s.formulaBlock?.symbols || s.symbols || [];

@@ -312,25 +312,29 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Calculate Ideal Static Sensitivity K',
           math: 'K = \\frac{\\Delta y_{\\text{FSO}}}{\\Delta x_{\\text{FSO}}} = \\frac{10.0\\text{ V} - 0\\text{ V}}{100.0\\text{ mm} - 0\\text{ mm}} = 0.100\\text{ V/mm}',
-          explanation: 'Nominal sensitivity is the uniform slope across the full-scale span.'
+          explanation:
+            'We know that nominal sensitivity $K$ is the uniform ratio of full-scale output span to full-scale input span:'
         },
         {
           stepNumber: 2,
           title: 'Compute Ideal Expected Output at 50 mm',
           math: 'y_{\\text{ideal}} = K \\cdot x = 0.100\\text{ V/mm} \\times 50.0\\text{ mm} = 5.00\\text{ V}',
-          explanation: 'Under perfect linear proportionality, 50 mm produces exactly 5.00 V.'
+          explanation:
+            'Multiplying nominal sensitivity $K$ by the applied displacement $x = 50.0\\text{ mm}$ gives the ideal linear output:'
         },
         {
           stepNumber: 3,
           title: 'Determine Absolute Discrepancy (Error)',
           math: '\\Delta y = y_{\\text{actual}} - y_{\\text{ideal}} = 5.25\\text{ V} - 5.00\\text{ V} = +0.25\\text{ V}',
-          explanation: 'The actual reading exceeds ideal linear behavior by 0.25 V.'
+          explanation:
+            'Subtracting the ideal expected voltage from the measured voltage gives the absolute non-linearity deviation:'
         },
         {
           stepNumber: 4,
           title: 'Calculate Percentage Non-Linearity relative to FSO',
           math: '\\%\\text{ Non-Linearity} = \\frac{+0.25\\text{ V}}{10.0\\text{ V}} \\times 100\\% = +2.50\\%\\text{ FSO}',
-          explanation: 'The error is normalized against full-scale span (10.0 V).'
+          explanation:
+            'Normalizing this error against the full-scale output span ($10.0\\text{ V}$) yields the percentage non-linearity:'
         }
       ],
       finalAnswer: '+2.50% FSO Non-Linearity (Sensitivity K = 0.100 V/mm)',
@@ -556,25 +560,29 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Calculate Damped Natural Frequency ωd',
           math: '\\omega_d = \\omega_n \\sqrt{1 - \\zeta^2} = 50 \\times \\sqrt{1 - 0.6^2} = 50 \\times 0.80 = 40.0\\text{ rad/s}',
-          explanation: 'Damping reduces the oscillation frequency from 50 rad/s to 40 rad/s.'
+          explanation:
+            'We know that damping slows down natural oscillations according to $\\omega_d = \\omega_n\\sqrt{1 - \\zeta^2}$, so substituting $\\omega_n = 50$ and $\\zeta = 0.6$ gives:'
         },
         {
           stepNumber: 2,
           title: 'Compute Peak Time tp',
           math: 't_p = \\frac{\\pi}{\\omega_d} = \\frac{3.1416}{40.0\\text{ rad/s}} = 0.0785\\text{ s} = 78.5\\text{ ms}',
-          explanation: 'The first overshoot peak occurs in exactly 78.5 milliseconds.'
+          explanation:
+            'Using $t_p = \\pi / \\omega_d$, we obtain the time required to reach the first overshoot peak:'
         },
         {
           stepNumber: 3,
           title: 'Determine Maximum Percentage Overshoot Mp',
           math: 'M_p = \\exp\\left(-\\frac{\\pi \\times 0.6}{\\sqrt{1 - 0.6^2}}\\right) \\times 100\\% = \\exp(-2.356) \\times 100\\% = 9.48\\%',
-          explanation: 'The output will peak at 100 kPa + 9.48 kPa = 109.5 kPa.'
+          explanation:
+            'Substituting $\\zeta = 0.6$ into the exponential overshoot formula gives the peak percentage rise above steady state:'
         },
         {
           stepNumber: 4,
           title: 'Calculate 2% Settling Time ts',
           math: 't_s(2\\%) \\approx \\frac{4}{\\zeta \\omega_n} = \\frac{4}{0.6 \\times 50} = \\frac{4}{30} = 0.133\\text{ s} = 133\\text{ ms}',
-          explanation: 'The transducer reading enters and stays within ±2 kPa after 133 ms.'
+          explanation:
+            'Applying the $4\\tau$ settling envelope ($t_s \\approx 4/(\\zeta\\omega_n)$) determines when oscillations stay within $\\pm 2\\%$:'
         }
       ],
       finalAnswer: 'ωd = 40 rad/s, tp = 78.5 ms, Mp = 9.48%, ts = 133 ms',
@@ -1201,27 +1209,42 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     subtitle: 'Corona ME231 Case Study · 1-Minute Premature Reading vs 3-Minute Wait',
     sectionTag: '5.5 First-Order Systems',
     type: 'worked-example',
-    contentHtml: `
-      <div class="space-y-4 text-slate-200">
-        <p class="font-semibold text-indigo-300">Problem Statement (Corona ME231 Case Study):</p>
-        <p>A clinical glass bulb thermometer has an initial reading of $T_0 = 20.0^{\\circ}\\text{C}$ (ambient room temperature) and is placed under a patient’s tongue ($T_1 = 37.0^{\\circ}\\text{C}$). The thermometer has a time constant $\\tau = 36.0\\text{ s}$.</p>
-        <ol class="list-decimal pl-6 space-y-1">
-          <li>Calculate the thermometer reading after $1.0\\text{ minute}$ ($60\\text{ s}$). What is the dynamic error?</li>
-          <li>Calculate the time required to reach within $0.1^{\\circ}\\text{C}$ of the true body temperature ($36.9^{\\circ}\\text{C}$).</li>
-        </ol>
-        <div class="mt-4 p-4 bg-slate-800/80 rounded-lg border border-slate-700 space-y-2">
-          <p class="font-semibold text-emerald-400">Step-by-Step Analytical Solution:</p>
-          <p><strong>1. Reading after 1 minute (t = 60 s):</strong></p>
-          <p>Total temperature step: $\\Delta T = T_1 - T_0 = 37.0 - 20.0 = 17.0^{\\circ}\\text{C}$.</p>
-          <p class="font-mono text-cyan-300">$T(60) = T_1 - (T_1 - T_0) e^{-t/\\tau} = 37.0 - 17.0 \\times e^{-60/36} = 37.0 - 17.0 \\times e^{-1.667} = 37.0 - 17.0 \\times 0.1889 = 33.79^{\\circ}\\text{C}$.</p>
-          <p class="text-amber-300 font-semibold">Dynamic Error = $37.0 - 33.79 = 3.21^{\\circ}\\text{C}$! (A dangerous under-reading that would cause a clinician to miss a fever!).</p>
-          <p><strong>2. Time to reach 36.9 °C ($99.4\\%$ settling):</strong></p>
-          <p>$36.9 = 37.0 - 17.0 e^{-t/\\tau} \\implies 17.0 e^{-t/\\tau} = 0.10 \\implies e^{-t/\\tau} = 0.005882$.</p>
-          <p class="font-mono text-emerald-300">$t = -36.0 \\times \\ln(0.005882) = -36.0 \\times (-5.136) = 184.9\\text{ s} \\approx 3.08\\text{ minutes}$.</p>
-          <p class="text-slate-300">This mathematically confirms the clinical rule of waiting a full 3 minutes ($5\\tau$) for medical oral thermometers.</p>
-        </div>
-      </div>
-    `,
+    workedExample: {
+      problem:
+        'A clinical glass bulb thermometer has an initial reading of T₀ = 20.0 °C (ambient room temperature) and is placed under a patient’s tongue (T₁ = 37.0 °C). The thermometer has a time constant τ = 36.0 s. Calculate: (1) the thermometer reading and dynamic error after 1.0 minute (60 s), and (2) the time required to reach 36.9 °C (within 0.1 °C of true body temperature).',
+      given: {
+        'Initial Temperature (T_0)': '20.0^\\circ\\text{C}',
+        'Final Step Temperature (T_1)': '37.0^\\circ\\text{C}',
+        'Time Constant (\\tau)': '36.0\\text{ s}',
+        'Elapsed Time (t)': '60.0\\text{ s}'
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Compute Thermometer Reading After 60 s',
+          explanation:
+            'We know that the first-order step response follows $T(t) = T_1 - (T_1 - T_0)e^{-t/\\tau}$. With step span $\\Delta T = 37.0 - 20.0 = 17.0^{\\circ}\\text{C}$, substituting $t = 60\\text{ s}$ gives:',
+          math: 'T(60) = 37.0 - 17.0\\,e^{-60/36} = 37.0 - 17.0(0.1889) = 33.79^{\\circ}\\text{C}'
+        },
+        {
+          stepNumber: 2,
+          title: 'Evaluate Dynamic Thermal Lag Error at 60 s',
+          explanation:
+            'Subtracting the premature 1-minute reading from the true patient temperature shows the under-reading error:',
+          math: 'e_{\\text{dyn}} = T_1 - T(60) = 37.0 - 33.79 = 3.21^{\\circ}\\text{C}'
+        },
+        {
+          stepNumber: 3,
+          title: 'Find Time Required to Reach 36.9 °C (99.4% Settling)',
+          explanation:
+            'Setting $T(t) = 36.9^{\\circ}\\text{C}$ in the step equation and taking natural logarithms solves for the required wait time:',
+          math: '17.0\\,e^{-t/36.0} = 0.10 \\implies t = -36.0\\,\\ln(0.005882) = 184.9\\text{ s} \\approx 3.08\\text{ min}'
+        }
+      ],
+      finalAnswer: 'T(60\\text{ s}) = 33.79^{\\circ}\\text{C}\\;(\\text{error } 3.21^{\\circ}\\text{C}),\\quad t_{36.9} \\approx 3.08\\text{ min}\\;(5\\tau)',
+      practicalInsight:
+        'Removing the thermometer after 1 minute misses a fever by 3.21 °C, confirming why clinical oral thermometers require a full 3-minute wait.'
+    },
     speakerNotes:
       'Emphasize the clinical result: pulling the thermometer out after 1 minute records only 33.8 °C instead of 37.0 °C. The 3.2 °C error is pure dynamic thermal lag.',
     takeaway: 'Removing a first-order sensor before 5τ causes severe under-reading; clinical thermometers require a full 3-minute wait.'
@@ -1232,29 +1255,42 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     subtitle: 'Ramp Tracking Delay & Steady-State Dynamic Error Calculation',
     sectionTag: '5.5 First-Order Systems',
     type: 'worked-example',
-    contentHtml: `
-      <div class="space-y-4 text-slate-200">
-        <p class="font-semibold text-indigo-300">Problem Statement:</p>
-        <p>A bare thermocouple with time constant $\\tau = 4.5\\text{ s}$ and static sensitivity $K = 1.0^{\\circ}\\text{C}/^{\\circ}\\text{C}$ is used to monitor an industrial heat treatment oil bath that heats up at a constant linear rate of $R = 0.40^{\\circ}\\text{C/s}$.</p>
-        <ol class="list-decimal pl-6 space-y-1">
-          <li>Determine the steady-state dynamic time lag $\\Delta t$.</li>
-          <li>Calculate the steady-state dynamic temperature error $e_{ss}$.</li>
-          <li>If the maximum permissible error is $0.5^{\\circ}\\text{C}$, what is the maximum allowable time constant $\\tau_{\\max}$?</li>
-        </ol>
-        <div class="mt-4 p-4 bg-slate-800/80 rounded-lg border border-slate-700 space-y-2">
-          <p class="font-semibold text-emerald-400">Step-by-Step Analytical Solution:</p>
-          <p><strong>1. Dynamic Time Lag:</strong></p>
-          <p class="font-mono text-cyan-300">$\\Delta t = \\tau = 4.50\\text{ s}$.</p>
-          <p class="text-slate-300">The temperature reading at any instant reflects the oil bath temperature from 4.5 seconds ago.</p>
-          <p><strong>2. Steady-State Dynamic Error:</strong></p>
-          <p class="font-mono text-cyan-300">$e_{ss} = K \\cdot R \\cdot \\tau = (1.0) \\times (0.40^{\\circ}\\text{C/s}) \\times (4.50\\text{ s}) = 1.80^{\\circ}\\text{C}$.</p>
-          <p class="text-amber-300 font-semibold">The thermocouple reading consistently underestimates true bath temperature by $1.80^{\\circ}\\text{C}$.</p>
-          <p><strong>3. Maximum Allowable Time Constant for $e_{ss} \\le 0.50^{\\circ}\\text{C}$:</strong></p>
-          <p class="font-mono text-emerald-300">$\\tau_{\\max} = \\frac{e_{\\text{allow}}}{K \\cdot R} = \\frac{0.50^{\\circ}\\text{C}}{1.0 \\times 0.40^{\\circ}\\text{C/s}} = 1.25\\text{ s}$.</p>
-          <p class="text-slate-300">The sensor must be replaced with a smaller bead or agitated to reduce $\\tau$ from 4.5 s down to $\\le 1.25\\text{ s}$.</p>
-        </div>
-      </div>
-    `,
+    workedExample: {
+      problem:
+        'A bare thermocouple with time constant τ = 4.5 s and static sensitivity K = 1.0 °C/°C monitors an industrial oil bath heating at a constant rate R = 0.40 °C/s. Determine: (1) steady-state dynamic time lag Δt, (2) steady-state dynamic temperature error e_ss, and (3) maximum allowable time constant τ_max if error must not exceed 0.50 °C.',
+      given: {
+        'Time Constant (\\tau)': '4.50\\text{ s}',
+        'Static Sensitivity (K)': '1.0\\,^{\\circ}\\text{C}/^{\\circ}\\text{C}',
+        'Heating Ramp Rate (R)': '0.40\\,^{\\circ}\\text{C/s}',
+        'Max Permissible Error (e_{\\text{allow}})': '0.50\\,^{\\circ}\\text{C}'
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Determine Steady-State Dynamic Time Lag',
+          explanation:
+            'We know that for any first-order instrument tracking a linear ramp, the steady-state time lag equals its time constant:',
+          math: '\\Delta t = \\tau = 4.50\\text{ s}'
+        },
+        {
+          stepNumber: 2,
+          title: 'Calculate Steady-State Dynamic Temperature Error',
+          explanation:
+            'Multiplying static sensitivity, heating rate, and time constant yields how far the reading trails the true bath temperature:',
+          math: 'e_{ss} = K \\cdot R \\cdot \\tau = 1.0 \\times 0.40 \\times 4.50 = 1.80^{\\circ}\\text{C}'
+        },
+        {
+          stepNumber: 3,
+          title: 'Solve for Maximum Allowable Time Constant',
+          explanation:
+            'Rearranging the ramp error formula for $\\tau$ with $e_{\\text{allow}} = 0.50^{\\circ}\\text{C}$ gives the required probe speed:',
+          math: '\\tau_{\\max} = \\frac{e_{\\text{allow}}}{K \\cdot R} = \\frac{0.50}{1.0 \\times 0.40} = 1.25\\text{ s}'
+        }
+      ],
+      finalAnswer: '\\Delta t = 4.50\\text{ s},\\quad e_{ss} = 1.80^{\\circ}\\text{C},\\quad \\tau_{\\max} = 1.25\\text{ s}',
+      practicalInsight:
+        'Using a finer thermocouple bead or agitating the oil bath increases convection h and reduces τ down below 1.25 s.'
+    },
     speakerNotes:
       'Point out to students that increasing fluid flow speed increases h, which lowers τ to meet the 1.25 s requirement without changing the sensor probe.',
     takeaway: 'Under a constant temperature ramp, dynamic error is ess = K·R·τ; reducing error requires reducing τ or R.'
@@ -1695,29 +1731,41 @@ export const UNIT5_SLIDES_DATA: SlideData[] = [
     subtitle: 'Resonant Peak, Dynamic Overestimation & Operating Frequency Limits',
     sectionTag: '5.6 Second-Order Systems',
     type: 'worked-example',
-    contentHtml: `
-      <div class="space-y-4 text-slate-200">
-        <p class="font-semibold text-indigo-300">Problem Statement:</p>
-        <p>A piezoelectric vibration accelerometer has an undamped natural frequency $f_n = 20.0\\text{ kHz}$ and a damping ratio $\\zeta = 0.20$.</p>
-        <ol class="list-decimal pl-6 space-y-1">
-          <li>Calculate the resonant peak magnification $M_r$ and the resonant frequency $f_r$.</li>
-          <li>If used to measure machine vibration at $f = 6.0\\text{ kHz}$, calculate the dynamic amplitude magnification $M$ and dynamic error percentage.</li>
-          <li>What is the phase lag $\\phi$ at $6.0\\text{ kHz}$?</li>
-        </ol>
-        <div class="mt-4 p-4 bg-slate-800/80 rounded-lg border border-slate-700 space-y-2">
-          <p class="font-semibold text-emerald-400">Step-by-Step Analytical Solution:</p>
-          <p><strong>1. Resonant Peak & Resonant Frequency:</strong></p>
-          <p class="font-mono text-cyan-300">$f_r = f_n \\sqrt{1 - 2\\zeta^2} = 20.0 \\times \\sqrt{1 - 2(0.20^2)} = 20.0 \\times \\sqrt{0.92} = 19.18\\text{ kHz}$.</p>
-          <p class="font-mono text-amber-300">$M_r = \\frac{1}{2\\zeta \\sqrt{1 - \\zeta^2}} = \\frac{1}{2(0.20) \\sqrt{1 - 0.04}} = \\frac{1}{0.40 \\times 0.9798} = 2.5515$ (+155.2% amplification!).</p>
-          <p><strong>2. Response at 6.0 kHz ($r = 6.0 / 20.0 = 0.30$):</strong></p>
-          <p class="font-mono text-cyan-300">$M = \\frac{1}{\\sqrt{(1 - r^2)^2 + (2\\zeta r)^2}} = \\frac{1}{\\sqrt{(1 - 0.09)^2 + (2 \\times 0.20 \\times 0.30)^2}} = \\frac{1}{\\sqrt{0.91^2 + 0.12^2}} = \\frac{1}{\\sqrt{0.8281 + 0.0144}} = \\frac{1}{0.9179} = 1.0895$.</p>
-          <p class="text-amber-300 font-semibold">Dynamic Error = $(1.0895 - 1.0) \\times 100\\% = +8.95\\%$ overestimation.</p>
-          <p><strong>3. Phase Lag at 6.0 kHz:</strong></p>
-          <p class="font-mono text-emerald-300">$\\phi = -\\arctan\\left( \\frac{2\\zeta r}{1 - r^2} \\right) = -\\arctan\\left( \\frac{0.12}{0.91} \\right) = -\\arctan(0.1319) = -7.51^{\\circ}$.</p>
-          <p class="text-slate-300">Rule of Thumb: To keep dynamic error below $5\\%$, accelerometers with $\\zeta \\approx 0.2$ are restricted to $f \\le 0.20 f_n = 4.0\\text{ kHz}$.</p>
-        </div>
-      </div>
-    `,
+    workedExample: {
+      problem:
+        'A piezoelectric vibration accelerometer has an undamped natural frequency fₙ = 20.0 kHz and a damping ratio ζ = 0.20. Calculate: (1) resonant frequency fᵣ and resonant peak magnification Mᵣ, (2) dynamic magnification M and percentage error at f = 6.0 kHz, and (3) phase lag φ at 6.0 kHz.',
+      given: {
+        'Natural Frequency (f_n)': '20.0\\text{ kHz}',
+        'Damping Ratio (\\zeta)': '0.20',
+        'Test Vibration Frequency (f)': '6.0\\text{ kHz}'
+      },
+      steps: [
+        {
+          stepNumber: 1,
+          title: 'Compute Resonant Frequency and Peak Magnification',
+          explanation:
+            'We know that for a second-order sensor with $\\zeta < 0.707$, resonance occurs slightly below $f_n$. Substituting $\\zeta = 0.20$ gives:',
+          math: 'f_r = 20.0\\sqrt{1 - 2(0.20)^2} = 19.18\\text{ kHz}, \\qquad M_r = \\frac{1}{2(0.20)\\sqrt{1 - 0.04}} = 2.552'
+        },
+        {
+          stepNumber: 2,
+          title: 'Find Amplitude Ratio and Error at 6.0 kHz',
+          explanation:
+            'First calculate the frequency ratio $r = f/f_n = 6.0/20.0 = 0.30$, then substitute $r$ and $\\zeta$ into the harmonic magnitude formula:',
+          math: 'M = \\frac{1}{\\sqrt{(1 - 0.30^2)^2 + (2 \\times 0.20 \\times 0.30)^2}} = \\frac{1}{\\sqrt{0.91^2 + 0.12^2}} = 1.0895 \\implies +8.95\\%\\text{ error}'
+        },
+        {
+          stepNumber: 3,
+          title: 'Determine Phase Lag at 6.0 kHz',
+          explanation:
+            'Using the second-order phase-lag relation with $r = 0.30$ yields the output timing shift:',
+          math: '\\phi = -\\arctan\\left(\\frac{2\\zeta r}{1 - r^2}\\right) = -\\arctan\\left(\\frac{0.12}{0.91}\\right) = -7.51^{\\circ}'
+        }
+      ],
+      finalAnswer: 'f_r = 19.18\\text{ kHz},\\; M_r = 2.552,\\; M(6\\text{ kHz}) = 1.0895\\;(+8.95\\%),\\; \\phi = -7.51^{\\circ}',
+      practicalInsight:
+        'To keep dynamic overestimation below 5%, lightly damped accelerometers (ζ ≈ 0.2) are typically operated below 0.20 fn = 4.0 kHz.'
+    },
     speakerNotes:
       'Point out that to keep dynamic error below 5%, accelerometers are usually operated only up to 20% of their natural frequency (ω ≤ 0.2 ωn).',
     takeaway: 'Operating an accelerometer below 0.2 fn ensures amplitude fidelity within a few percent and negligible phase lag.'

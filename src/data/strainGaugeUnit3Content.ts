@@ -190,13 +190,15 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Rearrange Gauge Factor Definition',
           math: '\\Delta R = GF \\times R_0 \\times \\varepsilon',
-          explanation: 'Convert microstrain to dimensionless strain (× 10⁻⁶).'
+          explanation:
+            'We know that gauge factor relates fractional resistance change to strain ($GF = (\\Delta R / R_0)/\\varepsilon$), so rearranging solves for $\\Delta R$ after converting $\\mu\\varepsilon$ to dimensionless strain ($\\times 10^{-6}$):'
         },
         {
           stepNumber: 2,
           title: 'Substitute Numerical Values',
           math: '\\Delta R = 2.0 \\times 120 \\times (500 \\times 10^{-6}) = 0.12\\,\\Omega \\implies R = 120.12\\,\\Omega',
-          explanation: 'Even under real load, resistance changes by just 0.12 Ω (0.1%).'
+          explanation:
+            'Substituting the given $GF$, nominal resistance $R_0$, and strain $\\varepsilon$ gives a very small resistance shift of $0.12\\,\\Omega$:'
         }
       ],
       finalAnswer: '\\Delta R = +0.12\\,\\Omega \\quad (R_{\\text{final}} = 120.12\\,\\Omega)',
@@ -512,19 +514,22 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Quarter Bridge (1 Active Gauge)',
           math: 'V_0 = \\frac{V_s \\cdot GF \\cdot \\varepsilon}{4} = \\frac{5.0 \\times 2.0 \\times 0.001}{4} = 2.5\\text{ mV}',
-          explanation: 'Base 1× output sensitivity.'
+          explanation:
+            'We know that a quarter bridge contains 1 active strain gauge, so substituting $V_s$, $GF$, and $\\varepsilon = 1000 \\times 10^{-6} = 0.001$ yields the base output:'
         },
         {
           stepNumber: 2,
           title: 'Half Bridge (2 Active Bending Gauges)',
           math: 'V_0 = \\frac{V_s \\cdot GF \\cdot \\varepsilon}{2} = \\frac{5.0 \\times 2.0 \\times 0.001}{2} = 5.0\\text{ mV}',
-          explanation: 'Double output (2×) with strict linearity.'
+          explanation:
+            'Using 2 opposite bending gauges (tension and compression) doubles the bridge sensitivity and ensures strict linearity:'
         },
         {
           stepNumber: 3,
           title: 'Full Bridge (4 Active Bending Gauges)',
           math: 'V_0 = V_s \\cdot GF \\cdot \\varepsilon = 5.0 \\times 2.0 \\times 0.001 = 10.0\\text{ mV}',
-          explanation: 'Maximum output (4×) above electrical noise.'
+          explanation:
+            'With all 4 arms active in push-pull bending, the output reaches $4\\times$ quarter-bridge sensitivity with maximum noise rejection:'
         }
       ],
       finalAnswer: '\\text{Quarter} = 2.5\\text{ mV},\\quad \\text{Half} = 5.0\\text{ mV},\\quad \\text{Full} = 10.0\\text{ mV}',
@@ -568,13 +573,15 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Initial & Strained Gauge Voltages',
           math: 'V_1 = I\\,R_0 = 0.010 \\times 120 = 1.2000\\text{ V}, \\qquad V_2 = 0.010 \\times 120.12 = 1.2012\\text{ V}',
-          explanation: 'Current remains locked at 10 mA as resistance changes.'
+          explanation:
+            'By Ohm’s law ($V = I R$), holding current strictly constant at $10\\text{ mA}$ gives the unstrained and strained gauge voltages:'
         },
         {
           stepNumber: 2,
           title: 'Net Linear Voltage Shift',
           math: '\\Delta V = V_2 - V_1 = I\\,\\Delta R = 0.010 \\times 0.12 = 0.0012\\text{ V} = 1.2\\text{ mV}',
-          explanation: 'Voltage shift is strictly linear with ΔR.'
+          explanation:
+            'Subtracting the resting baseline $V_1$ from $V_2$ gives the linear output voltage shift due solely to strain:'
         }
       ],
       finalAnswer: 'V_1 = 1.2\\text{ V},\\quad V_2 = 1.2012\\text{ V},\\quad \\Delta V = 1.2\\text{ mV}',
@@ -674,13 +681,15 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Compute Thermal Apparent Strain',
           math: '\\varepsilon_{\\text{app}} = \\left[\\frac{70}{2.0} + (23 - 15)\\right] \\times 25 = 43 \\times 25 = +1075\\,\\mu\\varepsilon',
-          explanation: 'Zero mechanical load produces over 1000 με of fake strain.'
+          explanation:
+            'We know that apparent thermal strain combines foil resistivity drift ($\\beta_G/GF$) and differential expansion ($\\alpha_S - \\alpha_G$), so substituting $\\Delta T = 25^\\circ\\text{C}$ yields:'
         },
         {
           stepNumber: 2,
           title: 'Convert to False Structural Stress',
           math: '\\sigma_{\\text{false}} = E \\cdot \\varepsilon_{\\text{app}} = 70\\text{ GPa} \\times 1075 \\times 10^{-6} = 75.25\\text{ MPa}',
-          explanation: 'Sunlight alone mimics 75.25 MPa of structural stress!'
+          explanation:
+            'Multiplying this apparent thermal strain by the elastic modulus $E$ of aluminum shows the false stress induced by heating alone:'
         }
       ],
       finalAnswer: '\\varepsilon_{\\text{app}} = +1075\\,\\mu\\varepsilon,\\qquad \\sigma_{\\text{false}} = 75.25\\text{ MPa}',
@@ -820,13 +829,15 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
           stepNumber: 1,
           title: 'Solve STC Condition for Foil TCR (β_G)',
           math: '\\beta_G + F_G(\\alpha_S - \\alpha_G) = 0 \\implies \\beta_G = -2.0\\,(23 - 15) = -16\\text{ ppm}/^\\circ\\text{C}',
-          explanation: 'Alloy TCR must be −16 ppm/°C to offset aluminum expansion.'
+          explanation:
+            'For self-temperature compensation, total thermal resistance shift must vanish, so we set $\\beta_G + F_G(\\alpha_S - \\alpha_G) = 0$ and solve for $\\beta_G$:'
         },
         {
           stepNumber: 2,
           title: 'Verify Thermal Resistance Shift at ΔT = +40°C',
           math: '\\left(\\frac{\\Delta R}{R_0}\\right)_T = \\big[-16 + 2.0\\,(23 - 15)\\big]\\times 10^{-6} \\times 40 = 0',
-          explanation: 'Negative electrical drift cancels positive thermal expansion identically!'
+          explanation:
+            'Substituting $\\beta_G = -16\\text{ ppm}/^\\circ\\text{C}$ and $\\Delta T = +40^\\circ\\text{C}$ verifies that negative electrical drift cancels expansion identically:'
         }
       ],
       finalAnswer: '\\beta_G = -16\\text{ ppm}/^\\circ\\text{C},\\qquad \\left(\\frac{\\Delta R}{R_0}\\right)_T = 0',
