@@ -8,6 +8,8 @@ import { SyllabusGuide } from './components/SyllabusGuide';
 import { ChapterDirectoryHub } from './components/ChapterDirectoryHub';
 import { PdfDownloadModal } from './components/PdfDownloadModal';
 import { CHAPTERS, ChapterConfig } from './data/chaptersData';
+import { PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ArrowLeft } from 'lucide-react';
 
 type NavTab = 'home' | 'syllabus' | 'deck' | 'book' | 'tutorial' | 'lab';
@@ -70,39 +72,49 @@ export default function App() {
       {/* Clean Top Bar: Wordmark + Primary Navigation */}
       <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-8">
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              handleSelectNav('home');
-            }}
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-          >
-            Er. Saroj Chalise
-          </a>
+          <div className="flex items-center justify-between gap-3 shrink-0">
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                handleSelectNav('home');
+              }}
+              className="text-base sm:text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0"
+            >
+              Er. Saroj Chalise
+            </a>
+            <div className="sm:hidden">
+              <PWAInstallButton />
+            </div>
+          </div>
 
-          <nav
-            aria-label="Primary Navigation"
-            className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 overflow-x-auto scrollbar-none"
-          >
-            {navItems.map((item) => {
-              const isActive = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectNav(item.id)}
-                  className={`min-h-[38px] px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 overflow-x-auto scrollbar-none">
+            <nav
+              aria-label="Primary Navigation"
+              className="flex items-center justify-between sm:justify-end gap-1 sm:gap-2 overflow-x-auto scrollbar-none flex-1 sm:flex-initial"
+            >
+              {navItems.map((item) => {
+                const isActive = activeNav === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectNav(item.id)}
+                    className={`min-h-[38px] px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-indigo-600 text-white'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="hidden sm:block shrink-0">
+              <PWAInstallButton />
+            </div>
+          </div>
         </div>
       </header>
 
@@ -285,6 +297,7 @@ export default function App() {
           </a>
         </div>
       </footer>
+      <OfflineIndicator />
     </div>
   );
 }

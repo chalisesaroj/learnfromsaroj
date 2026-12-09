@@ -99,6 +99,37 @@
   }
 }
 
+/* Fullscreen Mobile Landscape Rotation Fallback (iOS Safari / unlocked Android WebViews) */
+.pwa-landscape-rotated {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  width: 100dvh !important;
+  height: 100dvw !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: translate(-50%, -50%) rotate(90deg) !important;
+  transform-origin: center center !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) env(safe-area-inset-top, 0px) !important;
+}
+
+.pwa-landscape-rotated .slide-figure-frame {
+  min-height: 160px !important;
+  max-height: calc(100dvw - 7rem) !important;
+}
+
+.pwa-landscape-rotated .slide-figure-frame svg {
+  max-height: calc(100dvw - 7.5rem) !important;
+}
+
+.pwa-landscape-rotated .slide-photo-frame,
+.pwa-landscape-rotated .slide-photo-frame img {
+  max-height: calc(100dvw - 8rem) !important;
+}
+
 @media print {
   header,
   footer,

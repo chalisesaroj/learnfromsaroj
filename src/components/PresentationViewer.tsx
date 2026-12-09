@@ -643,9 +643,11 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
   const [showFloatingControls, setShowFloatingControls] = useState(false);
   const [showFullscreenHint, setShowFullscreenHint] = useState(false);
+  const [isPortraitMobile, setIsPortraitMobile] = useState(false);
   const hideControlsTimerRef = useRef<NodeJS.Timeout | null>(null);
   const hintTimerRef = useRef<NodeJS.Timeout | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -653,18 +655,68 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
   const currentSlide: SlideData = slides[currentSlideIndex] || slides[0];
   const nextSlide: SlideData | undefined = slides[currentSlideIndex + 1];
 
+  const isCssLandscapeRotated = isFullscreen && isPortraitMobile;
+
+  useEffect(() => {
+    const updateViewportOrientation = () => {
+      if (typeof window === 'undefined') return;
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const isTouchOrSmall =
+        window.matchMedia('(pointer: coarse)').matches ||
+        /iphone|ipad|ipod|android/i.test(window.navigator.userAgent) ||
+        Math.min(window.innerWidth, window.innerHeight) < 768;
+      setIsPortraitMobile(isPortrait && isTouchOrSmall);
+    };
+
+    updateViewportOrientation();
+    window.addEventListener('resize', updateViewportOrientation);
+    window.addEventListener('orientationchange', updateViewportOrientation);
+    return () => {
+      window.removeEventListener('resize', updateViewportOrientation);
+      window.removeEventListener('orientationchange', updateViewportOrientation);
+    };
+  }, [isFullscreen]);
+
+  // Prevent background page scrolling while slide deck is in fullscreen
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [isFullscreen]);
+
   // Sync with native fullscreen changes (e.g. user presses Esc in browser)
   useEffect(() => {
     const handleFullscreenChange = () => {
-      const isNowFullscreen = !!document.fullscreenElement;
+      const docWithWebkit = document as Document & { webkitFullscreenElement?: Element | null };
+      const isNowFullscreen = !!(document.fullscreenElement || docWithWebkit.webkitFullscreenElement);
       setIsFullscreen(isNowFullscreen);
       if (isNowFullscreen) {
         setShowFloatingControls(true);
         setShowFullscreenHint(true);
         if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
         hintTimerRef.current = setTimeout(() => setShowFullscreenHint(false), 3000);
+        try {
+          const orientationApi = screen.orientation as unknown as {
+            lock?: (orientation: string) => Promise<void>;
+          };
+          orientationApi?.lock?.('landscape')?.catch(() => {});
+        } catch {
+          // Orientation lock unsupported on iOS/desktop; CSS rotation covers portrait mobile
+        }
       } else {
         setShowFullscreenHint(false);
+        try {
+          const orientationApi = screen.orientation as unknown as { unlock?: () => void };
+          orientationApi?.unlock?.();
+        } catch {
+          // ignore
+        }
       }
     };
 
@@ -696,22 +748,29 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
     if (isFullscreen) {
       setShowFloatingControls(true);
     }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || touchStartY.current === null) return;
     const diffX = e.changedTouches[0].clientX - touchStartX.current;
-    if (diffX < -50) {
-      // Swiped left -> next slide
-      setCurrentSlideIndex((prev) => Math.min(prev + 1, totalSlides - 1));
-    } else if (diffX > 50) {
-      // Swiped right -> prev slide
-      setCurrentSlideIndex((prev) => Math.max(prev - 1, 0));
+    const diffY = e.changedTouches[0].clientY - touchStartY.current;
+    // When container is CSS-rotated +90deg clockwise, visual horizontal axis is screen Y
+    const primaryDelta = isCssLandscapeRotated ? diffY : diffX;
+    const crossDelta = isCssLandscapeRotated ? diffX : diffY;
+
+    if (Math.abs(primaryDelta) > 50 && Math.abs(primaryDelta) > Math.abs(crossDelta) * 1.15) {
+      if (primaryDelta < 0) {
+        setCurrentSlideIndex((prev) => Math.min(prev + 1, totalSlides - 1));
+      } else {
+        setCurrentSlideIndex((prev) => Math.max(prev - 1, 0));
+      }
     }
     touchStartX.current = null;
+    touchStartY.current = null;
   };
 
   // Keyboard navigation matching Reveal.js hotkeys + worked numerical reveal controls
@@ -789,31 +848,57 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [totalSlides, isFullscreen, showOverview, showMenu, isSvgZoomed, currentSlide]);
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement && !isFullscreen) {
-      if (containerRef.current?.requestFullscreen) {
-        containerRef.current.requestFullscreen().then(() => {
-          setIsFullscreen(true);
-        }).catch(() => {
-          setIsFullscreen(true);
-        });
-      } else {
-        setIsFullscreen(true);
+  const toggleFullscreen = async () => {
+    const docWithWebkit = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void>;
+    };
+    const elWithWebkit = containerRef.current as (HTMLDivElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
+    const orientationApi = screen.orientation as unknown as {
+      lock?: (orientation: string) => Promise<void>;
+      unlock?: () => void;
+    };
+
+    if (!document.fullscreenElement && !docWithWebkit.webkitFullscreenElement && !isFullscreen) {
+      try {
+        if (elWithWebkit?.requestFullscreen) {
+          await elWithWebkit.requestFullscreen();
+        } else if (elWithWebkit?.webkitRequestFullscreen) {
+          await elWithWebkit.webkitRequestFullscreen();
+        }
+      } catch {
+        // Fallback to fixed viewport fullscreen (e.g. iOS Safari)
+      }
+      setIsFullscreen(true);
+      try {
+        if (orientationApi?.lock) {
+          await orientationApi.lock('landscape');
+        }
+      } catch {
+        // iOS Safari & desktop browsers throw; CSS .pwa-landscape-rotated handles portrait phones
       }
       setShowFloatingControls(true);
       setShowFullscreenHint(true);
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
       hintTimerRef.current = setTimeout(() => setShowFullscreenHint(false), 3000);
     } else {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().then(() => {
-          setIsFullscreen(false);
-        }).catch(() => {
-          setIsFullscreen(false);
-        });
-      } else {
-        setIsFullscreen(false);
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (docWithWebkit.webkitExitFullscreen) {
+          await docWithWebkit.webkitExitFullscreen();
+        }
+      } catch {
+        // ignore
       }
+      try {
+        orientationApi?.unlock?.();
+      } catch {
+        // ignore
+      }
+      setIsFullscreen(false);
       setShowFullscreenHint(false);
     }
   };
@@ -831,8 +916,10 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
       className={`font-sans transition-colors ${
         isDarkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'
       } ${
-        isFullscreen
-          ? 'fixed inset-0 z-[100] h-screen w-screen p-0 m-0 overflow-hidden flex flex-col justify-between'
+        isCssLandscapeRotated
+          ? 'pwa-landscape-rotated overflow-hidden flex flex-col justify-between'
+          : isFullscreen
+          ? 'fixed inset-0 z-[9999] h-[100dvh] w-[100dvw] p-0 m-0 overflow-hidden flex flex-col justify-between'
           : 'relative flex flex-col rounded-xl border border-slate-300 dark:border-slate-800 shadow-2xl overflow-hidden'
       }`}
     >
@@ -1735,7 +1822,9 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
 
             {/* SLIDE CONTENT AREA (Responsive mobile sizing, laptop md:22px+ untouched) */}
             <div className={`flex-1 ${
-              currentSlide.type === 'figure'
+              isCssLandscapeRotated
+                ? 'p-3 sm:p-4 pb-14'
+                : currentSlide.type === 'figure'
                 ? isFullscreen ? 'p-2.5 sm:p-4 md:p-6 pb-16 md:pb-6' : 'p-3 sm:p-4 md:p-5'
                 : isStrict18To22
                 ? isFullscreen ? 'p-4 sm:p-6 md:p-8 pb-20 md:pb-8' : 'p-4 sm:p-5 md:p-7'
@@ -2279,7 +2368,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       <SlideYoutubeCard video={currentSlide.youtubeVideo} />
                     </div>
                   ) : figureViewMode === 'photo' && currentSlide.imageUrl ? (
-                    <div className="w-full flex-1 flex items-center justify-center py-2 max-h-[60vh] md:max-h-[75vh]">
+                    <div className="slide-photo-frame w-full flex-1 flex items-center justify-center py-2 max-h-[60vh] md:max-h-[75vh]">
                       <SlideImageCard
                         imageUrl={currentSlide.imageUrl}
                         imageCaption={currentSlide.imageCaption}
@@ -2289,7 +2378,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                   ) : svgToRender ? (
                     <div
                       onClick={() => setIsSvgZoomed(true)}
-                      className="w-full aspect-[16/9] md:aspect-auto md:flex-1 min-h-[210px] sm:min-h-[340px] md:min-h-[500px] max-h-[82vh] flex items-center justify-center bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200/60 p-0.5 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[80vh] [&>svg]:object-contain my-1 relative group cursor-zoom-in"
+                      className="slide-figure-frame w-full aspect-[16/9] md:aspect-auto md:flex-1 min-h-[210px] sm:min-h-[340px] md:min-h-[500px] max-h-[82vh] flex items-center justify-center bg-white rounded-xl md:rounded-2xl shadow-sm border border-slate-200/60 p-0.5 [&>svg]:w-full [&>svg]:h-full [&>svg]:max-h-[80vh] [&>svg]:object-contain my-1 relative group cursor-zoom-in"
                       title="Click diagram to inspect full-screen"
                     >
                       <div
@@ -2305,7 +2394,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
                       </div>
                     </div>
                   ) : currentSlide.imageUrl ? (
-                    <div className="w-full flex-1 flex items-center justify-center py-2 max-h-[60vh] md:max-h-[75vh]">
+                    <div className="slide-photo-frame w-full flex-1 flex items-center justify-center py-2 max-h-[60vh] md:max-h-[75vh]">
                       <SlideImageCard
                         imageUrl={currentSlide.imageUrl}
                         imageCaption={currentSlide.imageCaption}
