@@ -3,6 +3,7 @@ import { Play, Pause, RotateCcw, Gauge, Wind, Eye, Radio, Activity } from 'lucid
 import { MathRenderer } from './MathRenderer';
 import { useAnimationTick } from './unit4/useAnimationTick';
 import { LoadCellChainSim } from './unit4/LoadCellChainSim';
+import { MultiAxisHandSim } from './unit4/MultiAxisHandSim';
 
 export { useAnimationTick };
 
@@ -3410,6 +3411,8 @@ export const Unit4InteractiveSims: React.FC<Unit4InteractiveSimsProps> = ({ simT
       return <BourdonGaugeSimulator />;
     case 'loadcell':
       return <LoadCellChainSim />;
+    case 'multiaxis':
+      return <MultiAxisHandSim />;
     default:
       return null;
   }
