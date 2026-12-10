@@ -1647,6 +1647,35 @@ export async function exportChapterToPdf(
         currentY += 12;
       }
 
+      // Comparison Table rendering for Book format
+      if (slide.comparisonTable) {
+        ensureSpace(16, activeSectionName);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text(cleanLatexForPdf(slide.comparisonTable.headers.join('  |  ')), margin, currentY);
+        currentY += 5;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(51, 65, 85);
+        slide.comparisonTable.rows.forEach((row) => {
+          ensureSpace(7, activeSectionName);
+          const rowText = cleanLatexForPdf(row.join(' — '));
+          const rLines = doc.splitTextToSize(rowText, contentWidth);
+          doc.text(rLines, margin, currentY);
+          currentY += rLines.length * 4 + 2;
+        });
+        if (slide.comparisonTable.verdict) {
+          ensureSpace(8, activeSectionName);
+          doc.setFont('helvetica', 'italic');
+          const vLines = doc.splitTextToSize(`Rule: ${cleanLatexForPdf(slide.comparisonTable.verdict)}`, contentWidth);
+          doc.text(vLines, margin, currentY);
+          currentY += vLines.length * 4 + 2;
+        }
+        currentY += 2;
+      }
+
       // Smooth, Continuous Textbook Prose (NO bullet circles!)
       if (slide.bullets && slide.bullets.length > 0 && !slide.workedExample) {
         doc.setFont('helvetica', 'normal');
@@ -1998,6 +2027,24 @@ export async function exportChapterToPdf(
         doc.setTextColor(6, 95, 70);
         doc.text(`Final Result: ${cleanLatexForPdf(ex.finalAnswer)}`, 20, currentY + 6);
         currentY += 13;
+      }
+
+      if (slide.comparisonTable) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        doc.setTextColor(30, 41, 59);
+        doc.text(cleanLatexForPdf(slide.comparisonTable.headers.join('  |  ')), 18, currentY);
+        currentY += 5.5;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+        slide.comparisonTable.rows.forEach((row) => {
+          if (currentY > pageHeight - 35) return;
+          const rowLines = doc.splitTextToSize(cleanLatexForPdf(row.join(' — ')), pageWidth - 36);
+          doc.text(rowLines, 18, currentY);
+          currentY += rowLines.length * 4.5 + 2;
+        });
       }
 
       if (slide.bullets && slide.bullets.length > 0 && !slide.workedExample) {

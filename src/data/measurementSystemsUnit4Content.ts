@@ -1274,8 +1274,122 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
     takeaway:
       'Low-density gauge liquid plus a shallow tilt angle θ magnifies tiny pressures for accurate visual reading.'
   },
+  // =========================================================================
+  // CAPSTONE: METERED LIQUID DISPENSER (Slides 62 - 65)
+  // =========================================================================
   {
     id: 62,
+    title: 'Capstone: Build a Metered Dispenser',
+    subtitle: 'Connecting load cell, HX711, Arduino, relay, solenoid valve & pump into one closed loop',
+    sectionTag: 'Capstone Project',
+    type: 'section-divider',
+    speakerNotes:
+      'Bridge every Unit IV sensor and conditioning block into one practical mechatronic machine: a closed-loop liquid dispenser.',
+    takeaway:
+      'Sensors, signal conditioning, microcontroller logic, and actuators unite inside a closed-loop dispenser.'
+  },
+  {
+    id: 63,
+    title: 'Capstone Hardware Map: Sensor to Actuator',
+    subtitle: 'Bill of materials, signal types, and electrical interfaces for the metered dispenser',
+    sectionTag: 'Capstone Hardware BOM',
+    type: 'comparison-table',
+    comparisonTable: {
+      headers: ['Component', 'Role in Dispenser', 'Signal / Power Type', 'Typical Pin / Voltage'],
+      rows: [
+        [
+          'Load Cell + HX711',
+          'Weighs cup in grams & amplifies bridge mV ×128 to 24-bit counts',
+          'Analog mV → Digital 2-wire serial',
+          '5 V VCC; DT → D3, SCK → D2'
+        ],
+        [
+          'Arduino Uno',
+          'Runs tare, m = ρ·V target, in-flight cutoff & fault detection',
+          '5 V Digital microcontroller logic',
+          '5 V USB/Vin; GPIO D2, D3, D7, D8'
+        ],
+        [
+          '2-Channel Relay Module',
+          'Isolates 5 V logic from heavy 12 V pump & solenoid currents',
+          '5 V active-LOW trigger → 12 V switch',
+          'IN1 → D7 (Pump), IN2 → D8 (Valve)'
+        ],
+        [
+          '12 V Solenoid Valve (NC)',
+          'Blocks pipe shut when idle; opens cleanly during dispense',
+          '12 V DC inductive actuator (0.4–0.8 A)',
+          '12 V DC via Relay CH2 COM/NO'
+        ],
+        [
+          '12 V DC Pump',
+          'Draws liquid from tank and drives flow to nozzle',
+          '12 V DC motor load (1.5–3 A)',
+          '12 V DC via Relay CH1 COM/NO'
+        ],
+        [
+          '12 V Power Supply',
+          'Delivers high current for pump motor & solenoid coil',
+          'Regulated DC power bus',
+          '12 V DC, ≥ 3–5 A shared GND'
+        ],
+        [
+          'Flyback Diodes (1N4007)',
+          'Absorbs inductive voltage spikes when pump/valve switch OFF',
+          'Passive reverse-parallel protection',
+          'Across 12 V coils (cathode to +12 V)'
+        ]
+      ],
+      verdict:
+        'Keep 5 V sensor/logic wiring cleanly separated from 12 V inductive actuator power via opto-isolated relays and flyback diodes.'
+    },
+    speakerNotes:
+      'Walk down the 7 rows so students distinguish 5 V digital logic from 12 V inductive power and understand why flyback diodes protect the relay and Arduino.',
+    takeaway:
+      'Every automated dispenser pairs low-voltage sensing (Load Cell + HX711) with isolated high-current actuation (Relay + 12 V Pump/Valve).'
+  },
+  {
+    id: 64,
+    title: 'Interactive Lab: Metered Dispenser (Sensor to Actuator)',
+    subtitle: 'Run calibration, tare, dispensing, in-flight offset & fault injection live',
+    sectionTag: 'Capstone Interactive Lab',
+    type: 'simulation',
+    interactiveLabRef: 'u4_dispenser',
+    bullets: [
+      '**Mass-to-Volume Conversion:** Because load cells measure mass, Arduino computes $m_{\\text{target}} = \\rho \\cdot V_{\\text{target}}$ ($1.00\\,\\text{g/ml}$ water, $1.03$ milk, $0.92$ oil).',
+      '**In-Flight Compensation:** Liquid still falling in the pipe hits the cup after closing, so Arduino stops early at $m_{\\text{cutoff}} = m_{\\text{target}} - m_{\\text{in-flight}}$.'
+    ],
+    speakerNotes:
+      'First run Start with In-Flight Offset = 0 g to show overshoot error. Then tune Offset to ~5.5 g so final mass lands right on target. Inject Valve Stuck or Wrong Cal to demonstrate closed-loop diagnostics.',
+    takeaway:
+      'Closed-loop mass feedback, density scaling, and early in-flight cutoff achieve accurate volumetric dispensing.'
+  },
+  {
+    id: 65,
+    title: 'Check Yourself (Capstone): Metered Liquid Dispenser',
+    subtitle: 'Closed-loop dosing accuracy and sensor-actuator fault reasoning',
+    sectionTag: 'Capstone Check Yourself',
+    type: 'check-understanding',
+    quiz: {
+      question:
+        'In the metered dispenser, the student targets $200\\text{ ml}$ of cooking oil ($\\rho = 0.92\\text{ g/ml}$), but sets the in-flight offset to $0\\text{ g}$. What happens after the valve closes at $184\\text{ g}$?',
+      options: [
+        'The cup stops at exactly 184.0 g with zero error',
+        'Liquid already falling between the nozzle and cup adds extra mass, causing positive overshoot error',
+        'The HX711 reads negative counts because oil is less dense than water',
+        'The flyback diode reverses pump direction and sucks oil back out'
+      ],
+      correctIndex: 1,
+      explanation:
+        'Target mass for 200 ml of oil is m = ρ·V = 0.92 × 200 = 184 g. Stopping at 184 g with zero in-flight offset lets liquid already in mid-air/pipe land in the cup afterward, overshooting the target.'
+    },
+    speakerNotes:
+      'Verify students compute both parts: density conversion (200 ml × 0.92 g/ml = 184 g) and why early cutoff compensates for in-flight liquid.',
+    takeaway:
+      'Always convert target volume using density ($m = \\rho V$) and subtract the falling in-flight pipe column.'
+  },
+  {
+    id: 66,
     title: 'Unit IV Summary: Hardware, Labs & Equations',
     subtitle: 'Complete visual and quantitative map across topics 3.1 through 3.7',
     sectionTag: 'Unit IV Summary',
@@ -1289,13 +1403,13 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
       right: [
         '**3.4 & 3.5 Thermal & Pyrometry:** 3-wire PT100 RTD, Thermocouple Seebeck + CJC, Optical filament, spot IR & 2D thermal cameras.',
         '**3.6 Electric, Magnetic & Wave Sensors:** Capacitive fringe fields, Hall gear pulses, Laser ToF ($d = c\\Delta t/2$) & Doppler speed.',
-        '**3.7 Vibration & 6 Live Labs:** Seismic IEPE accelerometers, laser tachometers, and 6 interactive simulations built into this deck.'
+        '**3.7 Vibration, Capstone & 9 Live Labs:** Seismic IEPE accelerometers, laser tachometers, metered liquid dispenser capstone, and 9 interactive simulations built into this deck.'
       ]
     },
     speakerNotes:
-      'Wrap up Unit IV by encouraging students to practice with the 6 interactive simulation slides and review manometer height-difference tracing before exams.',
+      'Wrap up Unit IV by encouraging students to practice with all 9 interactive simulation slides—especially the Load Cell chain, 6-DOF Wrist, and Metered Dispenser capstone—and review manometer height-difference tracing before exams.',
     takeaway:
-      'Pairing real sensor hardware, cutaway schematics, governing equations, and live simulations masters Unit IV.'
+      'Pairing real sensor hardware, cutaway schematics, governing equations, and 9 live simulations masters Unit IV.'
   }
 ];
 
@@ -1363,6 +1477,7 @@ format:
 - **3.3 Pressure & Flow**: Vertical, inclined, well-type & differential manometer equations; Pitot velocity & Orifice/Nozzle/Venturi flow.
 - **3.3.3 Flow Visualization**: Laser PIV particle tracking, Z-Type Schlieren knife-edge, and Background Oriented Schlieren (BOS).
 - **3.4–3.7 Thermal, Field/Wave & Vibration**: PT100 RTD, thermocouple CJC, IR pyrometry, capacitive/magnetic/optical/Doppler ranging & IEPE accelerometers.
+- **Capstone & 9 Interactive Labs**: Load Cell 6-stage chain, 6-DOF wrist decoupling, and closed-loop Metered Liquid Dispenser (Load Cell + HX711 + Arduino + Relay + Solenoid + Pump).
 `;
 
 export const RUN_INSTRUCTIONS_UNIT4 = `================================================================================
@@ -1372,13 +1487,16 @@ Author: Er. Saroj Chalise
 Reference Deck: https://chalisesaroj.github.io/slide/
 ================================================================================
 
-1. INTERACTIVE SIMULATIONS INCLUDED IN UNIT IV:
-   - Slide 27: Manometer Orientations (Vertical, Inclined, Well, Differential) & Flow Pressure
-   - Slide 30: C-Type Bourdon Pressure Gauge (Oval Tube Uncurling & Gear Needle Deflection)
-   - Slide 34: Flow Obstruction Meters (Orifice Plate, Flow Nozzle, Venturi Tube)
-   - Slide 43: Optical Flow Visualization (Laser PIV, Z-Type Schlieren, BOS)
-   - Slide 55: Electric Field, Magnetic Field, Optical Laser ToF & Doppler Wave Sensors
-   - Slide 58: Vibration to Electrical Signal (Piezo IEPE, Velocity Coil, Eddy Proximity)
+1. INTERACTIVE SIMULATIONS INCLUDED IN UNIT IV (9 LIVE LABS):
+   - Slide 17: Load Cell: From Force to Final Signal (6-Stage Chain, HX711 & Bridge Drift)
+   - Slide 20: Multi-Axis Force: Robot Hand with 6-DOF Wrist Sensor & Decoupling Matrix
+   - Slide 29: Manometer Orientations (Vertical, Inclined, Well, Differential) & Flow Pressure
+   - Slide 32: C-Type Bourdon Pressure Gauge (Oval Tube Uncurling & Gear Needle Deflection)
+   - Slide 36: Flow Obstruction Meters (Orifice Plate, Flow Nozzle, Venturi Tube)
+   - Slide 42: Optical Flow Visualization (Laser PIV, Z-Type Schlieren, BOS)
+   - Slide 57: Electric Field, Magnetic Field, Optical Laser ToF & Doppler Wave Sensors
+   - Slide 60: Vibration to Electrical Signal (Piezo IEPE, Velocity Coil, Eddy Proximity)
+   - Slide 64: Capstone Metered Liquid Dispenser (Load Cell + HX711 + Arduino + Relay + Solenoid + Pump)
 
 2. PRESENTATION SHORTCUTS IN WEB DECK:
    - Press 'F' for clean fullscreen projector mode.

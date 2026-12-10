@@ -4,6 +4,7 @@ import { MathRenderer } from './MathRenderer';
 import { useAnimationTick } from './unit4/useAnimationTick';
 import { LoadCellChainSim } from './unit4/LoadCellChainSim';
 import { MultiAxisHandSim } from './unit4/MultiAxisHandSim';
+import { DispenserLabSim } from './unit4/DispenserLabSim';
 
 export { useAnimationTick };
 
@@ -3413,6 +3414,8 @@ export const Unit4InteractiveSims: React.FC<Unit4InteractiveSimsProps> = ({ simT
       return <LoadCellChainSim />;
     case 'multiaxis':
       return <MultiAxisHandSim />;
+    case 'dispenser':
+      return <DispenserLabSim />;
     default:
       return null;
   }

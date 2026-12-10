@@ -10,16 +10,6 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ReferenceDot
-} from 'recharts';
 import { MathRenderer } from '../MathRenderer';
 import { useAnimationTick } from './useAnimationTick';
 
@@ -125,13 +115,8 @@ const STAGES: StageMeta[] = [
   }
 ];
 
-const CHART_CURVE_DATA = Array.from({ length: 11 }, (_, idx) => {
-  const kg = idx * 5;
-  return {
-    kg,
-    mv: Number(((kg / 50) * 10).toFixed(2))
-  };
-});
+const CHART_TICKS_KG = [0, 10, 20, 30, 40, 50];
+const CHART_TICKS_MV = [0, 2.5, 5, 7.5, 10];
 
 export const LoadCellChainSim: React.FC = () => {
   const [loadKg, setLoadKg] = useState<number>(25);
@@ -942,44 +927,59 @@ export const LoadCellChainSim: React.FC = () => {
                   {calc.vOutMv.toFixed(2)} mV
                 </span>
               </div>
-              <div className="w-full h-[145px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={CHART_CURVE_DATA} margin={{ top: 8, right: 14, left: -14, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.35} />
-                    <XAxis
-                      dataKey="kg"
-                      type="number"
-                      domain={[0, 50]}
-                      tick={{ fontSize: 13, fill: '#64748b' }}
-                      unit=" kg"
-                    />
-                    <YAxis
-                      domain={[0, 10]}
-                      tick={{ fontSize: 13, fill: '#64748b' }}
-                      unit=" mV"
-                    />
-                    <Tooltip
-                      formatter={(val: unknown) => [`${Number(val).toFixed(2)} mV`, 'Bridge Output']}
-                      labelFormatter={(lbl: unknown) => `Load: ${lbl} kg`}
-                    />
-                    <Line
-                      type="linear"
-                      dataKey="mv"
-                      stroke="#0284c7"
-                      strokeWidth={3}
-                      dot={false}
-                      isAnimationActive={false}
-                    />
-                    <ReferenceDot
-                      x={loadKg}
-                      y={Number(Math.max(0, Math.min(10, calc.vOutMv)).toFixed(2))}
-                      r={7}
-                      fill="#f59e0b"
-                      stroke="#ffffff"
-                      strokeWidth={2}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="w-full">
+                {(() => {
+                  const px0 = 44;
+                  const px1 = 316;
+                  const py0 = 122;
+                  const py1 = 14;
+                  const dotX = px0 + (Math.max(0, Math.min(50, loadKg)) / 50) * (px1 - px0);
+                  const dotMv = Math.max(0, Math.min(10, calc.vOutMv));
+                  const dotY = py0 - (dotMv / 10) * (py0 - py1);
+                  return (
+                    <svg viewBox="0 0 336 148" className="w-full h-auto select-none">
+                      <rect width="336" height="148" rx="8" fill="#ffffff" />
+                      {CHART_TICKS_MV.map((mv) => {
+                        const y = py0 - (mv / 10) * (py0 - py1);
+                        return (
+                          <g key={mv}>
+                            <line x1={px0} y1={y} x2={px1} y2={y} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3,3" />
+                            <text x={px0 - 6} y={y + 4} fontSize="11" fontWeight="700" fill="#64748b" textAnchor="end">
+                              {mv}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {CHART_TICKS_KG.map((kg) => {
+                        const x = px0 + (kg / 50) * (px1 - px0);
+                        return (
+                          <g key={kg}>
+                            <line x1={x} y1={py1} x2={x} y2={py0} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3,3" />
+                            <text x={x} y={py0 + 15} fontSize="11" fontWeight="700" fill="#64748b" textAnchor="middle">
+                              {kg}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      {/* Axes */}
+                      <line x1={px0} y1={py0} x2={px1} y2={py0} stroke="#475569" strokeWidth="1.8" />
+                      <line x1={px0} y1={py1} x2={px0} y2={py0} stroke="#475569" strokeWidth="1.8" />
+                      <text x="180" y="145" fontSize="11" fontWeight="800" fill="#334155" textAnchor="middle">
+                        Load (kg)
+                      </text>
+                      <text x="12" y="70" fontSize="11" fontWeight="800" fill="#334155" textAnchor="middle" transform="rotate(-90 12 70)">
+                        mV
+                      </text>
+                      {/* Calibration Line (0,0) -> (50 kg, 10 mV) */}
+                      <line x1={px0} y1={py0} x2={px1} y2={py1} stroke="#0284c7" strokeWidth="3" strokeLinecap="round" />
+                      {/* Crosshair & Moving Dot */}
+                      <line x1={dotX} y1={dotY} x2={dotX} y2={py0} stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3,2" />
+                      <line x1={px0} y1={dotY} x2={dotX} y2={dotY} stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3,2" />
+                      <circle cx={dotX} cy={dotY} r="9" fill="#f59e0b" fillOpacity="0.28" />
+                      <circle cx={dotX} cy={dotY} r="5.5" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+                    </svg>
+                  );
+                })()}
               </div>
             </div>
           )}
