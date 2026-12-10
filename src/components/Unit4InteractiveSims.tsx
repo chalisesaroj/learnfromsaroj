@@ -1,31 +1,26 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Play, Pause, RotateCcw, Gauge, Wind, Eye, Radio, Activity } from 'lucide-react';
 import { MathRenderer } from './MathRenderer';
+import { useAnimationTick } from './unit4/useAnimationTick';
+import { LoadCellChainSim } from './unit4/LoadCellChainSim';
 
-export type Unit4SimType = 'manometer' | 'obstruction' | 'flow_vis' | 'field_wave' | 'vibration' | 'bourdon';
+export { useAnimationTick };
+
+export type Unit4SimType =
+  | 'manometer'
+  | 'obstruction'
+  | 'flow_vis'
+  | 'field_wave'
+  | 'vibration'
+  | 'bourdon'
+  | 'loadcell'
+  | 'multiaxis'
+  | 'dispenser';
 
 interface Unit4InteractiveSimsProps {
   simType: Unit4SimType;
   compact?: boolean;
 }
-
-const useAnimationTick = (playing: boolean) => {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!playing) return;
-    let rafId = 0;
-    let last = performance.now();
-    const step = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      setTick((t) => t + dt);
-      rafId = requestAnimationFrame(step);
-    };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [playing]);
-  return tick;
-};
 
 // ============================================================================
 // 1. MANOMETER ORIENTATION, FLUID VELOCITY & PRESSURE SIMULATOR
@@ -3413,6 +3408,8 @@ export const Unit4InteractiveSims: React.FC<Unit4InteractiveSimsProps> = ({ simT
       return <VibrationSignalSimulator />;
     case 'bourdon':
       return <BourdonGaugeSimulator />;
+    case 'loadcell':
+      return <LoadCellChainSim />;
     default:
       return null;
   }
