@@ -459,65 +459,97 @@ export const SVG_FIGURES_UNIT4: Record<string, SvgAsset> = {
     title: 'Figure 4.5: Optical Flow Visualization (PIV, Schlieren & BOS)',
     topicRef: '3.3.3 Flow Visualization',
     description:
-      'Optical layouts for pulsed laser sheet PIV tracking alongside Z-type twin-mirror Schlieren and Background Oriented Schlieren.',
+      'Complete textbook optical layouts for seeded twin-pulse PIV (atomizer, sheet lenses, synchronizer, 532 nm camera, correlation PC) alongside Z-type Schlieren (lamp, slit, mirrors M1/M2, knife-edge, camera).',
     svgContent: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="100%" height="100%" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
   <rect width="960" height="540" fill="#ffffff" />
   <rect x="10" y="10" width="940" height="520" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
 
   <rect x="24" y="20" width="912" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
-  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.5: Optical Flow (PIV, Schlieren &amp; BOS)</text>
+  <text x="40" y="49" font-size="22" font-weight="800" fill="#0f172a">Figure 4.5: Textbook Optical Flow Components (PIV &amp; Schlieren)</text>
   <text x="920" y="48" font-size="19" font-weight="700" fill="#2563eb" text-anchor="end">Unit IV · Sec 3.3.3</text>
 
-  <!-- Left: PIV -->
+  <!-- Left: Complete Textbook PIV Chain -->
   <rect x="24" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="44" y="112" font-size="21" font-weight="800" fill="#0f172a">A. Particle Image Velocimetry</text>
+  <text x="44" y="110" font-size="21" font-weight="800" fill="#0f172a">A. Complete 2D PIV Hardware</text>
 
-  <rect x="44" y="128" width="406" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <rect x="56" y="160" width="118" height="60" rx="6" fill="#fee2e2" stroke="#ef4444" stroke-width="2" />
-  <text x="115" y="186" font-size="19" font-weight="800" fill="#b91c1c" text-anchor="middle">Nd:YAG</text>
-  <text x="115" y="210" font-size="19" fill="#991b1b" text-anchor="middle">532 nm</text>
+  <rect x="44" y="124" width="406" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <!-- Laser + Sheet Lenses + Mirror -->
+  <rect x="54" y="138" width="104" height="42" rx="6" fill="#fee2e2" stroke="#ef4444" stroke-width="2" />
+  <text x="106" y="165" font-size="18" font-weight="800" fill="#b91c1c" text-anchor="middle">Laser 532</text>
+  <line x1="158" y1="159" x2="218" y2="159" stroke="#16a34a" stroke-width="4" />
+  <rect x="176" y="142" width="14" height="34" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8" />
+  <line x1="212" y1="146" x2="230" y2="170" stroke="#475569" stroke-width="4" />
 
-  <line x1="174" y1="190" x2="210" y2="190" stroke="#ef4444" stroke-width="4" />
-  <rect x="210" y="168" width="18" height="44" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
-  <polygon points="228,190 434,142 434,296" fill="#86efac" opacity="0.35" stroke="#16a34a" stroke-width="2" />
-  <text x="336" y="214" font-size="19" font-weight="800" fill="#15803d" text-anchor="middle">Laser Sheet</text>
+  <!-- Laser Sheet slicing Test Duct -->
+  <polygon points="220,159 178,194 264,194" fill="#86efac" opacity="0.45" stroke="#16a34a" stroke-width="1.8" />
+  <rect x="136" y="194" width="166" height="58" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+  <text x="219" y="220" font-size="18" font-weight="800" fill="#15803d" text-anchor="middle">Sheet + Wing</text>
+  <text x="219" y="242" font-size="16" font-weight="800" fill="#0369a1" text-anchor="middle">Airflow ───→</text>
 
-  <rect x="260" y="264" width="136" height="48" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-  <text x="328" y="295" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">PIV Camera</text>
+  <!-- Atomizer Seeding -> Duct -->
+  <rect x="54" y="202" width="68" height="42" rx="5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.8" />
+  <text x="88" y="229" font-size="18" font-weight="800" fill="#0369a1" text-anchor="middle">Fog</text>
+  <line x1="122" y1="223" x2="136" y2="223" stroke="#0284c7" stroke-width="3" />
 
-  <rect x="44" y="342" width="406" height="156" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
-  <text x="64" y="376" font-size="20" font-weight="800" fill="#166534">Velocity Field Measurement:</text>
-  <text x="64" y="412" font-size="19" fill="#14532d">1. Seed flow with 1–5 μm fog droplets.</text>
-  <text x="64" y="446" font-size="19" fill="#14532d">2. Twin flash freezes particle shift Δs.</text>
-  <text x="64" y="480" font-size="19" font-weight="800" fill="#15803d">3. Computes 2D vector field V = Δs / Δt.</text>
+  <!-- Sync + Camera + Filter + Computer -->
+  <rect x="54" y="274" width="98" height="46" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+  <text x="103" y="303" font-size="18" font-weight="800" fill="#92400e" text-anchor="middle">Sync Δt</text>
 
-  <!-- Right: Z-Type Schlieren & BOS -->
+  <rect x="174" y="274" width="106" height="46" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+  <text x="227" y="303" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="middle">Camera</text>
+  <line x1="219" y1="252" x2="219" y2="274" stroke="#16a34a" stroke-width="3" stroke-dasharray="4,2" />
+
+  <rect x="308" y="194" width="128" height="126" rx="8" fill="#0f172a" stroke="#334155" stroke-width="2" />
+  <text x="372" y="232" font-size="18" font-weight="800" fill="#38bdf8" text-anchor="middle">Computer</text>
+  <text x="372" y="264" font-size="18" font-weight="700" fill="#4ade80" text-anchor="middle">R(Δx, Δy)</text>
+  <text x="372" y="296" font-size="18" font-weight="700" fill="#facc15" text-anchor="middle">V = Δs / Δt</text>
+  <line x1="280" y1="296" x2="308" y2="296" stroke="#2563eb" stroke-width="3" />
+
+  <rect x="44" y="360" width="406" height="140" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="1.4" />
+  <text x="64" y="392" font-size="19" font-weight="800" fill="#166534">Complete Textbook Signal Chain:</text>
+  <text x="64" y="424" font-size="18" fill="#14532d">1. Atomizer seeds fog into tunnel inlet.</text>
+  <text x="64" y="454" font-size="18" fill="#14532d">2. Sync flashes laser Δt apart on 90° Cam.</text>
+  <text x="64" y="484" font-size="18" font-weight="800" fill="#15803d">3. PC cross-correlates shift Δs → V.</text>
+
+  <!-- Right: Z-Type Schlieren & Knife-Edge -->
   <rect x="490" y="78" width="446" height="436" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-  <text x="510" y="112" font-size="21" font-weight="800" fill="#0f172a">B. Z-Type Schlieren &amp; BOS</text>
+  <text x="510" y="110" font-size="21" font-weight="800" fill="#0f172a">B. Z-Type Mirror Schlieren</text>
 
-  <rect x="510" y="128" width="406" height="200" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
-  <circle cx="542" cy="274" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
-  <text x="546" y="308" font-size="19" font-weight="800" fill="#b45309" text-anchor="middle">LED</text>
+  <rect x="510" y="124" width="406" height="224" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+  <circle cx="538" cy="162" r="10" fill="#fbbf24" stroke="#d97706" stroke-width="2" />
+  <text x="582" y="168" font-size="18" font-weight="800" fill="#b45309">Slit</text>
+  <line x1="538" y1="172" x2="562" y2="246" stroke="#eab308" stroke-width="2.5" />
 
-  <path d="M 594 230 Q 582 272 594 314" fill="none" stroke="#2563eb" stroke-width="7" />
-  <text x="594" y="216" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₁</text>
+  <path d="M 566 208 Q 550 246 566 284" fill="none" stroke="#2563eb" stroke-width="7" />
+  <text x="562" y="314" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₁</text>
 
-  <line x1="594" y1="272" x2="826" y2="176" stroke="#f59e0b" stroke-width="3" />
-  <rect x="654" y="196" width="114" height="58" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
-  <text x="711" y="232" font-size="19" font-weight="800" fill="#dc2626" text-anchor="middle">Shock Flow</text>
+  <!-- Parallel rays through Test Zone -->
+  <line x1="564" y1="226" x2="778" y2="226" stroke="#f59e0b" stroke-width="2.5" />
+  <line x1="564" y1="246" x2="778" y2="246" stroke="#dc2626" stroke-width="2.5" />
+  <line x1="564" y1="266" x2="778" y2="266" stroke="#f59e0b" stroke-width="2.5" />
+  <rect x="626" y="200" width="98" height="86" rx="6" fill="#fee2e2" fill-opacity="0.7" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,3" />
+  <text x="675" y="236" font-size="18" font-weight="800" fill="#dc2626" text-anchor="middle">∇ρ Flow</text>
+  <text x="675" y="266" font-size="16" font-weight="800" fill="#b91c1c" text-anchor="middle">Plume ↑</text>
 
-  <path d="M 826 142 Q 838 176 826 210" fill="none" stroke="#2563eb" stroke-width="7" />
-  <text x="868" y="160" font-size="19" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₂</text>
+  <path d="M 776 208 Q 792 246 776 284" fill="none" stroke="#2563eb" stroke-width="7" />
+  <text x="778" y="314" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="middle">M₂</text>
 
-  <line x1="826" y1="176" x2="880" y2="270" stroke="#f59e0b" stroke-width="3" />
-  <line x1="876" y1="254" x2="876" y2="282" stroke="#0f172a" stroke-width="5" />
-  <text x="850" y="310" font-size="19" font-weight="800" fill="#0f172a" text-anchor="middle">Knife Edge</text>
+  <!-- Converging rays to Knife Edge + Camera + PC -->
+  <line x1="776" y1="246" x2="848" y2="298" stroke="#f59e0b" stroke-width="2.5" />
+  <line x1="842" y1="286" x2="842" y2="314" stroke="#0f172a" stroke-width="5" />
+  <text x="836" y="336" font-size="18" font-weight="800" fill="#0f172a" text-anchor="middle">Knife</text>
 
-  <rect x="510" y="342" width="406" height="156" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
-  <text x="530" y="376" font-size="20" font-weight="800" fill="#854d0e">Refractive Density Imaging:</text>
-  <text x="530" y="412" font-size="19" fill="#713f12">• Schlieren: Knife-edge turns ray bends</text>
-  <text x="544" y="440" font-size="19" fill="#713f12">into bright/dark shock waves (no fog).</text>
-  <text x="530" y="476" font-size="19" font-weight="800" fill="#78350f">• BOS: 1 camera tracks shifted dot backdrop.</text>
+  <rect x="858" y="142" width="52" height="44" rx="5" fill="#1e293b" />
+  <text x="884" y="170" font-size="18" font-weight="800" fill="#38bdf8" text-anchor="middle">PC</text>
+  <rect x="858" y="220" width="52" height="44" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="884" y="248" font-size="18" font-weight="800" fill="#1d4ed8" text-anchor="middle">Cam</text>
+  <line x1="884" y1="220" x2="884" y2="186" stroke="#2563eb" stroke-width="2.5" />
+
+  <rect x="510" y="360" width="406" height="140" rx="8" fill="#fefce8" stroke="#fde047" stroke-width="1.4" />
+  <text x="530" y="392" font-size="19" font-weight="800" fill="#854d0e">Density Gradient Imaging:</text>
+  <text x="530" y="424" font-size="18" fill="#713f12">• Parallel rays refract by ε ∝ ∂ρ/∂y.</text>
+  <text x="530" y="454" font-size="18" fill="#713f12">• Knife-edge cuts bent rays → contrast.</text>
+  <text x="530" y="484" font-size="18" font-weight="800" fill="#78350f">• Camera sends ΔI/I₀ map to Computer.</text>
 </svg>`
   },
 

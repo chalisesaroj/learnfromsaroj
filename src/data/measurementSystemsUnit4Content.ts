@@ -870,18 +870,18 @@ export const UNIT4_SLIDES_DATA: SlideData[] = [
   {
     id: 42,
     title: 'Interactive Lab: Optical Flow Visualization',
-    subtitle: 'Experiment with Laser PIV vectors, Schlieren knife-edge & BOS dots',
+    subtitle: 'Select PIV, Schlieren, or BOS to inspect live optics, camera capture & computer readout',
     sectionTag: '3.3.3 Interactive Simulation',
     type: 'simulation',
     interactiveLabRef: 'u4_flow_vis',
     bullets: [
-      '**PIV Mode:** Vary wind-tunnel speed and toggle velocity vector arrows across the airfoil wake.',
-      '**Schlieren & BOS Modes:** Slide knife-edge cutoff (%) to contrast heat plumes, or toggle BOS background dot tracking.'
+      '**PIV:** Atomizer seeding, twin-pulse 532 nm laser sheet, 90° camera capture, and computer cross-correlation.',
+      '**Schlieren & BOS:** Density refraction across mirrors/knife-edge or dot backdrop, camera contrast, and gradient readout.'
     ],
     speakerNotes:
-      'Switch live across PIV, Schlieren, and BOS so students clearly separate particle-tracking velocity maps from density refraction.',
+      'Use the three buttons at top right (PIV, Schlieren, BOS) to step students through the live textbook hardware simulation on the left and bulleted working principles on the right.',
     takeaway:
-      'Optical tracking turns invisible air currents and shocks into crisp quantitative and visual maps.'
+      'Complete optical hardware chains link light scattering or refraction directly to quantitative computer velocity and density maps.'
   },
   {
     id: 43,

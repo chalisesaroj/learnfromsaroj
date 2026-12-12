@@ -1578,31 +1578,52 @@ const ObstructionFlowSimulator: React.FC = () => {
 };
 
 // ============================================================================
-// 3. OPTICAL FLOW VISUALIZATION SIMULATOR (PIV · SCHLIEREN · BOS)
+// 3. OPTICAL FLOW VISUALIZATION SIMULATOR (PIV · Z-TYPE SCHLIEREN · BOS)
 // ============================================================================
 type VisMode = 'piv' | 'schlieren' | 'bos';
+type SchlierenSubject = 'plume' | 'shock';
 
 const FlowVisualizationSimulator: React.FC = () => {
   const [visMode, setVisMode] = useState<VisMode>('piv');
-  const [flowSpeed, setFlowSpeed] = useState<number>(1.8);
-  const [knifeEdgePct, setKnifeEdgePct] = useState<number>(50);
-  const [showVectors, setShowVectors] = useState<boolean>(true);
-  const [bosDistorted, setBosDistorted] = useState<boolean>(true);
   const [playing, setPlaying] = useState<boolean>(true);
-  const tick = useAnimationTick(playing);
+
+  const clock = useAnimationTick(playing);
+  const flowSpeed = 1.6;
+  const flowPhase = clock * flowSpeed;
+  const seedingOn = true;
+  const showVectors = true;
+  const knifeEdgePct = 50;
+  const schlierenSubject: SchlierenSubject = 'plume';
+  const bosDistorted = true;
+
+  // Twin-pulse PIV timing cycle: Pulse 1 -> Δt delay -> Pulse 2 -> Computer readout
+  const pulseCycle = (clock * 1.35) % 2.4;
+  const isPulse1 = pulseCycle < 0.45;
+  const isDeltaTGap = pulseCycle >= 0.45 && pulseCycle < 0.9;
+  const isPulse2 = pulseCycle >= 0.9 && pulseCycle < 1.35;
+  const isFlashActive = isPulse1 || isPulse2;
+
+  const freestreamMs = +(flowSpeed * 11.5).toFixed(1);
+  const maxCamberMs = +(freestreamMs * 1.36).toFixed(1);
+  const deltaTUs = Math.max(10, Math.round(32 / flowSpeed));
+  const pixelShiftPx = +(flowSpeed * 3.8).toFixed(1);
+
+  const knifeOffsetPx = ((50 - knifeEdgePct) / 40) * 14;
+  const bgBrightness = Math.max(0.14, Math.min(0.92, (100 - knifeEdgePct) / 100));
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch w-full">
-      <div className="lg:col-span-7 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+      {/* Left Textbook Schematic + Live Optical & Computer Simulation Stage */}
+      <div className="lg:col-span-8 flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800 flex-wrap">
           <div className="flex items-center gap-2 text-[18px] font-bold text-slate-800 dark:text-slate-100">
             <Eye className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
               {visMode === 'piv'
-                ? 'PIV Laser Sheet Tracking'
+                ? 'Textbook PIV Setup: Seeding → Laser Sheet → Camera → Computer'
                 : visMode === 'schlieren'
-                ? 'Z-Type Mirror Schlieren'
-                : 'Background Oriented Schlieren'}
+                ? 'Textbook Z-Type Schlieren: Lamp → M₁ → Test Zone → M₂ → Knife-Edge → PC'
+                : 'Textbook BOS Setup: Dot Board → Refracted Rays → Camera → DIC Computer'}
             </span>
           </div>
           <button
@@ -1615,278 +1636,995 @@ const FlowVisualizationSimulator: React.FC = () => {
           </button>
         </div>
 
-        <svg viewBox="0 0 640 360" className="w-full h-auto max-h-[360px] my-1 select-none">
+        <svg viewBox="0 0 760 440" className="w-full h-auto max-h-[430px] my-1 select-none">
+          <defs>
+            <marker id="fvArrowGreen" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#22c55e" />
+            </marker>
+            <marker id="fvArrowCyan" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#38bdf8" />
+            </marker>
+            <marker id="fvArrowAmber" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#facc15" />
+            </marker>
+            <marker id="fvArrowRed" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#ef4444" />
+            </marker>
+            <marker id="fvArrowSlate" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#475569" />
+            </marker>
+            <marker id="fvArrowOrange" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M 0 0 L 6 3 L 0 6 z" fill="#ea580c" />
+            </marker>
+            <linearGradient id="laserSheetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#4ade80" stopOpacity={isFlashActive ? 0.52 : 0.14} />
+              <stop offset="100%" stopColor="#22c55e" stopOpacity={isFlashActive ? 0.24 : 0.05} />
+            </linearGradient>
+            <linearGradient id="schlierenBgGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="100%" stopColor="#fef3c7" />
+            </linearGradient>
+          </defs>
+
+          {/* ================= MODE 1: TEXTBOOK 2D PIV HARDWARE CHAIN ================= */}
           {visMode === 'piv' && (
             <g>
-              <rect width="640" height="360" rx="10" fill="#090d16" />
-              <polygon points="320,12 20,295 620,295" fill="#22c55e" opacity="0.12" />
-              <rect x="20" y="55" width="600" height="255" fill="#16a34a" opacity="0.06" stroke="#22c55e" strokeWidth="1" strokeDasharray="4,4" />
-              <text x="320" y="36" fontSize="19" fontWeight="800" fill="#4ade80" textAnchor="middle">
-                Pulsed Green Laser Sheet (532 nm)
+              <rect width="760" height="440" rx="10" fill="#0b1120" />
+
+              {/* 1. Nd:YAG Double-Pulsed Laser Head (Top-Left) */}
+              <rect x="18" y="20" width="132" height="54" rx="7" fill="#1e293b" stroke="#64748b" strokeWidth="2" />
+              {/* Laser cooling fins */}
+              {[34, 48, 62, 76, 90].map((fx) => (
+                <line key={fx} x1={fx} y1="20" x2={fx} y2="28" stroke="#475569" strokeWidth="3" />
+              ))}
+              <rect x="148" y="39" width="10" height="16" rx="2" fill="#94a3b8" />
+              <circle
+                cx="34"
+                cy="47"
+                r="5.5"
+                fill={isPulse1 ? '#22c55e' : isPulse2 ? '#4ade80' : '#334155'}
+              />
+              <text x="88" y="44" fontSize="14" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+                Nd:YAG Laser
+              </text>
+              <text x="88" y="63" fontSize="13" fontWeight="700" fill="#4ade80" textAnchor="middle">
+                532 nm Twin-Pulse
               </text>
 
-              <path d="M 165 182 Q 245 142 365 182 Q 255 198 165 182 Z" fill="#334155" stroke="#94a3b8" strokeWidth="2" />
+              {/* 2. Sheet-Forming Optics (Spherical + Cylindrical Lens + 45° Mirror) */}
+              {/* Horizontal raw laser beam */}
+              <line
+                x1="158"
+                y1="47"
+                x2="310"
+                y2="47"
+                stroke="#4ade80"
+                strokeWidth={isFlashActive ? 5 : 2.2}
+                opacity={isFlashActive ? 0.95 : 0.4}
+              />
+              {/* Spherical Lens */}
+              <ellipse cx="206" cy="47" rx="5" ry="17" fill="#38bdf8" fillOpacity="0.4" stroke="#7dd3fc" strokeWidth="1.6" />
+              <text x="206" y="15" fontSize="12" fontWeight="700" fill="#bae6fd" textAnchor="middle">
+                Sph. Lens
+              </text>
+              {/* Cylindrical Lens */}
+              <path d="M 244 30 Q 256 47 244 64 L 240 64 L 240 30 Z" fill="#38bdf8" fillOpacity="0.45" stroke="#7dd3fc" strokeWidth="1.6" />
+              <text x="252" y="82" fontSize="12" fontWeight="700" fill="#bae6fd" textAnchor="middle">
+                Cyl. Sheet Lens
+              </text>
+              {/* 45 deg Dichroic Mirror */}
+              <line x1="296" y1="33" x2="324" y2="61" stroke="#e2e8f0" strokeWidth="4.5" strokeLinecap="round" />
+              <text x="310" y="22" fontSize="12" fontWeight="700" fill="#e2e8f0" textAnchor="middle">
+                45° Mirror
+              </text>
 
-              {Array.from({ length: 36 }).map((_, idx) => {
-                const row = Math.floor(idx / 6);
-                const col = idx % 6;
-                const x = 40 + ((col * 100 + tick * 80 * flowSpeed + row * 28) % 575);
-                const baseY = 82 + row * 41;
-                const dx = x - 255;
-                const dy = baseY - 180;
-                const nearWing = Math.exp(-(dx * dx) / 9000) * Math.exp(-(dy * dy) / 2800);
-                const y = baseY + (dy >= 0 ? 1 : -1) * nearWing * 26;
-                const wakeSwirl = x > 350 && Math.abs(dy) < 42 ? Math.sin(tick * 5 + idx) * 9 : 0;
-                const py = y + wakeSwirl;
-                const localSpeed = 12 + flowSpeed * 12 + (dy < 0 ? nearWing * 14 : 0);
+              {/* Expanding 2D Laser Light Sheet slicing vertically into Test Section */}
+              <polygon
+                points="310,47 188,104 432,104"
+                fill="#22c55e"
+                opacity={isFlashActive ? 0.34 : 0.09}
+              />
+              <rect
+                x="188"
+                y="104"
+                width="244"
+                height="138"
+                fill="url(#laserSheetGrad)"
+                stroke="#22c55e"
+                strokeWidth={isFlashActive ? 1.8 : 0.9}
+                strokeDasharray="5,4"
+              />
+              <text x="394" y="96" fontSize="12" fontWeight="800" fill="#86efac" textAnchor="middle">
+                Laser Sheet (~1 mm)
+              </text>
+
+              {/* Timing Badge Top-Right of Tunnel */}
+              <rect x="382" y="18" width="110" height="32" rx="6" fill="#0f172a" stroke={isFlashActive ? '#22c55e' : '#334155'} strokeWidth="1.5" />
+              <text x="437" y="39" fontSize="13" fontWeight="800" fill={isPulse1 ? '#4ade80' : isPulse2 ? '#86efac' : isDeltaTGap ? '#facc15' : '#38bdf8'} textAnchor="middle">
+                {isPulse1 ? 'PULSE 1 (t₁)' : isDeltaTGap ? `GAP Δt=${deltaTUs}μs` : isPulse2 ? 'PULSE 2 (t₂)' : 'READOUT'}
+              </text>
+
+              {/* 3. Wind Tunnel Duct & Optical Quartz Test Window */}
+              {/* Tunnel Walls */}
+              <path d="M 18 96 L 166 104 L 454 104 L 490 96" fill="none" stroke="#64748b" strokeWidth="3" />
+              <path d="M 18 250 L 166 242 L 454 242 L 490 250" fill="none" stroke="#64748b" strokeWidth="3" />
+              <rect x="166" y="104" width="288" height="138" fill="#0f172a" fillOpacity="0.45" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="6,3" />
+
+              {/* Explicit Airflow Direction Arrows (Inlet & Downstream Exit) */}
+              <text x="42" y="120" fontSize="12" fontWeight="800" fill="#38bdf8" textAnchor="middle">
+                Airflow →
+              </text>
+              {[142, 174, 206].map((ay) => (
+                <line
+                  key={`in-${ay}`}
+                  x1="20"
+                  y1={ay}
+                  x2="56"
+                  y2={ay}
+                  stroke="#38bdf8"
+                  strokeWidth="2.4"
+                  markerEnd="url(#fvArrowCyan)"
+                />
+              ))}
+              {/* Moving streamline direction arrows upstream of laser sheet */}
+              {[136, 174, 212].map((sy, idx) => {
+                const sx = 96 + ((flowPhase * 42 + idx * 24) % 62);
+                return (
+                  <line
+                    key={`mid-${sy}`}
+                    x1={sx}
+                    y1={sy}
+                    x2={sx + 20}
+                    y2={sy}
+                    stroke="#38bdf8"
+                    strokeWidth="2"
+                    opacity="0.7"
+                    markerEnd="url(#fvArrowCyan)"
+                  />
+                );
+              })}
+              {/* Downstream exit flow arrows */}
+              {[142, 174, 206].map((ay) => (
+                <line
+                  key={`out-${ay}`}
+                  x1="440"
+                  y1={ay}
+                  x2="478"
+                  y2={ay}
+                  stroke="#38bdf8"
+                  strokeWidth="2.4"
+                  markerEnd="url(#fvArrowCyan)"
+                />
+              ))}
+              <text x="462" y="232" fontSize="12" fontWeight="800" fill="#38bdf8" textAnchor="middle">
+                Exit →
+              </text>
+              <text x="454" y="122" fontSize="12" fontWeight="700" fill="#94a3b8" textAnchor="end">
+                Quartz Window
+              </text>
+
+              {/* 4. Seeding Generator (Laskin Nozzle Atomizer) + Feed Pipe + Injection Rake */}
+              <rect x="16" y="280" width="98" height="72" rx="7" fill="#1e293b" stroke="#38bdf8" strokeWidth="1.8" />
+              <rect x="24" y="314" width="82" height="30" rx="4" fill="#0369a1" fillOpacity="0.45" />
+              <text x="65" y="299" fontSize="13" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+                Atomizer
+              </text>
+              <text x="65" y="334" fontSize="12" fontWeight="700" fill="#bae6fd" textAnchor="middle">
+                1–5 μm Fog
+              </text>
+              {/* Seeding tube rising to injection rake */}
+              <path d="M 65 280 L 65 242 L 74 232 L 74 120" fill="none" stroke={seedingOn ? '#7dd3fc' : '#475569'} strokeWidth="5" strokeLinecap="round" />
+              <rect x="69" y="120" width="10" height="110" rx="4" fill="#334155" stroke="#94a3b8" strokeWidth="1.4" />
+              {/* Seeding Rake Nozzles */}
+              {[136, 160, 184, 208].map((ny) => (
+                <line key={ny} x1="79" y1={ny} x2="88" y2={ny} stroke={seedingOn ? '#bae6fd' : '#64748b'} strokeWidth="2.5" />
+              ))}
+              <text x="74" y="268" fontSize="12" fontWeight="700" fill={seedingOn ? '#7dd3fc' : '#f87171'} textAnchor="middle">
+                {seedingOn ? 'Seeding Rake' : 'Seeding OFF'}
+              </text>
+
+              {/* NACA Airfoil Test Model inside Laser Plane */}
+              <path
+                d="M 228 176 Q 292 142 384 176 Q 292 188 228 176 Z"
+                fill="#475569"
+                stroke="#cbd5e1"
+                strokeWidth="2"
+              />
+
+              {/* Seeded Tracer Particles (Strictly Unidirectional L -> R) */}
+              {seedingOn &&
+                Array.from({ length: 42 }).map((_, idx) => {
+                  const row = Math.floor(idx / 7);
+                  const col = idx % 7;
+                  const x = 88 + ((col * 56 + flowPhase * 86 + row * 19) % 392);
+                  const baseY = 120 + row * 21;
+                  const dx = x - 296;
+                  const dy = baseY - 174;
+                  const nearWing = Math.exp(-(dx * dx) / 7200) * Math.exp(-(dy * dy) / 2200);
+                  const yDefl = baseY + (dy >= 0 ? 1 : -1) * nearWing * 22;
+                  const wakeSwirl =
+                    x > 382 && Math.abs(dy) < 34 ? Math.sin(clock * 6 + idx) * 8 : 0;
+                  const py = Math.max(110, Math.min(234, yDefl + wakeSwirl));
+
+                  const inSheet = x >= 190 && x <= 430;
+                  const litByLaser = inSheet && isFlashActive;
+                  const localVecLen = 10 + flowSpeed * 8 + (dy < 0 ? nearWing * 11 : 0);
+
+                  return (
+                    <g key={idx}>
+                      {litByLaser && (
+                        <>
+                          <circle cx={x} cy={py} r="6.2" fill="#4ade80" opacity="0.28" />
+                          {/* 90 deg scattered Mie ray toward camera */}
+                          {idx % 4 === 0 && (
+                            <line
+                              x1={x}
+                              y1={py + 4}
+                              x2={310 + (x - 310) * 0.2}
+                              y2="266"
+                              stroke="#4ade80"
+                              strokeWidth="0.9"
+                              strokeDasharray="3,4"
+                              opacity="0.45"
+                            />
+                          )}
+                        </>
+                      )}
+                      <circle
+                        cx={x}
+                        cy={py}
+                        r={litByLaser ? 2.9 : 2.1}
+                        fill={litByLaser ? '#bbf7d0' : inSheet ? '#4ade80' : '#94a3b8'}
+                        opacity={litByLaser ? 1 : inSheet ? 0.65 : 0.45}
+                      />
+                      {showVectors && inSheet && (
+                        <line
+                          x1={x}
+                          y1={py}
+                          x2={x + localVecLen}
+                          y2={py + wakeSwirl * 0.35}
+                          stroke={dy < 0 && nearWing > 0.25 ? '#facc15' : '#38bdf8'}
+                          strokeWidth="1.6"
+                          markerEnd={dy < 0 && nearWing > 0.25 ? 'url(#fvArrowAmber)' : 'url(#fvArrowCyan)'}
+                        />
+                      )}
+                    </g>
+                  );
+                })}
+
+              {/* 5. High-Speed Dual-Frame CCD/CMOS Camera + 532nm Filter + Lens (Bottom-Center) */}
+              {/* FOV Cone */}
+              <polygon points="282,268 188,242 432,242 338,268" fill="#38bdf8" opacity={isFlashActive && seedingOn ? 0.14 : 0.04} />
+              {/* 532nm Bandpass Filter */}
+              <rect x="278" y="266" width="64" height="8" rx="2" fill="#16a34a" stroke="#86efac" strokeWidth="1.4" />
+              <text x="352" y="274" fontSize="12" fontWeight="700" fill="#86efac">
+                532 nm Filter
+              </text>
+              {/* Objective Lens */}
+              <rect x="284" y="274" width="52" height="18" rx="3" fill="#334155" stroke="#94a3b8" strokeWidth="1.6" />
+              <ellipse cx="310" cy="283" rx="20" ry="5" fill="#38bdf8" fillOpacity="0.45" />
+              <text x="346" y="291" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                Lens
+              </text>
+              {/* Camera Body + Sensor */}
+              <rect x="266" y="292" width="88" height="58" rx="6" fill="#1e293b" stroke="#60a5fa" strokeWidth="2" />
+              <rect
+                x="284"
+                y="298"
+                width="52"
+                height="12"
+                rx="2"
+                fill={isFlashActive && seedingOn ? '#4ade80' : '#0f172a'}
+                stroke="#38bdf8"
+                strokeWidth="1.2"
+              />
+              <text x="310" y="328" fontSize="13" fontWeight="800" fill="#f8fafc" textAnchor="middle">
+                Dual-Frame
+              </text>
+              <text x="310" y="344" fontSize="12" fontWeight="700" fill="#60a5fa" textAnchor="middle">
+                CMOS Camera
+              </text>
+
+              {/* 6. Synchronizer / Pulse Delay Controller + BNC Trigger Cables */}
+              <rect x="132" y="368" width="136" height="54" rx="7" fill="#1e293b" stroke="#f59e0b" strokeWidth="1.8" />
+              <text x="200" y="391" fontSize="13" fontWeight="800" fill="#fef08a" textAnchor="middle">
+                Synchronizer
+              </text>
+              <text x="200" y="410" fontSize="12" fontWeight="700" fill="#cbd5e1" textAnchor="middle">
+                Trigger t₁, t₂ (Δt)
+              </text>
+              {/* Sync Cable -> Laser */}
+              <path d="M 132 395 L 12 395 L 12 47 L 18 47" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="4,3" />
+              {/* Sync Cable -> Camera */}
+              <path d="M 268 386 L 310 386 L 310 350" fill="none" stroke="#f59e0b" strokeWidth="1.8" strokeDasharray="4,3" />
+              {/* Camera Link Data Cable -> Computer */}
+              <path d="M 354 322 L 474 322 L 474 388 L 502 388" fill="none" stroke="#38bdf8" strokeWidth="2.4" markerEnd="url(#fvArrowCyan)" />
+              <text x="424" y="314" fontSize="12" fontWeight="700" fill="#7dd3fc" textAnchor="middle">
+                Frame A &amp; B Data
+              </text>
+
+              {/* 7. Computer / Cross-Correlation Processor Monitor (Right Panel) */}
+              <rect x="504" y="18" width="240" height="404" rx="10" fill="#1e293b" stroke="#64748b" strokeWidth="2.2" />
+              <rect x="514" y="28" width="220" height="384" rx="6" fill="#020617" />
+              <text x="624" y="48" fontSize="14" fontWeight="800" fill="#38bdf8" textAnchor="middle">
+                Computer: PIV Processor
+              </text>
+
+              {/* Sub-panel A: Zoomed 32x32 Interrogation Window */}
+              <rect x="524" y="58" width="200" height="106" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
+              <text x="532" y="75" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                1. Interrogation Cell (t₁ → t₂)
+              </text>
+              {/* Grid lines */}
+              {[574, 624, 674].map((gx) => (
+                <line key={gx} x1={gx} y1="82" x2={gx} y2="156" stroke="#1e293b" strokeWidth="1" />
+              ))}
+              {[106, 131].map((gy) => (
+                <line key={gy} x1="532" y1={gy} x2="716" y2={gy} stroke="#1e293b" strokeWidth="1" />
+              ))}
+              {seedingOn ? (
+                [
+                  { x1: 546, y1: 98, dx: pixelShiftPx * 2.2, dy: -2 },
+                  { x1: 598, y1: 118, dx: pixelShiftPx * 2.4, dy: -3 },
+                  { x1: 650, y1: 102, dx: pixelShiftPx * 2.1, dy: 1 },
+                  { x1: 568, y1: 140, dx: pixelShiftPx * 2.0, dy: 2 },
+                  { x1: 632, y1: 142, dx: pixelShiftPx * 2.2, dy: 0 }
+                ].map((pt, i) => (
+                  <g key={i}>
+                    {/* Frame 1 position (cyan ring) */}
+                    <circle cx={pt.x1} cy={pt.y1} r="4" fill="none" stroke="#38bdf8" strokeWidth="1.8" />
+                    {/* Displacement vector Δs */}
+                    <line
+                      x1={pt.x1}
+                      y1={pt.y1}
+                      x2={pt.x1 + pt.dx}
+                      y2={pt.y1 + pt.dy}
+                      stroke="#facc15"
+                      strokeWidth="1.6"
+                    />
+                    {/* Frame 2 position (bright green dot) */}
+                    <circle cx={pt.x1 + pt.dx} cy={pt.y1 + pt.dy} r="3.5" fill="#4ade80" />
+                  </g>
+                ))
+              ) : (
+                <text x="624" y="124" fontSize="13" fontWeight="700" fill="#f87171" textAnchor="middle">
+                  No Seeded Particles!
+                </text>
+              )}
+
+              {/* Sub-panel B: 2D Cross-Correlation Peak R(Δx, Δy) */}
+              <rect x="524" y="172" width="200" height="104" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
+              <text x="532" y="189" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                2. Cross-Correlation Peak R(Δs)
+              </text>
+              <line x1="538" y1="258" x2="710" y2="258" stroke="#475569" strokeWidth="1.4" />
+              {seedingOn ? (
+                (() => {
+                  const peakX = 562 + flowSpeed * 32;
+                  return (
+                    <g>
+                      <path
+                        d={`M 538 256 L ${peakX - 24} 255 Q ${peakX - 10} 252 ${peakX} 200 Q ${peakX + 10} 252 ${peakX + 24} 255 L 710 256`}
+                        fill="#22c55e"
+                        fillOpacity="0.28"
+                        stroke="#4ade80"
+                        strokeWidth="2.2"
+                      />
+                      <line x1={peakX} y1="200" x2={peakX} y2="258" stroke="#facc15" strokeDasharray="3,3" strokeWidth="1.2" />
+                      <text x={peakX} y="272" fontSize="12" fontWeight="800" fill="#facc15" textAnchor="middle">
+                        Δs = {pixelShiftPx} px
+                      </text>
+                    </g>
+                  );
+                })()
+              ) : (
+                <path d="M 538 255 Q 624 252 710 256" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+              )}
+
+              {/* Sub-panel C: Computed Velocity Vector Output */}
+              <rect x="524" y="284" width="200" height="118" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
+              <text x="532" y="302" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                3. Velocity Map V = Δs / (M·Δt)
+              </text>
+              <path d="M 578 346 Q 618 326 672 346 Q 618 354 578 346 Z" fill="#334155" stroke="#94a3b8" strokeWidth="1.2" />
+              {seedingOn &&
+                [318, 336, 366].map((ry) =>
+                  [544, 588, 636, 680].map((rx) => (
+                    <line
+                      key={`${rx}-${ry}`}
+                      x1={rx}
+                      y1={ry}
+                      x2={rx + 10 + flowSpeed * 4}
+                      y2={ry}
+                      stroke={ry === 318 ? '#facc15' : '#38bdf8'}
+                      strokeWidth="1.6"
+                      markerEnd={ry === 318 ? 'url(#fvArrowAmber)' : 'url(#fvArrowCyan)'}
+                    />
+                  ))
+                )}
+              <text x="624" y="392" fontSize="12.5" fontWeight="800" fill={seedingOn ? '#4ade80' : '#f87171'} textAnchor="middle">
+                {seedingOn ? `V∞ = ${freestreamMs} · Peak = ${maxCamberMs} m/s` : 'V = 0 (Seed Required)'}
+              </text>
+            </g>
+          )}
+
+          {/* ================= MODE 2: TEXTBOOK Z-TYPE MIRROR SCHLIEREN ================= */}
+          {visMode === 'schlieren' && (
+            <g>
+              <rect width="760" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+
+              {/* 1. Light Source + Condenser Lens + Entrance Slit (Top-Left at focal distance f₁) */}
+              <rect x="18" y="28" width="52" height="40" rx="6" fill="#fef08a" stroke="#ca8a04" strokeWidth="2" />
+              <circle cx="44" cy="48" r="9" fill="#facc15" stroke="#b45309" strokeWidth="1.6" />
+              <text x="44" y="20" fontSize="13" fontWeight="800" fill="#854d0e" textAnchor="middle">
+                Lamp
+              </text>
+              {/* Condenser Lens */}
+              <ellipse cx="82" cy="48" rx="4.5" ry="15" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.5" />
+              {/* Entrance Slit Plate */}
+              <line x1="98" y1="24" x2="98" y2="42" stroke="#0f172a" strokeWidth="4" />
+              <line x1="98" y1="54" x2="98" y2="72" stroke="#0f172a" strokeWidth="4" />
+              <text x="98" y="88" fontSize="12" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                Slit (f₁)
+              </text>
+
+              {/* Diverging Light Cone from Slit -> Mirror M₁ */}
+              <polygon points="98,48 64,126 64,274" fill="#fef08a" opacity="0.55" />
+              <line x1="98" y1="48" x2="64" y2="128" stroke="#eab308" strokeWidth="1.8" />
+              <line x1="98" y1="48" x2="64" y2="200" stroke="#eab308" strokeWidth="1.8" />
+              <line x1="98" y1="48" x2="64" y2="272" stroke="#eab308" strokeWidth="1.8" />
+
+              {/* 2. Parabolic Mirror M₁ (Collimating) */}
+              <path d="M 74 118 Q 50 200 74 282" fill="none" stroke="#1d4ed8" strokeWidth="8" strokeLinecap="round" />
+              <text x="58" y="304" fontSize="14" fontWeight="800" fill="#1e40af" textAnchor="middle">
+                Parabolic M₁
+              </text>
+
+              {/* 3. Test Section (Parallel Collimated Beam Zone) */}
+              <rect x="176" y="114" width="182" height="172" rx="6" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5,4" />
+              <text x="267" y="106" fontSize="13" fontWeight="800" fill="#334155" textAnchor="middle">
+                Test Zone (Zero Seeding · ∇ρ)
+              </text>
+
+              {/* Test Phenomenon: Heated Plume or Supersonic Wedge Shock */}
+              {schlierenSubject === 'plume' ? (
+                <g>
+                  <rect x="260" y="256" width="14" height="30" fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" />
+                  <path
+                    d={`M 267 256 Q ${261 + Math.sin(clock * 6) * 3} 238 267 228 Q ${273 + Math.sin(clock * 6) * 3} 238 267 256`}
+                    fill="#f97316"
+                  />
+                  <path
+                    d={`M 267 226 Q ${248 + Math.sin(flowPhase * 3.2) * 14} 172 267 120 Q ${286 + Math.cos(flowPhase * 3.2) * 14} 172 267 226`}
+                    fill="#fb923c"
+                    opacity="0.28"
+                  />
+                  {/* Strictly upward-rising thermal plume eddies */}
+                  {[0, 1, 2, 3].map((i) => {
+                    const rise = (i * 0.25 + flowPhase * 0.52) % 1;
+                    const py = 232 - rise * 108;
+                    const px = 267 + Math.sin(flowPhase * 3 + i * 1.7) * (4 + rise * 7);
+                    return (
+                      <circle
+                        key={`sch-puff-${i}`}
+                        cx={px}
+                        cy={py}
+                        r={4.5 + rise * 5}
+                        fill="#ea580c"
+                        opacity={(1 - rise) * 0.36}
+                      />
+                    );
+                  })}
+                  {/* Explicit Upward Buoyant Flow Direction Arrows */}
+                  <line
+                    x1="210"
+                    y1="254"
+                    x2="210"
+                    y2="144"
+                    stroke="#ea580c"
+                    strokeWidth="2.4"
+                    strokeDasharray="6,4"
+                    markerEnd="url(#fvArrowOrange)"
+                  />
+                  <line
+                    x1="324"
+                    y1="254"
+                    x2="324"
+                    y2="144"
+                    stroke="#ea580c"
+                    strokeWidth="2.4"
+                    strokeDasharray="6,4"
+                    markerEnd="url(#fvArrowOrange)"
+                  />
+                  <text x="210" y="131" fontSize="12" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                    Flow ↑
+                  </text>
+                  <text x="324" y="131" fontSize="12" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                    Flow ↑
+                  </text>
+                  <text x="267" y="304" fontSize="13" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                    Heated Plume (∂ρ/∂y)
+                  </text>
+                </g>
+              ) : (
+                <g>
+                  <polygon points="212,200 264,174 264,226" fill="#475569" stroke="#0f172a" strokeWidth="1.5" />
+                  {/* Oblique Shock Lines */}
+                  <line x1="212" y1="200" x2="344" y2="124" stroke="#dc2626" strokeWidth="2.6" strokeDasharray="6,3" />
+                  <line x1="212" y1="200" x2="344" y2="276" stroke="#dc2626" strokeWidth="2.6" strokeDasharray="6,3" />
+                  <text x="267" y="304" fontSize="13" fontWeight="800" fill="#dc2626" textAnchor="middle">
+                    Mach Shock Cone (∇n)
+                  </text>
+                </g>
+              )}
+
+              {/* Parallel Collimated Rays M₁ -> Test Zone -> Refracted Rays -> M₂ -> Knife-Edge -> Camera */}
+              {[-62, -40, -18, 4, 26, 48, 68].map((offset, idx) => {
+                const y = 200 + offset;
+                const inGradientZone =
+                  schlierenSubject === 'plume'
+                    ? idx >= 1 && idx <= 5
+                    : idx >= 1 && idx <= 5;
+                // Animated refraction angle ε proportional to density gradient ∂ρ/∂y
+                const bend = inGradientZone
+                  ? (schlierenSubject === 'plume'
+                      ? Math.sin(flowPhase * 3.4 + idx * 1.1) * 13
+                      : (idx % 2 === 0 ? -1 : 1) * (9 + Math.sin(flowPhase * 4 + idx) * 4))
+                  : 0;
+
+                const yAtM2 = y + bend;
+                // Focal plane at knife-edge (x=368, y=354)
+                // Positive bend (downward) lands lower at focal plane (hits knife-edge blade!)
+                // Negative bend (upward) clears above the blade -> passes to camera!
+                const focalHitY = 354 + bend * 1.15;
+                const knifeTipY = 354 + knifeOffsetPx;
+                const isBlockedByKnife = focalHitY > knifeTipY;
+                const rayColor =
+                  Math.abs(bend) > 4
+                    ? isBlockedByKnife
+                      ? '#dc2626'
+                      : '#16a34a'
+                    : '#eab308';
 
                 return (
                   <g key={idx}>
-                    <circle cx={x} cy={py} r="2.8" fill="#86efac" />
-                    {showVectors && (
+                    {/* Parallel collimated segment M1 -> Test Zone */}
+                    <line x1="64" y1={y} x2="266" y2={y} stroke="#eab308" strokeWidth="1.8" opacity="0.85" />
+                    {/* Refracted segment Test Zone -> Mirror M2 */}
+                    <line x1="266" y1={y} x2="466" y2={yAtM2} stroke={rayColor} strokeWidth="2" opacity="0.9" />
+                    {/* Converging segment M2 -> Focal Knife-Edge Plane (x=368) */}
+                    <line
+                      x1="466"
+                      y1={yAtM2}
+                      x2="368"
+                      y2={focalHitY}
+                      stroke={rayColor}
+                      strokeWidth="1.6"
+                      opacity="0.85"
+                    />
+                    {/* Rays that clear above the razor knife-edge continue through Imaging Lens -> Camera */}
+                    {!isBlockedByKnife && (
                       <line
-                        x1={x}
-                        y1={py}
-                        x2={x + localSpeed}
-                        y2={py + wakeSwirl * 0.35}
-                        stroke={dy < 0 && nearWing > 0.2 ? '#facc15' : '#38bdf8'}
+                        x1="368"
+                        y1={focalHitY}
+                        x2="460"
+                        y2={354 + (focalHitY - 354) * 0.45}
+                        stroke={rayColor}
                         strokeWidth="1.6"
+                        opacity="0.85"
                       />
                     )}
                   </g>
                 );
               })}
 
-              <text x="320" y="342" fontSize="19" fontWeight="700" fill="#cbd5e1" textAnchor="middle">
-                V = Δs / Δt · Velocity Vectors &amp; Wake Vortices
-              </text>
-            </g>
-          )}
-
-          {visMode === 'schlieren' && (
-            <g>
-              <rect width="640" height="360" rx="10" fill="#ffffff" />
-              <circle cx="46" cy="92" r="10" fill="#facc15" stroke="#ca8a04" strokeWidth="2" />
-              <text x="46" y="66" fontSize="19" fontWeight="800" fill="#854d0e" textAnchor="middle">
-                LED
+              {/* 4. Parabolic Mirror M₂ (Focusing) */}
+              <path d="M 456 118 Q 480 200 456 282" fill="none" stroke="#1d4ed8" strokeWidth="8" strokeLinecap="round" />
+              <text x="466" y="304" fontSize="14" fontWeight="800" fill="#1e40af" textAnchor="middle">
+                Parabolic M₂
               </text>
 
-              <path d="M 105 42 Q 82 140 105 238" fill="none" stroke="#1e40af" strokeWidth="7" strokeLinecap="round" />
-              <text x="64" y="262" fontSize="19" fontWeight="800" fill="#1e40af">
-                Mirror 1
+              {/* 5. Razor Knife-Edge at Focal Plane f₂ (x=368) */}
+              <rect x="362" y={354 + knifeOffsetPx} width="12" height="36" fill="#0f172a" />
+              <polygon points={`362,${354 + knifeOffsetPx} 374,${354 + knifeOffsetPx} 368,${348 + knifeOffsetPx}`} fill="#334155" />
+              <text x="354" y="410" fontSize="13" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                Knife-Edge ({knifeEdgePct}%)
               </text>
 
-              <path d="M 525 42 Q 548 140 525 238" fill="none" stroke="#1e40af" strokeWidth="7" strokeLinecap="round" />
-              <text x="530" y="262" fontSize="19" fontWeight="800" fill="#1e40af">
-                Mirror 2
+              {/* 6. Imaging Lens + Camera Sensor */}
+              <ellipse cx="418" cy="354" rx="5" ry="20" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.6" />
+              <text x="418" y="328" fontSize="12" fontWeight="700" fill="#0369a1" textAnchor="middle">
+                Lens
+              </text>
+              <rect x="444" y="330" width="54" height="48" rx="6" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
+              <rect x="448" y="338" width="8" height="32" rx="1" fill="#38bdf8" />
+              <text x="475" y="359" fontSize="12" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                CAM
+              </text>
+              {/* Camera Link -> PC */}
+              <line x1="498" y1="354" x2="516" y2="354" stroke="#0284c7" strokeWidth="2.4" markerEnd="url(#fvArrowCyan)" />
+
+              {/* 7. Computer Acquisition & Contrast Image Monitor */}
+              <rect x="518" y="18" width="226" height="404" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="2.2" />
+              <rect x="528" y="28" width="206" height="384" rx="6" fill="#020617" />
+              <text x="631" y="48" fontSize="14" fontWeight="800" fill="#facc15" textAnchor="middle">
+                Computer: Schlieren Readout
               </text>
 
-              <line x1="56" y1="92" x2="96" y2="62" stroke="#eab308" strokeWidth="2" />
-              <line x1="56" y1="92" x2="94" y2="140" stroke="#eab308" strokeWidth="2" />
-              <line x1="56" y1="92" x2="96" y2="218" stroke="#eab308" strokeWidth="2" />
+              {/* Live Camera Grayscale Contrast Image */}
+              <rect
+                x="538"
+                y="58"
+                width="186"
+                height="182"
+                rx="6"
+                fill={`rgb(${Math.round(bgBrightness * 220)}, ${Math.round(bgBrightness * 225)}, ${Math.round(bgBrightness * 235)})`}
+                stroke="#475569"
+                strokeWidth="1.5"
+              />
+              {schlierenSubject === 'plume' ? (
+                <g>
+                  {/* Dark refraction side (blocked by knife edge) */}
+                  <path
+                    d={`M 624 234 Q ${608 + Math.sin(flowPhase * 3.4) * 14} 150 622 68 Q ${636 + Math.sin(flowPhase * 3.4) * 10} 150 624 234`}
+                    fill="#0f172a"
+                    opacity={0.35 + (knifeEdgePct / 100) * 0.55}
+                  />
+                  {/* Bright refraction side (clears knife edge) */}
+                  <path
+                    d={`M 636 234 Q ${652 + Math.cos(flowPhase * 3.4) * 14} 150 638 68 Q ${644 + Math.cos(flowPhase * 3.4) * 10} 150 636 234`}
+                    fill="#ffffff"
+                    opacity={0.45 + (knifeEdgePct / 100) * 0.5}
+                  />
+                  <rect x="625" y="218" width="12" height="20" fill="#334155" />
+                  {/* Upward flow reference arrow inside camera contrast image */}
+                  <line
+                    x1="564"
+                    y1="216"
+                    x2="564"
+                    y2="92"
+                    stroke="#ea580c"
+                    strokeWidth="2.2"
+                    strokeDasharray="5,4"
+                    markerEnd="url(#fvArrowOrange)"
+                  />
+                  <text x="564" y="82" fontSize="11.5" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                    Flow ↑
+                  </text>
+                </g>
+              ) : (
+                <g>
+                  <polygon points="564,148 606,128 606,168" fill="#0f172a" />
+                  <line x1="564" y1="148" x2="708" y2="74" stroke="#ffffff" strokeWidth="4" opacity={0.45 + (knifeEdgePct / 100) * 0.55} />
+                  <line x1="564" y1="148" x2="708" y2="222" stroke="#0f172a" strokeWidth="4" opacity={0.45 + (knifeEdgePct / 100) * 0.55} />
+                </g>
+              )}
+              <text x="631" y="256" fontSize="12" fontWeight="700" fill="#cbd5e1" textAnchor="middle">
+                Camera Contrast (Pass vs Cut)
+              </text>
 
-              {[-62, -32, 0, 32, 62].map((offset, idx) => {
-                const y = 140 + offset;
-                const bend = Math.sin(tick * 3 * flowSpeed + idx) * (idx === 2 || idx === 3 ? 11 : 4);
+              {/* Computer Pixel Intensity Waveform ΔI/I₀ vs y */}
+              <rect x="538" y="268" width="186" height="132" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
+              <text x="546" y="286" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                Intensity ΔI / I₀ ∝ ∂ρ/∂y
+              </text>
+              <line x1="548" y1="336" x2="714" y2="336" stroke="#475569" strokeDasharray="3,3" strokeWidth="1.2" />
+              {(() => {
+                const amp = (18 + (knifeEdgePct / 100) * 20) * (0.65 + 0.35 * Math.sin(flowPhase * 3));
                 return (
-                  <g key={idx}>
-                    <line x1="96" y1={y} x2="310" y2={y} stroke="#f59e0b" strokeWidth="2" opacity="0.85" />
-                    <line x1="310" y1={y} x2="532" y2={y + bend} stroke={Math.abs(bend) > 6 ? '#dc2626' : '#f59e0b'} strokeWidth="2" />
-                  </g>
+                  <path
+                    d={`M 548 336 L 594 336 Q 612 ${336 - amp} 631 336 Q 650 ${336 + amp} 668 336 L 714 336`}
+                    fill="none"
+                    stroke="#facc15"
+                    strokeWidth="2.4"
+                  />
                 );
-              })}
-
-              <rect x="303" y="218" width="14" height="32" fill="#e2e8f0" stroke="#64748b" />
-              <path
-                d={`M 310 218 Q ${304 + Math.sin(tick * 5) * 4} 195 310 185 Q ${316 + Math.sin(tick * 5) * 4} 195 310 218`}
-                fill="#f97316"
-              />
-              <path
-                d={`M 310 182 Q ${295 + Math.sin(tick * 4) * 10} 130 310 68 Q ${325 + Math.cos(tick * 4) * 10} 130 310 182`}
-                fill="#fb923c"
-                opacity="0.22"
-              />
-              <text x="310" y="274" fontSize="19" fontWeight="800" fill="#c2410c" textAnchor="middle">
-                Density Plume
-              </text>
-
-              <line x1="532" y1="78" x2="430" y2="295" stroke="#f59e0b" strokeWidth="1.8" />
-              <line x1="532" y1="202" x2="430" y2="295" stroke="#f59e0b" strokeWidth="1.8" />
-
-              <rect x="424" y={295 + (50 - knifeEdgePct) * 0.25} width="12" height="26" fill="#0f172a" />
-              <text x="360" y="344" fontSize="19" fontWeight="800" fill="#0f172a">
-                Cutoff ({knifeEdgePct}%)
-              </text>
-
-              <rect x="32" y="276" width="228" height="72" rx="8" fill={knifeEdgePct > 65 ? '#1e293b' : '#94a3b8'} stroke="#0f172a" strokeWidth="2" />
-              <path
-                d={`M 146 344 Q ${133 + Math.sin(tick * 4) * 8} 312 146 282 Q ${159 + Math.cos(tick * 4) * 8} 312 146 344`}
-                fill="#f8fafc"
-                opacity={0.3 + (knifeEdgePct / 100) * 0.65}
-              />
-              <text x="146" y="302" fontSize="19" fontWeight="800" fill="#0f172a" textAnchor="middle">
-                Camera Preview
+              })()}
+              <text x="631" y="388" fontSize="12" fontWeight="700" fill="#94a3b8" textAnchor="middle">
+                Bright (+ΔI) vs Dark (−ΔI)
               </text>
             </g>
           )}
 
+          {/* ================= MODE 3: BACKGROUND ORIENTED SCHLIEREN (BOS) ================= */}
           {visMode === 'bos' && (
             <g>
-              <rect width="640" height="360" rx="10" fill="#ffffff" />
-              <text x="320" y="32" fontSize="19" fontWeight="800" fill="#0f172a" textAnchor="middle">
-                BOS: Camera Tracks Shifted Dots
+              <rect width="760" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+
+              {/* 1. Backlit LED Diffuser + Printed Dot Pattern Board (Left) */}
+              <rect x="18" y="48" width="16" height="270" rx="4" fill="#fef08a" stroke="#eab308" strokeWidth="1.6" />
+              <text x="26" y="36" fontSize="12" fontWeight="800" fill="#854d0e" textAnchor="middle">
+                LED
+              </text>
+              <rect x="38" y="48" width="56" height="270" rx="4" fill="#f8fafc" stroke="#334155" strokeWidth="2" />
+              {Array.from({ length: 24 }).map((_, idx) => {
+                const dx = 50 + (idx % 2) * 28;
+                const dy = 66 + Math.floor(idx / 2) * 21;
+                return <circle key={idx} cx={dx} cy={dy} r="3.2" fill="#0f172a" />;
+              })}
+              <text x="66" y="338" fontSize="13" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                Dot Board
               </text>
 
-              <rect x="350" y="50" width="260" height="250" rx="8" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-              {Array.from({ length: 64 }).map((_, idx) => {
-                const gx = 370 + (idx % 8) * 32;
-                const gy = 70 + Math.floor(idx / 8) * 30;
-                const dxCenter = gx - 480;
-                const dyCenter = gy - 175;
-                const dist = Math.sqrt(dxCenter * dxCenter + dyCenter * dyCenter);
-                const shift = bosDistorted && dist < 85 ? (1 - dist / 85) * 9 * Math.sin(tick * 3 + idx) : 0;
+              {/* 2. Density Gradient Zone at Z_D */}
+              <rect x="172" y="88" width="128" height="190" rx="8" fill="#fff7ed" stroke="#fb923c" strokeDasharray="5,3" strokeWidth="1.6" />
+              {/* Jet Nozzle Origin at Bottom */}
+              <rect x="228" y="266" width="16" height="14" rx="2" fill="#334155" stroke="#0f172a" strokeWidth="1.2" />
+              {bosDistorted && (
+                <g>
+                  <path
+                    d={`M 236 266 Q ${204 + Math.sin(flowPhase * 3.4) * 18} 182 236 96 Q ${268 + Math.cos(flowPhase * 3.4) * 18} 182 236 266`}
+                    fill="#f97316"
+                    opacity="0.32"
+                  />
+                  {/* Strictly upward-moving density jet eddies */}
+                  {[0, 1, 2, 3].map((i) => {
+                    const rise = (i * 0.25 + flowPhase * 0.62) % 1;
+                    const py = 260 - rise * 158;
+                    const px = 236 + Math.sin(flowPhase * 3.2 + i * 1.5) * (4 + rise * 9);
+                    return (
+                      <circle
+                        key={`bos-eddy-${i}`}
+                        cx={px}
+                        cy={py}
+                        r={5 + rise * 6}
+                        fill="#ea580c"
+                        opacity={(1 - rise) * 0.42}
+                      />
+                    );
+                  })}
+                  {/* Explicit Upward Jet Flow Direction Arrows */}
+                  <line
+                    x1="192"
+                    y1="258"
+                    x2="192"
+                    y2="110"
+                    stroke="#ea580c"
+                    strokeWidth="2.4"
+                    strokeDasharray="6,4"
+                    markerEnd="url(#fvArrowOrange)"
+                  />
+                  <line
+                    x1="280"
+                    y1="258"
+                    x2="280"
+                    y2="110"
+                    stroke="#ea580c"
+                    strokeWidth="2.4"
+                    strokeDasharray="6,4"
+                    markerEnd="url(#fvArrowOrange)"
+                  />
+                </g>
+              )}
+              <text x="236" y="76" fontSize="13" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                {bosDistorted ? 'Density Jet (Z_D)' : 'Flow OFF (Calm)'}
+              </text>
+              <text x="236" y="298" fontSize="12.5" fontWeight="800" fill="#c2410c" textAnchor="middle">
+                Jet Flow ↑
+              </text>
+
+              {/* Refracted Optical Rays from Dots -> Telephoto Lens -> Camera */}
+              {[90, 134, 182, 228, 272].map((ry, idx) => {
+                const bend =
+                  bosDistorted && idx >= 1 && idx <= 3
+                    ? Math.sin(flowPhase * 3.2 + idx * 1.4) * 15
+                    : 0;
                 return (
                   <g key={idx}>
-                    <circle cx={gx} cy={gy} r="3.5" fill="#cbd5e1" />
-                    <circle cx={gx + shift} cy={gy - Math.abs(shift) * 0.5} r="4" fill={Math.abs(shift) > 1.5 ? '#dc2626' : '#0f172a'} />
+                    <line x1="94" y1={ry} x2="236" y2={ry} stroke="#94a3b8" strokeWidth="1.4" strokeDasharray="4,3" />
+                    <line
+                      x1="236"
+                      y1={ry}
+                      x2="376"
+                      y2={182 + (ry + bend - 182) * 0.14}
+                      stroke={Math.abs(bend) > 3 ? '#dc2626' : '#0284c7'}
+                      strokeWidth="1.9"
+                    />
                   </g>
                 );
               })}
 
-              <rect x="44" y="148" width="76" height="54" rx="8" fill="#1e293b" />
-              <circle cx="122" cy="175" r="14" fill="#38bdf8" stroke="#0f172a" strokeWidth="3" />
-              <text x="82" y="232" fontSize="19" fontWeight="800" fill="#0f172a" textAnchor="middle">
-                Camera
+              {/* 3. Telephoto Lens + Digital CMOS Camera */}
+              <rect x="372" y="156" width="28" height="52" rx="4" fill="#334155" stroke="#0f172a" strokeWidth="1.8" />
+              <ellipse cx="376" cy="182" rx="5" ry="20" fill="#38bdf8" fillOpacity="0.65" />
+              <rect x="400" y="148" width="70" height="68" rx="8" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
+              <rect x="405" y="160" width="8" height="44" rx="2" fill="#38bdf8" />
+              <text x="438" y="186" fontSize="13" fontWeight="800" fill="#ffffff" textAnchor="middle">
+                CMOS
+              </text>
+              <text x="422" y="238" fontSize="13" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                Digital Camera
+              </text>
+              <line x1="470" y1="182" x2="500" y2="182" stroke="#0284c7" strokeWidth="2.4" markerEnd="url(#fvArrowCyan)" />
+
+              {/* Dimension Z_D & Z_B */}
+              <line x1="66" y1="362" x2="236" y2="362" stroke="#475569" strokeWidth="1.6" />
+              <text x="151" y="382" fontSize="13" fontWeight="800" fill="#334155" textAnchor="middle">
+                Z_D (Target → Flow)
+              </text>
+              <line x1="236" y1="362" x2="400" y2="362" stroke="#475569" strokeWidth="1.6" />
+              <text x="318" y="382" fontSize="13" fontWeight="800" fill="#334155" textAnchor="middle">
+                Z_B (Camera Distance)
               </text>
 
-              <polygon points="136,175 350,70 350,280" fill="#38bdf8" opacity="0.1" />
-              <ellipse cx="255" cy="175" rx="34" ry="62" fill="#f97316" opacity="0.2" stroke="#ea580c" strokeDasharray="5,3" />
-              <text x="255" y="266" fontSize="19" fontWeight="800" fill="#c2410c" textAnchor="middle">
-                Shock / Jet
+              {/* 4. Computer DIC Cross-Correlation Processor */}
+              <rect x="504" y="18" width="240" height="404" rx="10" fill="#0f172a" stroke="#475569" strokeWidth="2.2" />
+              <rect x="514" y="28" width="220" height="384" rx="6" fill="#020617" />
+              <text x="624" y="48" fontSize="14" fontWeight="800" fill="#38bdf8" textAnchor="middle">
+                Computer: BOS DIC Reader
               </text>
-              <text x="320" y="342" fontSize="19" fontWeight="700" fill="#334155" textAnchor="middle">
-                Red = Refracted Dots · Gray = Reference
+
+              {/* Reference vs Shifted Dots Comparison */}
+              <rect x="524" y="58" width="200" height="214" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.5" />
+              <text x="624" y="76" fontSize="12" fontWeight="800" fill="#0f172a" textAnchor="middle">
+                Gray = Ref (t₀) · Red = Shifted (t)
+              </text>
+              {Array.from({ length: 36 }).map((_, idx) => {
+                const gx = 546 + (idx % 6) * 31;
+                const gy = 96 + Math.floor(idx / 6) * 31;
+                const dxc = gx - 624;
+                const dyc = gy - 172;
+                const dist = Math.sqrt(dxc * dxc + dyc * dyc);
+                const shift =
+                  bosDistorted && dist < 76
+                    ? (1 - dist / 76) * 9 * Math.sin(flowPhase * 3 + idx * 0.8)
+                    : 0;
+                return (
+                  <g key={idx}>
+                    <circle cx={gx} cy={gy} r="3.4" fill="#cbd5e1" />
+                    {Math.abs(shift) > 1.2 && (
+                      <line
+                        x1={gx}
+                        y1={gy}
+                        x2={gx + shift}
+                        y2={gy - Math.abs(shift) * 0.4}
+                        stroke="#dc2626"
+                        strokeWidth="1.4"
+                      />
+                    )}
+                    <circle
+                      cx={gx + shift}
+                      cy={gy - Math.abs(shift) * 0.4}
+                      r="3.6"
+                      fill={Math.abs(shift) > 1.2 ? '#dc2626' : '#0f172a'}
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Reconstructed Density Field Bar */}
+              <rect x="524" y="282" width="200" height="118" rx="6" fill="#0f172a" stroke="#334155" strokeWidth="1.4" />
+              <text x="532" y="302" fontSize="12" fontWeight="700" fill="#cbd5e1">
+                Reconstructed ∇ρ (Poisson):
+              </text>
+              <rect x="538" y="314" width="172" height="36" rx="5" fill="#1e293b" />
+              {bosDistorted ? (
+                <ellipse
+                  cx="624"
+                  cy="332"
+                  rx="48"
+                  ry="14"
+                  fill="#f97316"
+                  opacity={0.45 + 0.3 * Math.sin(flowPhase * 3)}
+                />
+              ) : (
+                <text x="624" y="337" fontSize="12" fontWeight="700" fill="#94a3b8" textAnchor="middle">
+                  Zero Density Gradient
+                </text>
+              )}
+              <text x="624" y="376" fontSize="13" fontWeight="800" fill={bosDistorted ? '#fb7185' : '#4ade80'} textAnchor="middle">
+                {bosDistorted ? `Peak Shift Δs ≈ ${(flowSpeed * 2.1).toFixed(1)} px` : 'Δs = 0.0 px (Reference)'}
+              </text>
+              <text x="624" y="394" fontSize="12" fontWeight="700" fill="#94a3b8" textAnchor="middle">
+                ε = Δs / Z_D → ∫∇²ρ = 0
               </text>
             </g>
           )}
         </svg>
 
-        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-[18px]">
+        <div className="mt-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[18px]">
           <span className="font-semibold text-slate-700 dark:text-slate-300">
             {visMode === 'piv'
-              ? 'Quantitative Velocity Map (requires seeding fog)'
+              ? seedingOn
+                ? `Active PIV: Laser Pulse Δt = ${deltaTUs} μs · V∞ = ${freestreamMs} m/s`
+                : 'Seeding OFF: Laser sheet passes invisible air — Camera & Computer read 0 vectors'
               : visMode === 'schlieren'
-              ? 'Qualitative Shock / Density Contrast (zero seeding)'
-              : 'Mirror-Free Digital Density Field (1 camera + dots)'}
+              ? `Z-Type Schlieren: Knife Cutoff ${knifeEdgePct}% · Green = Pass, Red = Blocked`
+              : bosDistorted
+              ? 'BOS Active: Camera captures refracted dot shifts for computer DIC tracking'
+              : 'BOS Reference Shot (Flow OFF): Calm dot baseline saved in computer'}
           </span>
         </div>
       </div>
 
-      {/* Right Control Panel */}
-      <div className="lg:col-span-5 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
+      {/* Right Panel: 3 Technique Buttons in a Row at Top + Bulleted Working Description */}
+      <div className="lg:col-span-4 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5">
         <div className="space-y-3">
-          <div>
-            <div className="text-[18px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">
-              Optical Technique
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
-              {(
-                [
-                  ['piv', 'PIV'],
-                  ['schlieren', 'Schlieren'],
-                  ['bos', 'BOS']
-                ] as [VisMode, string][]
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setVisMode(id)}
-                  className={`px-2 py-1.5 rounded-lg text-[18px] font-semibold transition-colors cursor-pointer ${
-                    visMode === id
-                      ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          {/* Top-Right: Three Option Buttons in a Row */}
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+            {(
+              [
+                ['piv', 'PIV'],
+                ['schlieren', 'Schlieren'],
+                ['bos', 'BOS']
+              ] as [VisMode, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setVisMode(id)}
+                className={`px-2 py-2 rounded-lg text-[18px] font-bold transition-colors cursor-pointer ${
+                  visMode === id
+                    ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          <div>
-            <div className="flex justify-between text-[18px] font-semibold mb-1">
-              <span className="text-slate-700 dark:text-slate-300">Flow Speed</span>
-              <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
-                {flowSpeed.toFixed(1)}×
-              </span>
+          {/* Bulleted Explanation of How Flow Visualization Works for Selected Technique */}
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div className="text-[19px] font-extrabold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-1.5">
+              {visMode === 'piv'
+                ? 'How Laser PIV Works:'
+                : visMode === 'schlieren'
+                ? 'How Z-Type Schlieren Works:'
+                : 'How BOS Works:'}
             </div>
-            <input
-              type="range"
-              min={0.5}
-              max={3.5}
-              step={0.2}
-              value={flowSpeed}
-              onChange={(e) => setFlowSpeed(Number(e.target.value))}
-              className="w-full accent-emerald-600 cursor-pointer"
-            />
+
+            {visMode === 'piv' && (
+              <ul className="space-y-2 text-[18px] text-slate-700 dark:text-slate-200 leading-snug list-disc pl-5">
+                <li>
+                  <strong>Seeding:</strong> Atomizer injects 1–5 μm fog droplets upstream so particles follow the airflow.
+                </li>
+                <li>
+                  <strong>Laser Sheet:</strong> Twin 532 nm Nd:YAG flashes pass through cylindrical lenses to light a 1 mm slice Δt apart.
+                </li>
+                <li>
+                  <strong>Camera Capture:</strong> A 90° dual-frame CMOS camera with a 532 nm filter records Frame t₁ and Frame t₂.
+                </li>
+                <li>
+                  <strong>Computer Readout:</strong> Software cross-correlates interrogation cells to find shift Δs and compute V = Δs / Δt.
+                </li>
+              </ul>
+            )}
+
+            {visMode === 'schlieren' && (
+              <ul className="space-y-2 text-[18px] text-slate-700 dark:text-slate-200 leading-snug list-disc pl-5">
+                <li>
+                  <strong>Parallel Beam:</strong> Lamp + slit (f₁) feeds Parabolic Mirror M₁, sending collimated rays across the test zone (zero seeding).
+                </li>
+                <li>
+                  <strong>Flow Refraction:</strong> Density gradients (∂ρ/∂y) bend rays proportionally to refractive index changes (n − 1 = Kρ).
+                </li>
+                <li>
+                  <strong>Knife-Edge Cutoff:</strong> Mirror M₂ focuses rays onto a razor blade at f₂; blocked rays turn dark, cleared rays turn bright.
+                </li>
+                <li>
+                  <strong>Computer Readout:</strong> Camera records light intensity changes ΔI/I₀ to visualize thermal plumes and shocks.
+                </li>
+              </ul>
+            )}
+
+            {visMode === 'bos' && (
+              <ul className="space-y-2 text-[18px] text-slate-700 dark:text-slate-200 leading-snug list-disc pl-5">
+                <li>
+                  <strong>Dot Backdrop:</strong> Backlit LED diffuser illuminates a high-contrast dot pattern board behind the flow.
+                </li>
+                <li>
+                  <strong>Ray Bending:</strong> Density variations in the jet refract rays traveling from the dots toward the telephoto lens.
+                </li>
+                <li>
+                  <strong>Camera Capture:</strong> One digital camera captures a distorted image and compares it with a calm reference frame (t₀).
+                </li>
+                <li>
+                  <strong>Computer Readout:</strong> Cross-correlation measures pixel shift Δs and integrates density gradients (∇ρ).
+                </li>
+              </ul>
+            )}
           </div>
-
-          {visMode === 'piv' && (
-            <label className="flex items-center gap-2 text-[18px] font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={showVectors}
-                onChange={(e) => setShowVectors(e.target.checked)}
-                className="accent-emerald-600 w-5 h-5"
-              />
-              <span>Show Velocity Vectors (Δs / Δt)</span>
-            </label>
-          )}
-
-          {visMode === 'schlieren' && (
-            <div>
-              <div className="flex justify-between text-[18px] font-semibold mb-1">
-                <span className="text-slate-700 dark:text-slate-300">Knife Cutoff</span>
-                <span className="font-mono tabular-nums text-amber-600 dark:text-amber-400">
-                  {knifeEdgePct}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={10}
-                max={90}
-                step={5}
-                value={knifeEdgePct}
-                onChange={(e) => setKnifeEdgePct(Number(e.target.value))}
-                className="w-full accent-amber-600 cursor-pointer"
-              />
-            </div>
-          )}
-
-          {visMode === 'bos' && (
-            <button
-              type="button"
-              onClick={() => setBosDistorted((d) => !d)}
-              className={`w-full py-2 px-3 rounded-lg text-[18px] font-semibold border cursor-pointer transition-colors ${
-                bosDistorted
-                  ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-700 dark:text-rose-300'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-300 text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              {bosDistorted ? 'Flow ON (Dots Shifted)' : 'Flow OFF (Calm Reference)'}
-            </button>
-          )}
-        </div>
-
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[18px] space-y-1">
-          <div className="font-bold text-slate-900 dark:text-white">How It Works:</div>
-          <p className="text-slate-600 dark:text-slate-300 leading-snug">
-            {visMode === 'piv'
-              ? 'Twin laser flashes track fog droplets across Δt to map velocity V = Δs / Δt.'
-              : visMode === 'schlieren'
-              ? 'Warm or compressed air bends light; a knife-edge turns bends into bright/dark contrast.'
-              : 'One camera tracks how airflow shifts background dots compared to a calm reference photo.'}
-          </p>
         </div>
       </div>
     </div>
