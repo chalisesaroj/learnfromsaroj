@@ -12,10 +12,12 @@ export interface VisualAssetGalleryProps {
   onChapterChange?: (id: any) => void;
 }
 
+const DEFAULT_CHAPTERS = Object.values(CHAPTERS);
+
 export const VisualAssetGallery: React.FC<VisualAssetGalleryProps> = ({
   currentChapterId = 'unit1',
   activeChapterConfig,
-  availableChapters = Object.values(CHAPTERS),
+  availableChapters = DEFAULT_CHAPTERS,
   onChapterChange
 }) => {
   const [activeChapterId, setActiveChapterId] = useState<string>(currentChapterId);
@@ -29,10 +31,11 @@ export const VisualAssetGallery: React.FC<VisualAssetGalleryProps> = ({
   // Sync with prop
   useEffect(() => {
     if (currentChapterId) {
-      setActiveChapterId(currentChapterId);
+      setActiveChapterId((prev) => (prev === currentChapterId ? prev : currentChapterId));
       const ch = activeChapterConfig || availableChapters.find(c => c.id === currentChapterId) || CHAPTERS[currentChapterId as ChapterId];
       if (ch && Object.keys(ch.figures || {}).length > 0) {
-        setSelectedFigKey(Object.keys(ch.figures)[0]);
+        const firstKey = Object.keys(ch.figures)[0];
+        setSelectedFigKey((prev) => (prev === firstKey ? prev : firstKey));
       }
     }
   }, [currentChapterId, activeChapterConfig, availableChapters]);
@@ -48,7 +51,8 @@ export const VisualAssetGallery: React.FC<VisualAssetGalleryProps> = ({
     }
   };
 
-  const selectedFig: SvgAsset = chapter.figures[selectedFigKey] || Object.values(chapter.figures)[0];
+  const figuresMap = chapter.figures || {};
+  const selectedFig: SvgAsset | undefined = figuresMap[selectedFigKey] || Object.values(figuresMap)[0];
 
   const downloadSvg = (asset: SvgAsset) => {
     const blob = new Blob([asset.svgContent], { type: 'image/svg+xml' });
@@ -105,141 +109,149 @@ export const VisualAssetGallery: React.FC<VisualAssetGalleryProps> = ({
             ))}
           </div>
 
-          <button
-            onClick={() => downloadSvg(selectedFig)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-300 transition-colors"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download {selectedFig.filename}</span>
-          </button>
+          {selectedFig && (
+            <button
+              onClick={() => downloadSvg(selectedFig)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 border border-slate-300 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download {selectedFig.filename}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Main Grid: Selector List on Left, Active Canvas on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Thumbnail & List Selector */}
-        <div className="lg:col-span-4 space-y-2.5">
-          {Object.entries(chapter.figures).map(([key, fig]) => (
-            <button
-              key={key}
-              onClick={() => setSelectedFigKey(key)}
-              className={`w-full text-left p-3.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
-                selectedFigKey === key
-                  ? 'border-cyan-500 bg-cyan-50/70 ring-1 ring-cyan-500/40 shadow-xs'
-                  : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-              }`}
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-mono text-cyan-700 font-semibold">{fig.filename}</span>
-                <span className="text-slate-500 text-[11px]">{fig.topicRef}</span>
-              </div>
-              <h4 className="text-sm font-semibold text-slate-900 leading-tight">
-                {fig.title}
-              </h4>
-              <p className="text-xs text-slate-600 line-clamp-2 leading-normal">
-                {fig.description}
-              </p>
-            </button>
-          ))}
+      {!selectedFig ? (
+        <div className="p-8 rounded-xl bg-white border border-slate-200 text-center text-slate-500 text-sm">
+          No vector figures are available for this chapter.
         </div>
-
-        {/* Right: High-Resolution 16:9 SVG Canvas */}
-        <div className="lg:col-span-8 flex flex-col gap-4">
-          <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <span className="text-xs font-mono text-cyan-700 block mb-0.5 font-medium">
-                {selectedFig.topicRef} · {selectedFig.filename}
-              </span>
-              <h3 className="text-base font-bold text-slate-900">
-                {selectedFig.title}
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-2">
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: Thumbnail & List Selector */}
+          <div className="lg:col-span-4 space-y-2.5">
+            {Object.entries(figuresMap).map(([key, fig]) => (
               <button
-                onClick={() => copySvgMarkup(selectedFig)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-colors"
-                title="Copy raw SVG XML code"
+                key={key}
+                onClick={() => setSelectedFigKey(key)}
+                className={`w-full text-left p-3.5 rounded-xl border transition-all flex flex-col gap-1.5 ${
+                  selectedFigKey === key
+                    ? 'border-cyan-500 bg-cyan-50/70 ring-1 ring-cyan-500/40 shadow-xs'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                }`}
               >
-                {copiedKey === selectedFig.id ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">Copied SVG</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Copy SVG Code</span>
-                  </>
-                )}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono text-cyan-700 font-semibold">{fig.filename}</span>
+                  <span className="text-slate-500 text-[11px]">{fig.topicRef}</span>
+                </div>
+                <h4 className="text-sm font-semibold text-slate-900 leading-tight">
+                  {fig.title}
+                </h4>
+                <p className="text-xs text-slate-600 line-clamp-2 leading-normal">
+                  {fig.description}
+                </p>
               </button>
-
-              <button
-                onClick={() => setIsZoomOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition-colors"
-                title="Open full-screen vector view"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>Full View</span>
-              </button>
-
-              <button
-                onClick={() => downloadSvg(selectedFig)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-700 text-white transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Save SVG</span>
-              </button>
-            </div>
+            ))}
           </div>
 
-          {/* 16:9 Vector Canvas Stage */}
-          <div
-            onClick={() => setIsZoomOpen(true)}
-            className="w-full aspect-[16/9] bg-white rounded-xl border border-slate-200 p-1 overflow-hidden shadow-md flex items-center justify-center relative group cursor-zoom-in"
-            title="Click to enlarge diagram"
-          >
+          {/* Right: High-Resolution 16:9 SVG Canvas */}
+          <div className="lg:col-span-8 flex flex-col gap-4">
+            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <span className="text-xs font-mono text-cyan-700 block mb-0.5 font-medium">
+                  {selectedFig.topicRef} · {selectedFig.filename}
+                </span>
+                <h3 className="text-base font-bold text-slate-900">
+                  {selectedFig.title}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => copySvgMarkup(selectedFig)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition-colors"
+                  title="Copy raw SVG XML code"
+                >
+                  {copiedKey === selectedFig.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">Copied SVG</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy SVG Code</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={() => setIsZoomOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition-colors"
+                  title="Open full-screen vector view"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>Full View</span>
+                </button>
+
+                <button
+                  onClick={() => downloadSvg(selectedFig)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-700 text-white transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Save SVG</span>
+                </button>
+              </div>
+            </div>
+
+            {/* 16:9 Vector Canvas Stage */}
             <div
-              className="w-full h-full flex items-center justify-center rounded-lg overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
-              dangerouslySetInnerHTML={{ __html: selectedFig.svgContent }}
-            />
-            <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-xs font-semibold flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <Maximize2 className="w-3.5 h-3.5" />
-              <span>Click to Enlarge</span>
-            </div>
-          </div>
-
-          {/* Master Prompt Specifications Audit Card */}
-          <div className="p-4 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs shadow-xs">
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-semibold text-slate-900 block">White Canvas &amp; Clear Contrast</span>
-                <span className="text-slate-600 text-xs">100% white (#ffffff) canvas with high-contrast text and minimal borders.</span>
+              onClick={() => setIsZoomOpen(true)}
+              className="w-full aspect-[16/9] bg-white rounded-xl border border-slate-200 p-1 overflow-hidden shadow-md flex items-center justify-center relative group cursor-zoom-in"
+              title="Click to enlarge diagram"
+            >
+              <div
+                className="w-full h-full flex items-center justify-center rounded-lg overflow-hidden [&>svg]:w-full [&>svg]:h-full [&>svg]:object-contain"
+                dangerouslySetInnerHTML={{ __html: selectedFig.svgContent }}
+              />
+              <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-slate-900/75 text-white text-xs font-semibold flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>Click to Enlarge</span>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-semibold text-slate-900 block">Minimum 20px+ Font Floor</span>
-                <span className="text-slate-600 text-xs">Every diagram label and annotation is scaled ≥ 20px for projection clarity.</span>
+            {/* Master Prompt Specifications Audit Card */}
+            <div className="p-4 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs shadow-xs">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-semibold text-slate-900 block">White Canvas &amp; Clear Contrast</span>
+                  <span className="text-slate-600 text-xs">100% white (#ffffff) canvas with high-contrast text and minimal borders.</span>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-              <div>
-                <span className="font-semibold text-slate-900 block">16:9 Vector Fidelity</span>
-                <span className="text-slate-600 text-xs">viewBox 1600x900 ensures zero pixelation on 4K university screens.</span>
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-semibold text-slate-900 block">Minimum 20px+ Font Floor</span>
+                  <span className="text-slate-600 text-xs">Every diagram label and annotation is scaled ≥ 20px for projection clarity.</span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-semibold text-slate-900 block">16:9 Vector Fidelity</span>
+                  <span className="text-slate-600 text-xs">viewBox 1600x900 ensures zero pixelation on 4K university screens.</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Fullscreen SVG Lightbox Modal */}
-      {isZoomOpen && (
+      {isZoomOpen && selectedFig && (
         <div
           onClick={() => setIsZoomOpen(false)}
           className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 cursor-zoom-out"

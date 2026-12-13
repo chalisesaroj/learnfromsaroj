@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Play,
   Pause,
@@ -197,81 +197,7 @@ export const DispenserLabSim: React.FC = () => {
   const valveOpen = relayEnergized && fault !== 'valve_stuck';
   const liquidFlowing = valveOpen && fault !== 'empty_tank';
 
-  // Run physics & state-machine progression on animation tick
-  useEffect(() => {
-    if (!playing) return;
-    const id = setInterval(() => {
-      const dt = 0.06;
-
-      setRelayClickTimer((c) => Math.max(0, c - dt));
-      setStateElapsed((t) => t + dt);
-
-      if (!autoRun) return;
-
-      if (state === 'CALIBRATE') {
-        setCalWeightOnPad(true);
-        if (stateElapsed + dt >= 1.3) {
-          setCalWeightOnPad(false);
-          setState('TARE');
-          setStateElapsed(0);
-        }
-      } else if (state === 'TARE') {
-        if (stateElapsed + dt >= 0.9) {
-          setState('ARM');
-          setStateElapsed(0);
-        }
-      } else if (state === 'ARM') {
-        if (stateElapsed + dt >= 0.9) {
-          setRelayClickTimer(0.6);
-          setState('DISPENSE');
-          setStateElapsed(0);
-        }
-      } else if (state === 'DISPENSE' || state === 'MONITOR') {
-        if (state === 'DISPENSE' && stateElapsed > 0.7) {
-          setState('MONITOR');
-        }
-
-        const flowRateGps = liquidFlowing ? 42 * speedMult : 0;
-        const dG = flowRateGps * dt;
-        const nextActual = cupActualG + dG;
-        setCupActualG(nextActual);
-        if (liquidFlowing) {
-          setTankLevelFrac((lvl) => Math.max(0.12, lvl - dG / 1400));
-        }
-
-        const measuredWithNext =
-          ((nextActual + driftOffsetG) * calFactor) / (effectiveCalFactor || 1);
-        const cutoffThreshold = Math.max(5, targetG - inFlightOffsetG);
-
-        if (measuredWithNext >= cutoffThreshold) {
-          setRelayClickTimer(0.6);
-          setInPipeFallingG(liquidFlowing ? physicalInFlightG : 0);
-          setState('STOP');
-          setStateElapsed(0);
-        } else if (!liquidFlowing && stateElapsed > 3.2) {
-          // Safety timeout when valve stuck or empty tank prevents weight gain
-          setRelayClickTimer(0.6);
-          setState('STOP');
-          setStateElapsed(0);
-        }
-      } else if (state === 'STOP') {
-        if (inPipeFallingG > 0.05) {
-          const drop = Math.min(inPipeFallingG, 18 * dt);
-          setInPipeFallingG((p) => Math.max(0, p - drop));
-          setCupActualG((g) => g + drop);
-        } else {
-          setInPipeFallingG(0);
-          if (stateElapsed >= 0.6) {
-            setState('DONE');
-            setAutoRun(false);
-          }
-        }
-      }
-    }, 60);
-
-    return () => clearInterval(id);
-  }, [
-    playing,
+  const simRef = useRef({
     autoRun,
     state,
     stateElapsed,
@@ -284,7 +210,97 @@ export const DispenserLabSim: React.FC = () => {
     calFactor,
     effectiveCalFactor,
     driftOffsetG
-  ]);
+  });
+  simRef.current = {
+    autoRun,
+    state,
+    stateElapsed,
+    liquidFlowing,
+    speedMult,
+    cupActualG,
+    targetG,
+    inFlightOffsetG,
+    inPipeFallingG,
+    calFactor,
+    effectiveCalFactor,
+    driftOffsetG
+  };
+
+  // Run physics & state-machine progression on animation tick
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => {
+      const s = simRef.current;
+      const dt = 0.06;
+
+      setRelayClickTimer((c) => Math.max(0, c - dt));
+      setStateElapsed((t) => t + dt);
+
+      if (!s.autoRun) return;
+
+      if (s.state === 'CALIBRATE') {
+        setCalWeightOnPad(true);
+        if (s.stateElapsed + dt >= 1.3) {
+          setCalWeightOnPad(false);
+          setState('TARE');
+          setStateElapsed(0);
+        }
+      } else if (s.state === 'TARE') {
+        if (s.stateElapsed + dt >= 0.9) {
+          setState('ARM');
+          setStateElapsed(0);
+        }
+      } else if (s.state === 'ARM') {
+        if (s.stateElapsed + dt >= 0.9) {
+          setRelayClickTimer(0.6);
+          setState('DISPENSE');
+          setStateElapsed(0);
+        }
+      } else if (s.state === 'DISPENSE' || s.state === 'MONITOR') {
+        if (s.state === 'DISPENSE' && s.stateElapsed > 0.7) {
+          setState('MONITOR');
+        }
+
+        const flowRateGps = s.liquidFlowing ? 42 * s.speedMult : 0;
+        const dG = flowRateGps * dt;
+        const nextActual = s.cupActualG + dG;
+        setCupActualG(nextActual);
+        if (s.liquidFlowing) {
+          setTankLevelFrac((lvl) => Math.max(0.12, lvl - dG / 1400));
+        }
+
+        const measuredWithNext =
+          ((nextActual + s.driftOffsetG) * s.calFactor) / (s.effectiveCalFactor || 1);
+        const cutoffThreshold = Math.max(5, s.targetG - s.inFlightOffsetG);
+
+        if (measuredWithNext >= cutoffThreshold) {
+          setRelayClickTimer(0.6);
+          setInPipeFallingG(s.liquidFlowing ? physicalInFlightG : 0);
+          setState('STOP');
+          setStateElapsed(0);
+        } else if (!s.liquidFlowing && s.stateElapsed > 3.2) {
+          // Safety timeout when valve stuck or empty tank prevents weight gain
+          setRelayClickTimer(0.6);
+          setState('STOP');
+          setStateElapsed(0);
+        }
+      } else if (s.state === 'STOP') {
+        if (s.inPipeFallingG > 0.05) {
+          const drop = Math.min(s.inPipeFallingG, 18 * dt);
+          setInPipeFallingG((p) => Math.max(0, p - drop));
+          setCupActualG((g) => g + drop);
+        } else {
+          setInPipeFallingG(0);
+          if (s.stateElapsed >= 0.6) {
+            setState('DONE');
+            setAutoRun(false);
+          }
+        }
+      }
+    }, 60);
+
+    return () => clearInterval(id);
+  }, [playing]);
 
   const handleStart = () => {
     setCupActualG(0);

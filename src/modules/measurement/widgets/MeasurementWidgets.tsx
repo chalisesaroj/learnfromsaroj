@@ -583,7 +583,7 @@ const PivCorrelationWidget: React.FC = () => {
         </div>
       </div>
       <div className="h-36 w-full bg-slate-950/70 rounded-lg p-2 border border-slate-800">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={corrData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
             <XAxis dataKey="dx" stroke="#94A3B8" fontSize={11} />
@@ -840,7 +840,7 @@ const VibrationAnalyzerWidget: React.FC = () => {
       </div>
 
       <div className="h-36 w-full bg-slate-950/70 rounded-lg p-2 border border-slate-800">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <LineChart data={curveData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
             <XAxis dataKey="r" stroke="#94A3B8" fontSize={11} />

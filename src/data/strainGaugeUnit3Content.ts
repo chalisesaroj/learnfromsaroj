@@ -468,7 +468,7 @@ export const UNIT3_SLIDES_DATA: SlideData[] = [
     sectionTag: '3.3.2 Full Bridge',
     type: 'formula',
     formulaBlock: {
-      equation: 'V_{0,\\text{bend}} = V_s \\cdot GF \\cdot \\varepsilon \\;\\text{(4× Exact Linear)}, \\qquad V_{0,\\text{axial}} \\approx \\frac{1+\\nu}{2}\\,V_s \\cdot GF \\cdot \\varepsilon',
+      equation: 'V_{0,\\text{bend}} = V_s \\cdot GF \\cdot \\varepsilon \\;\\text{(4}\\times\\text{ Exact Linear)}, \\qquad V_{0,\\text{axial}} \\approx \\frac{1+\\nu}{2}\\,V_s \\cdot GF \\cdot \\varepsilon',
       label: 'Eq. 3.6 · Full Bridge Cases (4 Active Arms)',
       description: 'Opposite diagonal pairs reinforce each other across both left and right branches.'
     },

@@ -482,7 +482,7 @@ export const QuizEngine: React.FC<{
             Mastery by Objective (O1–O5)
           </div>
           <div className="h-52 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <RadarChart data={radarData}>
                 <PolarGrid stroke="#475569" strokeOpacity={0.35} />
                 <PolarAngleAxis dataKey="objective" tick={{ fill: '#94A3B8', fontSize: 12 }} />

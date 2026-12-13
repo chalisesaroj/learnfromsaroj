@@ -21,8 +21,8 @@ export function exportChapterToJSON(chapter: ChapterConfig): string {
     referenceUrl: chapter.referenceUrl,
     summary: chapter.summary,
     syllabusSections: chapter.syllabusSections || [],
-    slides: chapter.slides,
-    figures: chapter.figures,
+    slides: chapter.slides || [],
+    figures: chapter.figures || {},
     pySource: chapter.pySource,
     qmdSource: chapter.qmdSource,
     runInstructions: chapter.runInstructions

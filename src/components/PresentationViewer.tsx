@@ -578,6 +578,7 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
   onOpenPdfModal
 }) => {
   const [internalChapterId, setInternalChapterId] = useState<string>(currentChapterId || 'unit1');
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const activeChapterId = currentChapterId || internalChapterId;
 
   const handleSelectChapter = (id: string) => {
@@ -593,14 +594,19 @@ export const PresentationViewer: React.FC<PresentationViewerProps> = ({
       setInternalChapterId(currentChapterId);
       setCurrentSlideIndex(0);
     }
-  }, [currentChapterId]);
+  }, [currentChapterId, internalChapterId]);
 
   // Use activeChapterConfig if provided, otherwise fallback to registry
   const chapter = activeChapterConfig || CHAPTERS[activeChapterId as ChapterId] || CHAPTERS.unit1;
-  const slides = chapter.slides;
+  const slides = chapter.slides || [];
   const figures = chapter.figures || {};
 
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  useEffect(() => {
+    if (slides.length > 0 && currentSlideIndex >= slides.length) {
+      setCurrentSlideIndex(0);
+    }
+  }, [slides.length, currentSlideIndex]);
+
   const [showNotes, setShowNotes] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showMenu, setShowMenu] = useState(false);

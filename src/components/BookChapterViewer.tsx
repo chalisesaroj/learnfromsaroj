@@ -216,9 +216,13 @@ export const BookChapterViewer: React.FC<BookChapterViewerProps> = ({
     return groups;
   }, [chapter, isUnit1, isUnit2, isUnit3]);
 
-  // Set default active section
+  // Set default active section and reset when switching chapters
   useEffect(() => {
-    if (sectionGroups.length > 0 && !activeSectionId) {
+    if (
+      sectionGroups.length > 0 &&
+      sectionGroups[0].id &&
+      (!activeSectionId || !sectionGroups.some((g) => g.id === activeSectionId))
+    ) {
       setActiveSectionId(sectionGroups[0].id);
     }
   }, [sectionGroups, activeSectionId]);

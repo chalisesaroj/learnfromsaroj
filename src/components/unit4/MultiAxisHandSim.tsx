@@ -185,9 +185,10 @@ export const MultiAxisHandSim: React.FC = () => {
   // Determine current true 6-DOF load vector [Fx, Fy, Fz, Mx, My, Mz]
   const activeState = useMemo(() => {
     if (autoDemo) {
-      const stepIdx = Math.floor(tick / 2.2) % AUTO_DEMO_STEPS.length;
-      const step = AUTO_DEMO_STEPS[stepIdx];
-      const pulse = 0.78 + 0.22 * Math.sin(tick * 2.8);
+      const safeTick = Number.isFinite(tick) && tick >= 0 ? tick : 0;
+      const stepIdx = Math.floor(safeTick / 2.2) % AUTO_DEMO_STEPS.length;
+      const step = AUTO_DEMO_STEPS[stepIdx] ?? AUTO_DEMO_STEPS[0];
+      const pulse = 0.78 + 0.22 * Math.sin(safeTick * 2.8);
       const loads = step.loads.map((v) => v * pulse);
       return {
         loads,
@@ -247,6 +248,7 @@ export const MultiAxisHandSim: React.FC = () => {
     const svg = svgRef.current;
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const svgX = ((clientX - rect.left) / rect.width) * 680;
     const svgY = ((clientY - rect.top) / rect.height) * 410;
 
@@ -441,7 +443,8 @@ export const MultiAxisHandSim: React.FC = () => {
           {(() => {
             const bx = 235 + shiftX;
             const by = 256 + shiftY;
-            const norm = Math.max(-1, Math.min(1, activeState.loads[AXES.findIndex((a) => a.id === activeState.activeAxis)] / currentMeta.maxVal));
+            const axisIdx = Math.max(0, AXES.findIndex((a) => a.id === activeState.activeAxis));
+            const norm = Math.max(-1, Math.min(1, (activeState.loads[axisIdx] ?? 0) / currentMeta.maxVal));
             let ax = bx + norm * 90;
             let ay = by;
             if (activeState.activeAxis === 'Fz') {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Play,
   Pause,
@@ -121,7 +121,7 @@ const CHART_TICKS_MV = [0, 2.5, 5, 7.5, 10];
 export const LoadCellChainSim: React.FC = () => {
   const [loadKg, setLoadKg] = useState<number>(25);
   const [playing, setPlaying] = useState<boolean>(true);
-  const [activeStage, setActiveStage] = useState<number>(1);
+  const [manualStage, setManualStage] = useState<number>(1);
   const [driftActive, setDriftActive] = useState<boolean>(false);
 
   // Quiz state
@@ -131,12 +131,9 @@ export const LoadCellChainSim: React.FC = () => {
 
   const tick = useAnimationTick(playing);
 
-  // Auto-advance pipeline stage every 2.4 seconds while playing (unless quiz is open)
-  useEffect(() => {
-    if (!playing || quizActive) return;
-    const computedStage = (Math.floor(tick / 2.4) % 6) + 1;
-    setActiveStage(computedStage);
-  }, [tick, playing, quizActive]);
+  const safeTick = Number.isFinite(tick) && tick >= 0 ? tick : 0;
+  const autoStage = (Math.floor(safeTick / 2.4) % STAGES.length) + 1;
+  const activeStage = playing && !quizActive ? autoStage : manualStage;
 
   // Physical constants & calculations for 50 kg rated full-bridge cell (2 mV/V @ Vex = 5 V)
   const calc = useMemo(() => {
@@ -196,14 +193,18 @@ export const LoadCellChainSim: React.FC = () => {
     };
   }, [loadKg, driftActive, tick]);
 
+  const setActiveStage = (next: number) => {
+    setManualStage(next);
+  };
+
   const handleStep = () => {
     setPlaying(false);
-    setActiveStage((prev) => (prev % 6) + 1);
+    setManualStage((activeStage % STAGES.length) + 1);
   };
 
   const handleReset = () => {
     setLoadKg(25);
-    setActiveStage(1);
+    setManualStage(1);
     setDriftActive(false);
     setQuizActive(false);
     setQuizChoice(null);
@@ -216,23 +217,23 @@ export const LoadCellChainSim: React.FC = () => {
       setQuizChoice(null);
       return;
     }
-    const nextId = ((activeStage + 1) % 6) + 1;
+    const nextId = ((activeStage + 1) % STAGES.length) + 1;
     setQuizStageId(nextId);
-    setActiveStage(nextId);
+    setManualStage(nextId);
     setQuizChoice(null);
     setPlaying(false);
     setQuizActive(true);
   };
 
   const handleNextQuestion = () => {
-    const nextId = (quizStageId % 6) + 1;
+    const nextId = (quizStageId % STAGES.length) + 1;
     setQuizStageId(nextId);
-    setActiveStage(nextId);
+    setManualStage(nextId);
     setQuizChoice(null);
   };
 
-  const currentStageMeta = STAGES[activeStage - 1];
-  const quizStageMeta = STAGES[quizStageId - 1];
+  const currentStageMeta = STAGES[activeStage - 1] ?? STAGES[0];
+  const quizStageMeta = STAGES[quizStageId - 1] ?? STAGES[0];
   const isStageHidden = (stageId: number) => quizActive && stageId === quizStageId;
 
   // Deflection geometry for Stage 1 flexure beam
@@ -260,7 +261,10 @@ export const LoadCellChainSim: React.FC = () => {
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
-              onClick={() => setPlaying((p) => !p)}
+              onClick={() => {
+                if (playing) setManualStage(activeStage);
+                setPlaying((p) => !p);
+              }}
               className="px-2.5 py-1 rounded-md text-[18px] font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-1 cursor-pointer hover:border-amber-500"
             >
               {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
